@@ -1,37 +1,62 @@
 # Claude Route · Claude 分流助手
 
-Independent Clash Verge Rev fork with persistent Claude and Codex routing.
+Independent Clash Verge Rev fork that keeps Claude and Codex on fixed, protected exits, with a glass-style interface.
 
-- In **Proxies → Claude 专用分流**, configure your exits once, then select an exit and enable the switch. New and switched subscriptions keep this selection.
-- **Codex 专用分流** has its own switch and fixed exit. It uses a separate, versioned OpenAI domain snapshot; the two services can use different exits. Some rules cover shared third-party domains and may also match other apps using them.
-- Turn the switch off to follow the current subscription's rules. This does **not** force `DIRECT`.
-- Use **Rule** mode. Global and Direct modes bypass the dedicated rules.
-- The bundled domain/IP rules are a versioned CleanIP snapshot reviewed on November 25, 2026; they do not update automatically.
+Downloads: [GitHub Releases](https://github.com/jiangwanyutao/clash-verge-claude/releases) (Windows x64 and macOS Apple Silicon beta builds).
+
+## Dedicated routing
+
+The **专用分流 (Routing)** page has separate switches and exits for Claude and Codex.
+
+- **Exits** come from **配置出口**: fill in an HTTP, SOCKS5 or VLESS REALITY node by hand, pick a node from **any** subscription (not only the active one), or import from a YAML file. Subscription nodes are saved as fixed snapshots and do not follow later subscription updates; add them again after the node changes.
+- **Fail-closed**: while a service's routing is on, its requests use only the selected exit. If the exit is unavailable or the configuration is invalid, the requests are rejected instead of falling back to another node or `DIRECT`.
+- **Claude is blocked when its routing is off or not configured.** Claude domains and IP ranges are rejected so they never leave through subscription nodes or `DIRECT`. Codex routing, when off, follows the current subscription's rules.
+- **Rules** are editable under **编辑规则** and can be restored to the built-in defaults. The defaults are versioned snapshots (Claude: CleanIP, reviewed November 25, 2026; Codex: Net.Coffee OpenAI list); they do not update automatically. Some entries cover shared third-party domains and may also match other apps.
+- Use **Rule** mode. Enabling a dedicated route requires it; Global and Direct modes bypass the dedicated rules.
+
+The sidebar and home page show each route's state and the traffic currently flowing through it.
+
+## DNS leak protection
+
+Unless you enable a DNS override on the DNS settings page, the subscription's DNS is rewritten when the configuration is generated:
+
+- Non-CN domains are resolved by `1.1.1.1` and `8.8.8.8` over DoH, with queries routed by your rules (`respect-rules`) instead of leaving directly from your network.
+- `geosite:cn` domains use domestic DoH resolvers.
+- The subscription's original resolvers and policies are kept only for resolving proxy node domains, so node connectivity is unchanged.
+
+A DNS override you configure yourself always takes precedence.
 
 ## First setup
 
-1. On first startup, existing remote subscriptions and their cached profiles are copied from the original Clash Verge installation. Check the subscription page for the result and select the subscription you want to use. You can also add subscriptions manually.
-2. Open **配置出口 → 从 YAML 文件导入** and select the original app's running configuration containing the `Claude` proxy group. The importer extracts that group's exits and dependencies; it does not import scripts, rules, ports or system settings.
-3. Check the displayed exit names, save, select your exit and enable dedicated routing.
-4. Point the application you want to proxy at `http://127.0.0.1:17897`, or explicitly enable this app's system proxy when you want it to take over.
+1. On first startup, existing remote subscriptions and their cached profiles are copied once from the original Clash Verge installation. Check the subscription page and select the subscription you want to use, or add subscriptions manually.
+2. Open **专用分流 → 配置出口** and add your exits (manual node, subscription node, or YAML import), then select an exit and enable the switch.
+3. Point the application you want to proxy at `http://127.0.0.1:17897`, or explicitly enable this app's system proxy when you want it to take over.
 
-Do not copy the original app's global `Script.js`: its old Claude rules would remain active even with this app's dedicated switch off. Credentials and subscription URLs stay in your local configuration; do not upload them to GitHub.
+Do not copy the original app's global `Script.js`: its old Claude rules would stay active alongside this app's routing. Credentials and subscription URLs stay in your local configuration; do not upload them to GitHub.
 
-## Coexistence
+## Coexistence with Clash Verge Rev
 
-The app installs as **Claude Route**, with data in `%APPDATA%\io.github.jiangwanyutao.claude-verge`. The data identifier and `claude-verge://` import protocol are retained across the rename. Its executable, core, startup task and IPC names are separate from the original app. The default mixed proxy port is **17897**. It does not migrate or delete the original installation's data.
+| | Claude Route | Clash Verge Rev |
+| --- | --- | --- |
+| Data directory | `%APPDATA%\io.github.jiangwanyutao.claude-verge` | `%APPDATA%\io.github.clash-verge-rev.clash-verge-rev` |
+| Mixed proxy port | `17897` | `7897` |
+| Controller | `127.0.0.1:19097` | `127.0.0.1:9097` |
 
-Subscription import is a one-time copy, not continuous synchronization; subsequent edits and updates are independent. Original scripts, overrides and selected nodes are not imported. If the original installation cannot be read, the subscription page reports the problem and the next startup retries.
+The executable, core, startup task and IPC names are separate, and Claude Route never modifies or deletes the original installation's data. Subscription import is a one-time copy; later edits are independent, and original scripts, overrides and selected nodes are not imported.
 
-This fork runs its own sidecar core. TUN, shared service management and proxy guard are disabled. Both applications can remain installed and run, but Windows has one system-proxy setting: enable system proxy in only the application you intend to use. The original app's TUN or proxy guard can still affect traffic if left enabled.
+This fork runs its own sidecar core. TUN, shared service management and proxy guard are disabled. Both applications can run at the same time, but Windows has a single system-proxy setting: enable system proxy in only the application you want to use.
+
+## Interface
+
+The glass interface uses the built-in wallpaper when no custom background is set, with a darker veil in dark mode to keep text readable. Custom backgrounds are shown unchanged. Both the native title bar and the app's own title bar are supported.
 
 ## GitHub updates
 
-Starting with 2.5.11, Claude Route checks its own GitHub Releases update channel and verifies each update with the fork's signing key. Install 2.5.11 manually once when upgrading from 2.5.10, which cannot update itself. Updates can be disabled in settings. The application identifier and local configuration directory remain unchanged. macOS builds are not Apple-notarized.
+Claude Route checks its own GitHub Releases update channel and verifies each update with the fork's signing key; each release shows its changelog on the release page and in the update dialog. Updates can be disabled in settings. Upgrading from 2.5.10 requires installing a newer version manually once. macOS builds are not Apple-notarized.
 
 ## Development
 
-Use the Rust toolchain in `rust-toolchain.toml` and the pnpm version in `package.json`. Run `pnpm install --frozen-lockfile`, `pnpm prebuild`, `pnpm gen:contract`, and `pnpm build`. Windows x64 and macOS Apple Silicon beta packages are available; Linux and Intel macOS have not been verified for this fork.
+Use the Rust toolchain in `rust-toolchain.toml` and the pnpm version in `package.json`. Run `pnpm install --frozen-lockfile`, `pnpm prebuild`, `pnpm gen:contract`, and `pnpm build`. Linux and Intel macOS have not been verified for this fork.
 
 Original project information and GPL licensing follow below.
 

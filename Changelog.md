@@ -19,6 +19,24 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.5.20
+
+<details>
+<summary><strong> 🚀 优化改进 </strong></summary>
+
+- 发布页面和软件内检查更新显示当前版本的更新日志
+
+</details>
+
+<details>
+<summary><strong> 🐞 修复问题 </strong></summary>
+
+- 首页 IP 信息改为经当前代理端口查询，不再暴露本机真实 IP
+- 订阅等文本响应限制在 4 MiB，避免异常响应耗尽内存
+- 修复恢复备份时可能与其他配置修改互相覆盖
+
+</details>
+
 ## v2.5.19
 
 <details>
