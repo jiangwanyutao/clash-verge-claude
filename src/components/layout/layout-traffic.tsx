@@ -178,14 +178,14 @@ export const LayoutTraffic = () => {
           </Box>
           {trafficGraph && pageVisible && (
             <div
-              style={{ width: '100%', height: 60, marginBottom: 6 }}
+              style={{ width: '100%', height: 44, marginBottom: 4 }}
               onClick={trafficRef.current?.toggleStyle}
             >
               <TrafficGraph ref={trafficRef} />
             </div>
           )}
 
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
             <Box
               title={`${t('home.components.traffic.metrics.uploadSpeed')}`}
               {...boxStyle}
@@ -289,7 +289,8 @@ export const LayoutTraffic = () => {
                 data-numeric
                 sx={{
                   fontVariantNumeric: 'tabular-nums',
-                  whiteSpace: 'nowrap',
+                  whiteSpace: 'normal',
+                  overflowWrap: 'anywhere',
                   fontSize: '0.7rem',
                 }}
               >

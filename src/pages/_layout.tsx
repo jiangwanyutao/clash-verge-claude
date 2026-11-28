@@ -172,10 +172,18 @@ const Layout = () => {
               },
             },
             '& .layout-content__left': {
-              flex: '0 0 200px',
+              flex: '0 0 clamp(208px, 19vw, 240px)',
+              minWidth: 0,
               bgcolor: 'var(--glass-bg-strong)',
               '@supports not (backdrop-filter: blur(1px))': {
                 bgcolor: palette.background.paper,
+              },
+            },
+            '@media (max-width: 760px)': {
+              '& .layout-content__left:not(.layout-nav-collapsed)': {
+                flex: '0 0 208px',
+                width: 208,
+                minWidth: 208,
               },
             },
             '& .layout-content__right .the-content': {
@@ -183,7 +191,8 @@ const Layout = () => {
               right: 0,
             },
             '& .layout-content__left .the-traffic > div': {
-              mx: 1,
+              mx: 1.5,
+              mt: 'auto',
             },
           }),
           OS === 'linux'

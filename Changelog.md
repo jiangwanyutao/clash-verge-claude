@@ -19,7 +19,16 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
-## Claude Route (unreleased)
+## v2.5.16
+
+<details>
+<summary><strong> 🚀 优化改进 </strong></summary>
+
+- 优化首页卡片窄屏排列，调整侧栏流量卡片布局并允许出口信息换行
+
+</details>
+
+## v2.5.15
 
 <details>
 <summary><strong> ✨ 新增功能 </strong></summary>

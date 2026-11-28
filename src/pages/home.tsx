@@ -275,7 +275,7 @@ const HomePage = () => {
       if (!homeCards[cardKey]) return null
 
       return (
-        <Grid size={{ xs: 6, md: size }} key={cardKey}>
+        <Grid size={{ xs: 12, sm: 6, md: size }} key={cardKey}>
           {component}
         </Grid>
       )
@@ -385,7 +385,7 @@ const HomePage = () => {
           container
           className="glass-stagger"
           spacing={1.5}
-          columns={{ xs: 6, sm: 6, md: 12 }}
+          columns={{ xs: 12, sm: 12, md: 12 }}
         >
           {criticalCards}
 
