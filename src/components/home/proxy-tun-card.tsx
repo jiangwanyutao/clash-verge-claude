@@ -12,6 +12,7 @@ import {
 import { useState, useMemo, memo, FC, type ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { NARROW_CARD } from '@/components/home/enhanced-card'
 import {
   ComputerRounded,
   TroubleshootRounded,
@@ -43,6 +44,7 @@ const TabButton: FC<TabButtonProps> = memo(
         cursor: 'pointer',
         px: 0.5,
         py: 0.75,
+        [NARROW_CARD]: { px: 0.25 },
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

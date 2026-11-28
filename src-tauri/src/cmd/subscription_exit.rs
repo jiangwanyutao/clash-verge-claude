@@ -1,5 +1,9 @@
 use super::{CmdResult, StringifyErr as _};
-use crate::{config::Config, core::CoreManager, utils::dirs};
+use crate::{
+    config::Config,
+    core::CoreManager,
+    utils::{dirs, help},
+};
 use anyhow::{Context as _, Result, bail, ensure};
 use serde_yaml_ng::{Mapping, Value};
 use std::collections::HashSet;
@@ -105,15 +109,35 @@ async fn runtime_nodes() -> Result<(Vec<(SubscriptionExitNode, Mapping)>, usize)
     Ok(nodes(config, &dirs::app_home_dir()?))
 }
 
+/// The active subscription is read from the runtime config; others from their stored file,
+/// so their merges and scripts are not applied.
+async fn profile_nodes(profile_uid: &str, current: &str) -> Result<(Vec<(SubscriptionExitNode, Mapping)>, usize)> {
+    if profile_uid == current {
+        return runtime_nodes().await;
+    }
+    let file = {
+        let profiles = Config::profiles().await;
+        let latest = profiles.latest_arc();
+        latest
+            .get_item(profile_uid)?
+            .file
+            .clone()
+            .context("Subscription file is missing")?
+    };
+    let config = help::read_mapping(&dirs::app_profiles_dir()?.join(file.as_str())).await?;
+    Ok(nodes(&config, &dirs::app_home_dir()?))
+}
+
 #[tauri::command]
 #[specta::specta]
-pub async fn list_subscription_exit_nodes() -> CmdResult<SubscriptionExitList> {
+pub async fn list_subscription_exit_nodes(profile_uid: Option<std::string::String>) -> CmdResult<SubscriptionExitList> {
     let lock = Config::try_lock_config_write().stringify_err()?;
     let manager = CoreManager::global();
     let update = manager.claim_config_update(&lock).stringify_err()?;
-    let profile_uid = current_profile(None).await.stringify_err()?;
-    let (entries, excluded_override_providers) = runtime_nodes().await.stringify_err()?;
-    current_profile(Some(&profile_uid)).await.stringify_err()?;
+    let current = current_profile(None).await.stringify_err()?;
+    let profile_uid = profile_uid.unwrap_or_else(|| current.clone());
+    let (entries, excluded_override_providers) = profile_nodes(&profile_uid, &current).await.stringify_err()?;
+    current_profile(Some(&current)).await.stringify_err()?;
     drop(update);
     drop(lock);
     Ok(SubscriptionExitList {
@@ -133,9 +157,10 @@ pub async fn snapshot_subscription_exit(
     let lock = Config::try_lock_config_write().stringify_err()?;
     let manager = CoreManager::global();
     let update = manager.claim_config_update(&lock).stringify_err()?;
-    current_profile(Some(&profile_uid)).await.stringify_err()?;
-    let result = snapshot(&runtime_nodes().await.stringify_err()?.0, &name, &source).stringify_err()?;
-    current_profile(Some(&profile_uid)).await.stringify_err()?;
+    let current = current_profile(None).await.stringify_err()?;
+    let all = profile_nodes(&profile_uid, &current).await.stringify_err()?.0;
+    let result = snapshot(&all, &name, &source).stringify_err()?;
+    current_profile(Some(&current)).await.stringify_err()?;
     drop(update);
     drop(lock);
     Ok(result)

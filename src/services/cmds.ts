@@ -44,8 +44,8 @@ export function getOriginalImportStatus() {
 
 export const getBuiltinRoutingRules = (service: string) =>
   commands.getBuiltinRoutingRules(service)
-export const listSubscriptionExitNodes = () =>
-  commands.listSubscriptionExitNodes()
+export const listSubscriptionExitNodes = (profileUid: string | null) =>
+  commands.listSubscriptionExitNodes(profileUid)
 export const snapshotSubscriptionExit = (
   name: string,
   source: string,

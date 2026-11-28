@@ -6,6 +6,7 @@ import {
 import { Theme as TauriOsTheme } from '@tauri-apps/api/window'
 import { useEffect, useMemo } from 'react'
 
+import defaultWallpaper from '@/assets/image/glass-wallpaper.webp'
 import { useVerge } from '@/hooks/use-verge'
 import {
   defaultDarkTheme,
@@ -241,7 +242,14 @@ export const useCustomTheme = () => {
       )
       rootEle.style.setProperty(
         '--user-background-image',
-        hasUserBackground ? `url('${userBackgroundImage}')` : 'none',
+        `url('${hasUserBackground ? userBackgroundImage : defaultWallpaper}')`,
+      )
+      // 遮罩只压暗内置壁纸，用户自选背景保持原样
+      rootEle.style.setProperty(
+        '--glass-veil',
+        hasUserBackground
+          ? 'transparent'
+          : (mode === 'light' ? glassTokens.light : glassTokens.dark).veil,
       )
       rootEle.style.setProperty(
         '--background-blend-mode',
@@ -370,11 +378,11 @@ export const useCustomTheme = () => {
         }
         @keyframes glass-ping {
           0% {
-            transform: scale(0.6);
+            transform: scale(1);
             opacity: 0.45;
           }
           100% {
-            transform: scale(2.2);
+            transform: scale(1.75);
             opacity: 0;
           }
         }
@@ -405,7 +413,7 @@ export const useCustomTheme = () => {
         .glass-pulse::after {
           content: '';
           position: absolute;
-          inset: -3px;
+          inset: 0;
           border-radius: 999px;
           background: currentColor;
           opacity: 0.35;
@@ -419,6 +427,14 @@ export const useCustomTheme = () => {
           .glass-pulse::after {
             opacity: 0;
           }
+        }
+
+        /* lucide 线条按屏幕像素统一粗细，不随图标尺寸缩放 */
+        svg.lucide {
+          stroke-width: 1.5px;
+        }
+        svg.lucide * {
+          vector-effect: non-scaling-stroke;
         }
 
         /* 数字使用等宽数字，避免速度/延迟跳动 */

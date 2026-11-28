@@ -41,6 +41,7 @@ export const glassTokens = {
     hairline: 'rgba(15, 23, 42, 0.08)',
     muted: 'rgba(15, 23, 42, 0.05)',
     highlight: 'rgba(255, 255, 255, 0.85)',
+    veil: 'rgba(255, 255, 255, 0)',
   },
   dark: {
     windowSurface: 'rgba(14, 17, 24, 0.55)',
@@ -50,6 +51,8 @@ export const glassTokens = {
     hairline: 'rgba(255, 255, 255, 0.07)',
     muted: 'rgba(255, 255, 255, 0.05)',
     highlight: 'rgba(255, 255, 255, 0.12)',
+    // 原型为 0.58；内置壁纸亮区上次要文字需 0.75 才达 WCAG AA
+    veil: 'rgba(4, 6, 12, 0.75)',
   },
 } as const
 

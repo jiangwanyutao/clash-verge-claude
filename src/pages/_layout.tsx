@@ -127,7 +127,7 @@ const Layout = () => {
       <Paper
         square
         elevation={0}
-        className={`${OS} layout${navCollapsed ? ' layout--nav-collapsed' : ''}`}
+        className={`${OS} layout${navCollapsed ? ' layout--nav-collapsed' : ''}${decorated === false ? '' : ' layout--native-frame'}`}
         onContextMenu={(e) => {
           if (
             OS === 'windows' &&
@@ -144,13 +144,20 @@ const Layout = () => {
             position: 'relative',
             boxSizing: 'border-box',
             bgcolor: palette.background.default,
-            backgroundImage: 'var(--user-background-image)',
+            backgroundImage:
+              'linear-gradient(var(--glass-veil), var(--glass-veil)), var(--user-background-image)',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             backgroundBlendMode: 'var(--background-blend-mode)',
             borderRadius: 'var(--glass-radius-window)',
             border: '1px solid var(--glass-edge)',
             boxShadow: 'var(--glass-card-shadow)',
+            // 系统窗口已提供边框与圆角，自绘的窗口边缘会在系统框内再套一层
+            '&.layout--native-frame': {
+              borderRadius: 0,
+              border: 'none',
+              boxShadow: 'none',
+            },
             '& .the_titlebar': {
               bgcolor: 'var(--glass-bg-strong)',
               borderColor: 'var(--glass-hairline)',
@@ -173,7 +180,8 @@ const Layout = () => {
               },
             },
             '& .layout-content__left': {
-              flex: '0 0 clamp(256px, 22vw, 300px)',
+              // 宽度由流量卡最长一行决定（1023 MB/s 双向），导航文字远用不满
+              flex: '0 0 256px',
               minWidth: 0,
               bgcolor: 'var(--glass-bg-strong)',
               '@supports not (backdrop-filter: blur(1px))': {

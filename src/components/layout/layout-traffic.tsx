@@ -2,12 +2,14 @@ import type { BoxProps, SvgIconProps, TypographyProps } from '@mui/material'
 import { Box, Typography } from '@mui/material'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { RiClaudeFill, RiOpenaiFill } from 'react-icons/ri'
 
 import {
   ArrowDownwardRounded,
   ArrowUpwardRounded,
   MemoryRounded,
 } from '@/components/shared/lucide-icons'
+import { SERVICE_BRAND_COLOR } from '@/components/shared/service-brand-color'
 import { LightweightTrafficErrorBoundary } from '@/components/shared/traffic-error-boundary'
 import { useConnectionData } from '@/hooks/use-connection-data'
 import { useMemoryData } from '@/hooks/use-memory-data'
@@ -157,12 +159,13 @@ export const LayoutTraffic = () => {
             <Typography variant="caption" color="text.secondary">
               实时流量
             </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
               <Box
                 className={connected ? 'glass-pulse' : undefined}
                 sx={{
-                  width: 6,
-                  height: 6,
+                  width: 8,
+                  height: 8,
+                  flexShrink: 0,
                   borderRadius: '50%',
                   bgcolor: connected ? 'success.main' : 'grey.500',
                   color: connected ? 'success.main' : 'grey.500',
@@ -274,22 +277,33 @@ export const LayoutTraffic = () => {
                     display: 'flex',
                     alignItems: 'center',
                     flexWrap: 'wrap',
-                    columnGap: 0.5,
+                    columnGap: 0.25,
                   }}
                 >
                   <Box
                     sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
                   >
+                    {/* 品牌图标兼作状态灯：启用为品牌色带呼吸光晕，未启用为灰色 */}
                     <Box
                       className={enabled ? 'glass-pulse' : undefined}
                       sx={{
-                        width: 6,
-                        height: 6,
+                        width: 14,
+                        height: 14,
+                        flexShrink: 0,
+                        display: 'flex',
                         borderRadius: '50%',
-                        bgcolor: enabled ? 'success.main' : 'grey.500',
-                        color: enabled ? 'success.main' : 'grey.500',
+                        color: enabled
+                          ? SERVICE_BRAND_COLOR[service]
+                          : 'grey.500',
+                        '& svg': { position: 'relative', zIndex: 1 },
                       }}
-                    />
+                    >
+                      {service === 'Claude' ? (
+                        <RiClaudeFill size={14} />
+                      ) : (
+                        <RiOpenaiFill size={14} />
+                      )}
+                    </Box>
                     <Typography variant="caption" color="text.secondary">
                       {service}
                     </Typography>
@@ -314,7 +328,7 @@ export const LayoutTraffic = () => {
                       />
                       {format(speed?.up ?? 0)}
                       <ArrowDownwardRounded
-                        sx={{ fontSize: 12, ml: 0.75 }}
+                        sx={{ fontSize: 12, ml: 0.25 }}
                         color={speed && speed.down > 0 ? 'primary' : 'disabled'}
                       />
                       {format(speed?.down ?? 0)}

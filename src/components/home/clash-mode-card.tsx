@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BaseConfig } from 'tauri-plugin-mihomo-api'
 
+import { NARROW_CARD } from '@/components/home/enhanced-card'
 import {
   DirectionsRounded,
   LanguageRounded,
@@ -117,6 +118,7 @@ export const ClashModeCard = () => {
     alignItems: 'center',
     justifyContent: 'center',
     gap: 0.5,
+    [NARROW_CARD]: { px: 0.375, gap: 0.25 },
     whiteSpace: 'nowrap',
     bgcolor: mode === currentMode ? 'primary.main' : 'var(--glass-muted)',
     color: mode === currentMode ? 'primary.contrastText' : 'text.primary',
@@ -164,10 +166,11 @@ export const ClashModeCard = () => {
     <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
       <Stack
         direction="row"
-        spacing={1}
         sx={{
           display: 'flex',
           justifyContent: 'center',
+          gap: 1,
+          [NARROW_CARD]: { gap: 0.5 },
           py: 1,
           position: 'relative',
           zIndex: 2,

@@ -1,4 +1,4 @@
-import { Box, SvgIcon, TextField, styled, IconButton } from '@mui/material'
+import { Box, TextField, styled, IconButton } from '@mui/material'
 import Tooltip from '@mui/material/Tooltip'
 import {
   type ChangeEvent,
@@ -11,10 +11,12 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import matchCaseIcon from '@/assets/image/component/match_case.svg?react'
-import matchWholeWordIcon from '@/assets/image/component/match_whole_word.svg?react'
-import UseRegularExpressionIcon from '@/assets/image/component/use_regular_expression.svg?react'
-import { ClearRounded } from '@/components/shared/lucide-icons'
+import {
+  CaseSensitiveRounded,
+  ClearRounded,
+  RegexRounded,
+  WholeWordRounded,
+} from '@/components/shared/lucide-icons'
 import { buildRegex, compileStringMatcher } from '@/utils/search-matcher'
 
 export type SearchState = {
@@ -45,11 +47,11 @@ const StyledTextField = styled(TextField)(({ theme }) => ({
     background: theme.palette.mode === 'light' ? '#fff' : undefined,
     paddingRight: '4px',
   },
-  "& .MuiInputBase-root svg[aria-label='active'] path": {
-    fill: theme.palette.primary.light,
+  "& .MuiInputBase-root svg[aria-label='active']": {
+    color: theme.palette.primary.main,
   },
-  "& .MuiInputBase-root svg[aria-label='inactive'] path": {
-    fill: '#A7A7A7',
+  "& .MuiInputBase-root svg[aria-label='inactive']": {
+    color: theme.palette.text.secondary,
   },
 }))
 
@@ -125,7 +127,9 @@ export const BaseSearchBox = ({
       width: '24px',
       cursor: 'pointer',
     } as React.CSSProperties,
-    inheritViewBox: true,
+  }
+  const optionIconStyle = {
+    style: { height: '20px', width: '20px', cursor: 'pointer' },
   }
 
   useEffect(() => {
@@ -233,26 +237,23 @@ export const BaseSearchBox = ({
                   </Tooltip>
                 )}
                 <Tooltip title={t('shared.placeholders.matchCase')}>
-                  <SvgIcon
-                    component={matchCaseIcon}
-                    {...iconStyle}
+                  <CaseSensitiveRounded
+                    {...optionIconStyle}
                     aria-label={matchCase ? 'active' : 'inactive'}
                     onClick={handleToggleMatchCase}
                   />
                 </Tooltip>
                 <Tooltip title={t('shared.placeholders.matchWholeWord')}>
-                  <SvgIcon
-                    component={matchWholeWordIcon}
-                    {...iconStyle}
+                  <WholeWordRounded
+                    {...optionIconStyle}
                     aria-label={matchWholeWord ? 'active' : 'inactive'}
                     onClick={handleToggleMatchWholeWord}
                   />
                 </Tooltip>
                 <Tooltip title={t('shared.placeholders.useRegex')}>
-                  <SvgIcon
-                    component={UseRegularExpressionIcon}
+                  <RegexRounded
+                    {...optionIconStyle}
                     aria-label={useRegularExpression ? 'active' : 'inactive'}
-                    {...iconStyle}
                     onClick={handleToggleUseRegularExpression}
                   />
                 </Tooltip>

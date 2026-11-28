@@ -1,5 +1,8 @@
-import { Box, Typography, alpha, useTheme } from '@mui/material'
+import { Box, Typography, useTheme } from '@mui/material'
 import React, { forwardRef, ReactNode } from 'react'
+
+// 首页三列时卡片约 200px，此宽度以下收紧卡内留白与控件
+export const NARROW_CARD = '@container home-card (max-width: 260px)'
 
 // 自定义卡片组件接口
 interface EnhancedCardProps {
@@ -53,6 +56,8 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
           '@supports not (backdrop-filter: blur(1px))': {
             backgroundColor: theme.palette.background.paper,
           },
+          containerType: 'inline-size',
+          containerName: 'home-card',
         }}
         ref={ref}
       >
@@ -60,6 +65,7 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
           sx={{
             px: 2,
             py: 1,
+            [NARROW_CARD]: { px: 1.5 },
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -80,14 +86,11 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: 'var(--glass-radius-control)',
-                width: 32,
-                height: 32,
                 mr: 1,
+                [NARROW_CARD]: { mr: 0.75 },
                 flexShrink: 0,
-                backgroundColor: alpha(theme.palette[iconColor].main, 0.12),
                 color: theme.palette[iconColor].main,
+                '& svg': { fontSize: 18 },
               }}
             >
               {icon}
@@ -110,7 +113,11 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
               )}
             </Box>
           </Box>
-          {action && <Box sx={{ ml: 0.5, flexShrink: 0 }}>{action}</Box>}
+          {action && (
+            <Box sx={{ ml: 0.5, [NARROW_CARD]: { ml: 0.25 }, flexShrink: 0 }}>
+              {action}
+            </Box>
+          )}
         </Box>
         <Box
           sx={{
@@ -118,6 +125,7 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
             display: 'flex',
             flexDirection: 'column',
             p: noContentPadding ? 0 : 2,
+            ...(!noContentPadding && { [NARROW_CARD]: { p: 1.5 } }),
             ...(minHeight && { minHeight }),
           }}
         >

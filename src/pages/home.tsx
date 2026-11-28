@@ -285,7 +285,7 @@ const HomePage = () => {
             [`@container ${HOME_GRID} (min-width: 540px)`]: {
               gridColumn: `span ${size >= 8 ? 12 : 6}`,
             },
-            [`@container ${HOME_GRID} (min-width: 820px)`]: {
+            [`@container ${HOME_GRID} (min-width: 620px)`]: {
               gridColumn: `span ${size}`,
             },
           }}

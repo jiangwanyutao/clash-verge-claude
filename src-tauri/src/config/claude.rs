@@ -283,6 +283,15 @@ impl ClaudeRouting {
     }
 
     pub fn apply(&self, config: Mapping) -> Result<Mapping> {
+        if !self.enabled {
+            // Claude traffic must never leave through subscription nodes or DIRECT.
+            let rules = self
+                .rules
+                .as_deref()
+                .and_then(|rules| custom_rules(rules, GROUP).ok())
+                .unwrap_or_else(claude_rules);
+            return Ok(reject_service(config, &rules, GROUP));
+        }
         self.apply_service(config, GROUP, PREFIX, claude_rules(), "claude-providers")
     }
 
@@ -582,12 +591,26 @@ mod tests {
     }
 
     #[test]
-    fn off_preserves_subscription_and_on_preserves_unrelated_rules() -> Result<()> {
+    fn off_blocks_claude_and_on_preserves_unrelated_rules() -> Result<()> {
         let original: Mapping =
             serde_yaml_ng::from_str("rules: ['DOMAIN-SUFFIX,intranet.test,DIRECT', 'MATCH,DIRECT']")?;
         let mut settings = routing();
         settings.enabled = false;
-        assert_eq!(settings.apply(original.clone())?, original);
+        let blocked = settings.apply(original.clone())?;
+        let rules = blocked["rules"].as_sequence().unwrap();
+        assert_eq!(rules.len(), 44);
+        assert!(
+            rules[..42].iter().all(
+                |r| r.as_str().unwrap().ends_with(",REJECT") || r.as_str().unwrap().ends_with(",REJECT,no-resolve")
+            )
+        );
+        assert_eq!(rules[0].as_str(), Some("DOMAIN-SUFFIX,claude.ai,REJECT"));
+        assert_eq!(rules[42].as_str(), Some("DOMAIN-SUFFIX,intranet.test,DIRECT"));
+        assert!(blocked.get("proxy-groups").is_none());
+        assert!(
+            ClaudeRouting::default().apply(Mapping::new())?["rules"][0].as_str()
+                == Some("DOMAIN-SUFFIX,claude.ai,REJECT")
+        );
         settings.enabled = true;
         let generated = settings.apply(original)?;
         let rules = generated["rules"].as_sequence().unwrap();

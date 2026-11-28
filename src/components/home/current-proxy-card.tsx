@@ -21,7 +21,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
-import { EnhancedCard } from '@/components/home/enhanced-card'
+import { EnhancedCard, NARROW_CARD } from '@/components/home/enhanced-card'
 import type { ProxySortType } from '@/components/proxy/use-filter-sort'
 import {
   AccessTimeRounded,
@@ -971,7 +971,14 @@ export const CurrentProxyCard = () => {
       }
       iconColor={currentProxy ? 'primary' : undefined}
       action={
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            [NARROW_CARD]: { gap: 0.25, '& .MuiIconButton-root': { p: 0.25 } },
+          }}
+        >
           <Tooltip
             title={t('home.components.currentProxy.actions.refreshDelay')}
           >
@@ -1003,10 +1010,20 @@ export const CurrentProxyCard = () => {
             variant="outlined"
             size="small"
             onClick={goToProxies}
-            sx={{ borderRadius: 1.5 }}
+            aria-label={t('layout.components.navigation.tabs.proxies')}
+            sx={{
+              borderRadius: 1.5,
+              [NARROW_CARD]: {
+                minWidth: 0,
+                px: 0.5,
+                '& .MuiButton-endIcon': { ml: 0 },
+              },
+            }}
             endIcon={<ChevronRight fontSize="small" />}
           >
-            {t('layout.components.navigation.tabs.proxies')}
+            <Box component="span" sx={{ [NARROW_CARD]: { display: 'none' } }}>
+              {t('layout.components.navigation.tabs.proxies')}
+            </Box>
           </Button>
         </Box>
       }

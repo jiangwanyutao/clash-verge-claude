@@ -17,6 +17,7 @@ import { BaseDialog } from '@/components/base'
 import { routingTraffic } from '@/components/rule/routing-traffic'
 import { SpeedRounded } from '@/components/shared/lucide-icons'
 import { ServiceBrandIcon } from '@/components/shared/service-brand-icon'
+import { useProfiles } from '@/hooks/use-profiles'
 import { useVerge } from '@/hooks/use-verge'
 import {
   getBuiltinRoutingRules,
@@ -80,6 +81,10 @@ export function ClaudeRoutingPanel({
   >([])
   const [subscriptionIndex, setSubscriptionIndex] = useState('')
   const [subscriptionProfileUid, setSubscriptionProfileUid] = useState('')
+  const { profiles } = useProfiles()
+  const subscriptions = (profiles?.items ?? []).filter(
+    (item) => item.uid && (item.type === 'remote' || item.type === 'local'),
+  )
   const [excludedProviders, setExcludedProviders] = useState(0)
   const [rulesOpen, setRulesOpen] = useState(false)
   const [rulesText, setRulesText] = useState('')
@@ -150,10 +155,10 @@ export function ClaudeRoutingPanel({
       setRulesOpen(false)
   }
 
-  const loadSubscriptionNodes = async () => {
+  const loadSubscriptionNodes = async (profileUid: string | null) => {
     setBusy(true)
     try {
-      const result = await listSubscriptionExitNodes()
+      const result = await listSubscriptionExitNodes(profileUid)
       setSubscriptionNodes(
         Array.from(
           new Map(
@@ -167,9 +172,9 @@ export function ClaudeRoutingPanel({
       setSubscriptionProfileUid(result.profile_uid)
       setExcludedProviders(result.excluded_override_providers)
       setSubscriptionIndex('')
-      setError(result.nodes.length ? '' : '当前订阅没有可用的固定节点。')
+      setError(result.nodes.length ? '' : '该订阅没有可用的固定节点。')
     } catch {
-      setError('无法读取当前订阅节点，请确认订阅已启用。')
+      setError('无法读取该订阅的节点，请确认订阅文件存在且已有当前订阅。')
     } finally {
       setBusy(false)
     }
@@ -549,7 +554,7 @@ export function ClaudeRoutingPanel({
             <Button
               variant="outlined"
               disabled={busy}
-              onClick={() => void loadSubscriptionNodes()}
+              onClick={() => void loadSubscriptionNodes(null)}
             >
               选择订阅节点
             </Button>
@@ -586,11 +591,29 @@ export function ClaudeRoutingPanel({
               }}
             />
           )}
-          {subscriptionNodes.length > 0 && (
+          {subscriptionProfileUid && (
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
               <TextField
                 select
+                label="订阅"
+                value={subscriptionProfileUid}
+                disabled={busy}
+                onChange={(event) =>
+                  void loadSubscriptionNodes(event.target.value)
+                }
+                sx={{ flex: 1 }}
+              >
+                {subscriptions.map((item) => (
+                  <MenuItem key={item.uid} value={item.uid ?? ''}>
+                    {item.name || item.uid}
+                    {item.uid === profiles?.current ? '（当前）' : ''}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
                 label="订阅节点"
+                disabled={!subscriptionNodes.length}
                 value={subscriptionIndex}
                 onChange={(event) => setSubscriptionIndex(event.target.value)}
                 sx={{ flex: 1 }}

@@ -70,8 +70,10 @@ export const commands = {
   getRuntimeLogs: () => __TAURI_INVOKE<RuntimeLogs>('get_runtime_logs'),
   getBuiltinRoutingRules: (service: string) =>
     __TAURI_INVOKE<string[]>('get_builtin_routing_rules', { service }),
-  listSubscriptionExitNodes: () =>
-    __TAURI_INVOKE<SubscriptionExitList>('list_subscription_exit_nodes'),
+  listSubscriptionExitNodes: (profileUid: string | null) =>
+    __TAURI_INVOKE<SubscriptionExitList>('list_subscription_exit_nodes', {
+      profileUid,
+    }),
   snapshotSubscriptionExit: (
     name: string,
     source: string,

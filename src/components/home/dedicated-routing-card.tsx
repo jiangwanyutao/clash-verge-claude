@@ -6,7 +6,7 @@ import { NetworkCheckRounded } from '@/components/shared/lucide-icons'
 import { ServiceBrandIcon } from '@/components/shared/service-brand-icon'
 import { useVerge } from '@/hooks/use-verge'
 
-import { EnhancedCard } from './enhanced-card'
+import { EnhancedCard, NARROW_CARD } from './enhanced-card'
 
 function RoutingRow({
   name,
@@ -58,6 +58,7 @@ function RoutingRow({
           </Typography>
           <Button
             size="small"
+            sx={{ [NARROW_CARD]: { minWidth: 0, px: 0.5 } }}
             disabled={!enabled || busy}
             onClick={() => void check()}
           >

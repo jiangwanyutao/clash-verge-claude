@@ -1,6 +1,17 @@
 import { alpha, Components, Theme } from '@mui/material'
+import { createElement } from 'react'
 
+import {
+  CheckCircleOutlined,
+  ErrorOutlineRounded,
+  ExpandMoreRounded,
+  InfoOutlined,
+  WarningRounded,
+} from '@/components/shared/lucide-icons'
 import { glassBlur, glassRadius } from '@/pages/_theme'
+
+const alertIcon = (Icon: typeof InfoOutlined) =>
+  createElement(Icon, { fontSize: 'inherit' })
 
 const glassVar = {
   glass: 'var(--glass-bg)',
@@ -113,6 +124,7 @@ export const createGlassComponents = (): Components<Theme> => ({
       root: {
         borderRadius: glassRadius.control,
       },
+      sizeMedium: { fontSize: '1.25rem' },
     },
   },
   MuiChip: {
@@ -193,6 +205,30 @@ export const createGlassComponents = (): Components<Theme> => ({
     styleOverrides: {
       root: {
         borderColor: glassVar.hairline,
+      },
+    },
+  },
+  // 统一图标三档尺寸：导航与按钮 20px，卡片标题与小按钮 18px，行内由调用方指定 16px 以下
+  MuiSvgIcon: {
+    styleOverrides: {
+      fontSizeMedium: { fontSize: '1.25rem' },
+      fontSizeSmall: { fontSize: '1.125rem' },
+    },
+  },
+  // MUI 内置的实心图标换成同一套 lucide 线条图标
+  MuiSelect: {
+    defaultProps: { IconComponent: ExpandMoreRounded },
+  },
+  MuiAlert: {
+    styleOverrides: {
+      icon: { fontSize: '1.25rem' },
+    },
+    defaultProps: {
+      iconMapping: {
+        success: alertIcon(CheckCircleOutlined),
+        info: alertIcon(InfoOutlined),
+        warning: alertIcon(WarningRounded),
+        error: alertIcon(ErrorOutlineRounded),
       },
     },
   },

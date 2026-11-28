@@ -1,5 +1,6 @@
 use crate::core::notify::NoticeStatus;
 mod chain;
+mod dns_guard;
 pub mod field;
 mod merge;
 mod script;
@@ -958,16 +959,19 @@ pub async fn enhance(
     .await;
 
     let verge = Config::verge().await.latest_arc();
-    let config = if let Some(routing) = &verge.claude_routing {
-        routing.apply(config)?
-    } else {
-        config
-    };
+    // Unconfigured Claude routing still blocks Claude traffic.
+    let config = verge.claude_routing.clone().unwrap_or_default().apply(config)?;
 
     let config = if let Some(routing) = &verge.codex_routing {
         routing.apply_codex(config)?
     } else {
         config
+    };
+    // A DNS page override is the user's explicit choice; otherwise never leak to mainland resolvers.
+    let config = if enable_dns_settings {
+        config
+    } else {
+        dns_guard::harden(config)
     };
     notify_discarded_keys(authoritative.overridden(&authoritative, &authoritative.current(&config)));
     let config = authoritative.enforce(config);

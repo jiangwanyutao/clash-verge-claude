@@ -65,8 +65,9 @@ export const LayoutItem = (props: Props) => {
         {(effectiveMenuIcon === 'monochrome' || !effectiveMenuIcon) && (
           <ListItemIcon
             sx={{
-              color: 'text.primary',
+              color: 'text.secondary',
               marginLeft: '6px',
+              minWidth: 32,
               cursor: 'inherit',
             }}
           >
@@ -74,15 +75,11 @@ export const LayoutItem = (props: Props) => {
           </ListItemIcon>
         )}
         {effectiveMenuIcon === 'colorful' && (
-          <ListItemIcon sx={{ cursor: 'inherit' }}>{icon[1]}</ListItemIcon>
+          <ListItemIcon sx={{ minWidth: 44, cursor: 'inherit' }}>
+            {icon[1]}
+          </ListItemIcon>
         )}
-        <ListItemText
-          sx={{
-            textAlign: 'center',
-            marginLeft: effectiveMenuIcon === 'disable' ? '' : '-35px',
-          }}
-          primary={children}
-        />
+        <ListItemText primary={children} />
       </ListItemButton>
     </ListItem>
   )

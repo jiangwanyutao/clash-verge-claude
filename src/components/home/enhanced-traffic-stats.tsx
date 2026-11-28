@@ -87,12 +87,8 @@ const CompactStatCard = memo(
             ml: '2px',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            width: 32,
-            height: 32,
-            borderRadius: 'var(--glass-radius-control)',
-            bgcolor: alpha(colorValue, 0.1),
             color: colorValue,
+            '& svg': { fontSize: 18 },
           }}
         >
           {icon}

@@ -19,6 +19,37 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.5.19
+
+<details>
+<summary><strong> ✨ 新增功能 </strong></summary>
+
+- 默认防止 DNS 泄露：非国内域名改用境外加密 DNS 并经代理查询，订阅节点解析方式保持不变
+- Claude 专用分流关闭或未配置时，拦截所有 Claude 请求，不再经订阅节点或直连发出
+- 专用出口可以从任意订阅中选择节点，不再局限于当前订阅
+- 未设置背景时显示内置玻璃壁纸
+- 侧栏 Claude、Codex 专用分流显示品牌图标
+
+</details>
+
+<details>
+<summary><strong> 🚀 优化改进 </strong></summary>
+
+- 全局图标统一为细线条风格，导航图标重新选型并左对齐
+- 首页在默认窗口下恢复三列排布，卡片内容不再挤压
+- 侧栏固定宽度，减少导航文字后的空白
+- 侧栏连接状态呼吸灯缩小光晕、加大圆点
+- 使用系统标题栏时，窗口外壳不再重复圆角和边框
+
+</details>
+
+<details>
+<summary><strong> 🐞 修复问题 </strong></summary>
+
+- 修复首页“当前节点”未测速时图标只显示一个圆点
+
+</details>
+
 ## v2.5.18
 
 <details>
