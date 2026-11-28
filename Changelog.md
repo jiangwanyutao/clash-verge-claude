@@ -19,6 +19,15 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.5.17
+
+<details>
+<summary><strong> 🐞 修复问题 </strong></summary>
+
+- 修复侧栏流量卡片宽度不足，优化窄窗口下的侧栏展示
+
+</details>
+
 ## v2.5.16
 
 <details>
