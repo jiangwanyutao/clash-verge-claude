@@ -368,8 +368,37 @@
 }
 
 // 窄窗口自动紧凑侧栏，不写入用户偏好，宽屏恢复手动设置
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .layout {
     @include nav-collapsed-layout;
+  }
+}
+
+// 矮窗口优先保证 9 个导航项完整显示，流量区让出高度
+@media (max-height: 820px) {
+  .layout:not(.layout--nav-collapsed) .layout-content__left .the-menu {
+    padding-top: 0;
+    padding-bottom: 0;
+
+    .MuiListItem-root {
+      padding-top: 2px;
+      padding-bottom: 2px;
+    }
+
+    .MuiListItemButton-root {
+      padding-top: 4px;
+      padding-bottom: 4px;
+    }
+  }
+
+  // 覆盖组件内联的 44px 高度
+  .layout .layout-content__left .the-traffic-graph {
+    height: 28px !important;
+  }
+}
+
+@media (max-height: 640px) {
+  .layout .layout-content__left .the-traffic-graph {
+    display: none;
   }
 }

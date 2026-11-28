@@ -19,6 +19,17 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.5.18
+
+<details>
+<summary><strong> 🐞 修复问题 </strong></summary>
+
+- 修复默认窗口下侧栏导航被流量卡片挤出可视区，流量与 Claude、Codex 专用流量合并为一张卡片
+- 侧栏加宽，窄窗口自动收起为图标栏
+- 修复首页卡片在侧栏展开时排列过挤、文字溢出
+
+</details>
+
 ## v2.5.17
 
 <details>

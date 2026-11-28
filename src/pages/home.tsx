@@ -8,7 +8,6 @@ import {
   DialogTitle,
   FormControlLabel,
   FormGroup,
-  Grid,
   IconButton,
   Skeleton,
   Tooltip,
@@ -86,6 +85,8 @@ interface HomeCardsSettings {
   ip: boolean
   [key: string]: boolean
 }
+
+const HOME_GRID = 'home-grid'
 
 const DEFAULT_HOME_CARDS: HomeCardsSettings = {
   info: false,
@@ -274,10 +275,23 @@ const HomePage = () => {
     (cardKey: string, component: React.ReactNode, size: number = 6) => {
       if (!homeCards[cardKey]) return null
 
+      // 按内容区宽度而非窗口宽度分列，侧栏展开时窗口断点会误判可用空间
       return (
-        <Grid size={{ xs: 12, sm: 6, md: size }} key={cardKey}>
+        <Box
+          key={cardKey}
+          sx={{
+            gridColumn: 'span 12',
+            minWidth: 0,
+            [`@container ${HOME_GRID} (min-width: 540px)`]: {
+              gridColumn: `span ${size >= 8 ? 12 : 6}`,
+            },
+            [`@container ${HOME_GRID} (min-width: 820px)`]: {
+              gridColumn: `span ${size}`,
+            },
+          }}
+        >
           {component}
-        </Grid>
+        </Box>
       )
     },
     [homeCards],
@@ -381,16 +395,20 @@ const HomePage = () => {
           </Box>
         }
       >
-        <Grid
-          container
+        <Box
           className="glass-stagger"
-          spacing={1.5}
-          columns={{ xs: 12, sm: 12, md: 12 }}
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
+            gap: 1.5,
+            containerType: 'inline-size',
+            containerName: HOME_GRID,
+          }}
         >
           {criticalCards}
 
           {nonCriticalCards}
-        </Grid>
+        </Box>
 
         {/* 首页设置弹窗 */}
         {settingsOpen && (

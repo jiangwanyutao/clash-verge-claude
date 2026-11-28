@@ -104,14 +104,14 @@ export const LayoutTraffic = () => {
     },
   }
   const iconStyle: Pick<SvgIconProps, 'sx'> = {
-    sx: { mr: '8px', fontSize: 16 },
+    sx: { mr: '4px', fontSize: 16 },
   }
   const valStyle: Pick<TypographyProps, 'component' | 'sx'> = {
     component: 'span',
     sx: {
-      flex: '1 1 56px',
+      flex: '1 1 auto',
       userSelect: 'none',
-      textAlign: 'center',
+      textAlign: 'right',
       fontVariantNumeric: 'tabular-nums',
     },
   }
@@ -119,15 +119,15 @@ export const LayoutTraffic = () => {
     component: 'span',
     color: 'grey.500',
     sx: {
-      flex: '0 1 27px',
+      flex: '0 0 auto',
+      ml: '4px',
       userSelect: 'none',
       fontSize: '12px',
-      textAlign: 'right',
     },
   }
 
   const cardSx = {
-    p: 1.5,
+    p: 1.25,
     bgcolor: 'var(--glass-bg-strong)',
     border: '1px solid var(--glass-edge)',
     borderRadius: 'var(--glass-radius-card)',
@@ -178,6 +178,7 @@ export const LayoutTraffic = () => {
           </Box>
           {trafficGraph && pageVisible && (
             <div
+              className="the-traffic-graph"
               style={{ width: '100%', height: 44, marginBottom: 4 }}
               onClick={trafficRef.current?.toggleStyle}
             >
@@ -185,7 +186,14 @@ export const LayoutTraffic = () => {
             </div>
           )}
 
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))',
+              gap: 0.5,
+              columnGap: 1,
+            }}
+          >
             <Box
               title={`${t('home.components.traffic.metrics.uploadSpeed')}`}
               {...boxStyle}
@@ -226,6 +234,7 @@ export const LayoutTraffic = () => {
                 {...boxStyle}
                 sx={{
                   ...boxStyle.sx,
+                  gridColumn: '1 / -1',
                   cursor: 'auto',
                 }}
                 color={'disabled'}
@@ -237,69 +246,93 @@ export const LayoutTraffic = () => {
               </Box>
             )}
           </Box>
-        </Box>
 
-        {(['Claude', 'Codex'] as const).map((service) => {
-          const routing =
-            service === 'Claude' ? verge?.claude_routing : verge?.codex_routing
-          const enabled = routing?.enabled
-          const speed = enabled && pageVisible ? speeds?.[service] : null
-          const format = (value: number) => `${parseTraffic(value).join(' ')}/s`
-          return (
-            <Box
-              key={service}
-              title={`当前出口：${routing?.selected_exit || '未配置'}。仅统计经过此专用分流组的活动连接；短连接及关闭时的尾流量可能未计入。`}
-              sx={cardSx}
-            >
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  mb: 0.5,
-                }}
-              >
-                <Typography variant="caption" color="text.secondary">
-                  {service} 专用
-                </Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          <Box
+            sx={{
+              mt: 1,
+              pt: 1,
+              borderTop: '1px solid var(--glass-hairline)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 0.5,
+            }}
+          >
+            {(['Claude', 'Codex'] as const).map((service) => {
+              const routing =
+                service === 'Claude'
+                  ? verge?.claude_routing
+                  : verge?.codex_routing
+              const enabled = routing?.enabled
+              const speed = enabled && pageVisible ? speeds?.[service] : null
+              const format = (value: number) =>
+                speed ? `${parseTraffic(value).join(' ')}/s` : '—'
+              return (
+                <Box
+                  key={service}
+                  title={`当前出口：${routing?.selected_exit || '未配置'}。仅统计经过此专用分流组的活动连接；短连接及关闭时的尾流量可能未计入。`}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    columnGap: 0.5,
+                  }}
+                >
                   <Box
-                    className={enabled ? 'glass-pulse' : undefined}
-                    sx={{
-                      width: 6,
-                      height: 6,
-                      borderRadius: '50%',
-                      bgcolor: enabled ? 'success.main' : 'grey.500',
-                      color: enabled ? 'success.main' : 'grey.500',
-                    }}
-                  />
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      color: enabled ? 'success.main' : 'text.secondary',
-                    }}
+                    sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
                   >
-                    {enabled ? '已启用' : '未启用'}
-                  </Typography>
+                    <Box
+                      className={enabled ? 'glass-pulse' : undefined}
+                      sx={{
+                        width: 6,
+                        height: 6,
+                        borderRadius: '50%',
+                        bgcolor: enabled ? 'success.main' : 'grey.500',
+                        color: enabled ? 'success.main' : 'grey.500',
+                      }}
+                    />
+                    <Typography variant="caption" color="text.secondary">
+                      {service}
+                    </Typography>
+                  </Box>
+                  {enabled ? (
+                    <Typography
+                      variant="caption"
+                      component="span"
+                      data-numeric
+                      sx={{
+                        ml: 'auto',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.25,
+                        fontVariantNumeric: 'tabular-nums',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      <ArrowUpwardRounded
+                        sx={{ fontSize: 12 }}
+                        color={speed && speed.up > 0 ? 'secondary' : 'disabled'}
+                      />
+                      {format(speed?.up ?? 0)}
+                      <ArrowDownwardRounded
+                        sx={{ fontSize: 12, ml: 0.75 }}
+                        color={speed && speed.down > 0 ? 'primary' : 'disabled'}
+                      />
+                      {format(speed?.down ?? 0)}
+                    </Typography>
+                  ) : (
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      sx={{ ml: 'auto' }}
+                    >
+                      未启用
+                    </Typography>
+                  )}
                 </Box>
-              </Box>
-              <Typography
-                variant="caption"
-                component="div"
-                data-numeric
-                sx={{
-                  fontVariantNumeric: 'tabular-nums',
-                  whiteSpace: 'normal',
-                  overflowWrap: 'anywhere',
-                  fontSize: '0.7rem',
-                }}
-              >
-                ↑ {speed ? format(speed.up) : '—'} {' · '} ↓{' '}
-                {speed ? format(speed.down) : '—'}
-              </Typography>
-            </Box>
-          )
-        })}
+              )
+            })}
+          </Box>
+        </Box>
       </Box>
     </LightweightTrafficErrorBoundary>
   )

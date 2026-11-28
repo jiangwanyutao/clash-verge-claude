@@ -142,6 +142,7 @@ const Layout = () => {
         sx={[
           ({ palette }) => ({
             position: 'relative',
+            boxSizing: 'border-box',
             bgcolor: palette.background.default,
             backgroundImage: 'var(--user-background-image)',
             backgroundSize: 'cover',
@@ -172,18 +173,11 @@ const Layout = () => {
               },
             },
             '& .layout-content__left': {
-              flex: '0 0 clamp(240px, 20vw, 280px)',
+              flex: '0 0 clamp(256px, 22vw, 300px)',
               minWidth: 0,
               bgcolor: 'var(--glass-bg-strong)',
               '@supports not (backdrop-filter: blur(1px))': {
                 bgcolor: palette.background.paper,
-              },
-            },
-            '@media (max-width: 760px)': {
-              '&:not(.layout--nav-collapsed) .layout-content__left': {
-                flex: '0 0 240px',
-                width: 240,
-                minWidth: 240,
               },
             },
             '& .layout-content__right .the-content': {
@@ -191,7 +185,7 @@ const Layout = () => {
               right: 0,
             },
             '& .layout-content__left .the-traffic > div': {
-              mx: 1.5,
+              mx: 1,
               px: 0,
             },
           }),
