@@ -1,4 +1,5 @@
 import { Box, Paper, Stack, Typography } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 
 import { useConnectionData } from '@/hooks/use-connection-data'
 import parseTraffic from '@/utils/parse-traffic'
@@ -21,6 +22,7 @@ export function routingTraffic(connections: IConnectionsItem[], group: string) {
 const formatBytes = (bytes: number) => parseTraffic(bytes).join(' ')
 
 export function RoutingTraffic({ enabled }: { enabled: boolean }) {
+  const { t } = useTranslation()
   const { response } = useConnectionData({ enabled })
   const connections = response.data.activeConnections
 
@@ -42,9 +44,11 @@ export function RoutingTraffic({ enabled }: { enabled: boolean }) {
         },
       })}
     >
-      <Typography variant="subtitle2">专用分流流量</Typography>
+      <Typography variant="subtitle2">
+        {t('proxies.routing.traffic.title')}
+      </Typography>
       <Typography variant="caption" color="text.secondary">
-        仅统计当前经过专用代理组的活动连接，连接关闭后不再计入；不是历史总量。
+        {t('proxies.routing.traffic.hint')}
       </Typography>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mt: 1 }}>
         {['Claude', 'Codex'].map((service) => {
@@ -60,11 +64,16 @@ export function RoutingTraffic({ enabled }: { enabled: boolean }) {
               }}
             >
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                {service} · {total.count} 个活动连接
+                {t('proxies.routing.traffic.connections', {
+                  service,
+                  count: total.count,
+                })}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                上传 {formatBytes(total.upload)} · 下载{' '}
-                {formatBytes(total.download)}
+                {t('proxies.routing.traffic.usage', {
+                  up: formatBytes(total.upload),
+                  down: formatBytes(total.download),
+                })}
               </Typography>
             </Box>
           )

@@ -21,6 +21,15 @@
         "expandNavBar": "Expand navigation bar"
       }
     },
+    "traffic": {
+      "realtime": "Live traffic",
+      "connected": "Traffic connected",
+      "disconnected": "Traffic disconnected",
+      "routingOff": "Off",
+      "routingBlocked": "Blocked",
+      "routingHint": "Exit: {{exit}}. Counts only active connections through this dedicated group; short connections and closing tails may be missed.",
+      "exitNotConfigured": "not configured"
+    },
     "serviceMigration": {
       "locationRefusedMessage": "Хезмәтнең урнаштыру юлы яки каталог рөхсәтләре иминлек тикшерүен узмаганга, төшне эшләтеп булмый. Файлларны һәм рөхсәтләрне торгызу өчен хезмәтне яңадан урнаштырыгыз һәм кабатлап карагыз. Windows администратор раславын сорарга мөмкин.",
       "notAutoStartedMessage": "Clash Verge хезмәтенең башлау төре «Кулдан» яки «Сүндерелгән» итеп үзгәртелгән (еш кына оптимизация программалары тарафыннан), шуңа күрә ул Windows белән бергә башланмый; бу сеанс Sidecar куллана. Автоматик башлауны кайтару өчен хезмәтне яңадан урнаштырыгыз. Windows администратор раславын сорарга мөмкин.",

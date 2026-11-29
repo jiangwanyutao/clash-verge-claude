@@ -21,6 +21,15 @@
         "expandNavBar": "Expand navigation bar"
       }
     },
+    "traffic": {
+      "realtime": "Live traffic",
+      "connected": "Traffic connected",
+      "disconnected": "Traffic disconnected",
+      "routingOff": "Off",
+      "routingBlocked": "Blocked",
+      "routingHint": "Exit: {{exit}}. Counts only active connections through this dedicated group; short connections and closing tails may be missed.",
+      "exitNotConfigured": "not configured"
+    },
     "serviceMigration": {
       "locationRefusedMessage": "The service cannot start the core because its installation path or directory permissions failed a security check. Reinstall the service to restore its files and permissions, then try again. Windows may ask for administrator approval.",
       "notAutoStartedMessage": "The Clash Verge service startup type was changed to Manual or Disabled (often by system optimizer tools), so it no longer starts with Windows; this session is using Sidecar. Reinstall the service to restore automatic startup. Windows may ask for administrator approval.",

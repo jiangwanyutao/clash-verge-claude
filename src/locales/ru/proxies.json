@@ -120,5 +120,128 @@
         "PASS": "PASS"
       }
     }
+  },
+  "routing": {
+    "page": {
+      "title": "Dedicated Routing",
+      "description": "Give AI services such as Claude and Codex their own exits, separate from regular traffic."
+    },
+    "panel": {
+      "label": "{{service}} dedicated",
+      "groupSummary": "Group {{group}} · {{count}} exits",
+      "enabled": "On",
+      "disabled": "Off",
+      "test": "Test",
+      "testing": "Testing",
+      "configureExits": "Configure exits",
+      "editRules": "Edit rules",
+      "exitNode": "Exit node",
+      "stats": {
+        "activeConnections": "Active connections",
+        "realtime": "Live traffic",
+        "protection": "Leak protection",
+        "protected": "Protected",
+        "inactive": "Inactive"
+      },
+      "status": {
+        "noExits": "No exit configured; {{behavior}}. Choose \"Configure exits\" first.",
+        "on": "Protection on: if the exit is unavailable, dedicated requests are blocked.",
+        "off": "Dedicated routing is off; {{behavior}}. Exit settings are kept.",
+        "claudeBlocked": "Claude requests are blocked",
+        "followSubscription": "{{service}} follows the current subscription's rules"
+      },
+      "modeWarning": {
+        "notRule": "Not in Rule mode, so {{service}} dedicated routing is not applied. Switch to Rule first.",
+        "unknown": "Proxy mode not confirmed yet; {{service}} protection status is unknown."
+      }
+    },
+    "exitsDialog": {
+      "title": "{{service}} exits",
+      "save": "Save",
+      "addExit": "Add exit",
+      "manual": "Enter node manually",
+      "editCurrent": "Edit current node",
+      "pickSubscription": "Pick subscription node",
+      "subscription": "Subscription",
+      "current": " (current)",
+      "subscriptionNode": "Subscription node",
+      "add": "Add",
+      "overrideProviders": "Some providers use override settings, so their nodes cannot be listed safely.",
+      "snapshotHint": "Subscription nodes are saved as fixed snapshots and do not follow subscription updates; add them again after a node changes. Click \"Save\" below after adding.",
+      "importHint": "Import the {{service}} group from the original app's running configuration, or paste exit YAML. Dedicated exits must be fixed nodes; nodes from providers, DIRECT and auto-switching groups are not supported. Passwords and subscription URLs stay on this computer; do not share them.",
+      "importFile": "Import from YAML file",
+      "snapshotFileHint": "If your VPS uses a dynamic subscription, add a fixed node snapshot from its cached YAML file. Snapshots do not update automatically; import again after the subscription changes. Do not share files that contain passwords.",
+      "cacheDir": "Original cache directory: {{path}}",
+      "addSnapshot": "Add subscription node snapshot",
+      "yamlLabel": "Exit configuration YAML",
+      "extract": "Extract exits and remove unrelated settings",
+      "exitNames": "Selectable exit names (one per line)",
+      "exitNamesHelp": "Enter the names of the fixed nodes or single-node groups above, one per line."
+    },
+    "rulesDialog": {
+      "title": "{{service}} routing rules",
+      "save": "Save rules",
+      "hint": "One rule per line as type and value, such as DOMAIN-SUFFIX,example.com or IP-CIDR,1.2.3.0/24; the target is the dedicated exit. Traffic of a removed rule falls through to the other rules.",
+      "label": "Routing rules",
+      "restore": "Restore built-in rules"
+    },
+    "manual": {
+      "name": "Node name",
+      "protocol": "Protocol",
+      "server": "IP or domain",
+      "port": "Port",
+      "sni": "Server name (SNI)",
+      "fingerprint": "Client fingerprint",
+      "fingerprintHelp": "Usually chrome",
+      "publicKey": "REALITY public key",
+      "shortId": "Short ID (optional)",
+      "flow": "Flow (optional)",
+      "username": "Username (optional)",
+      "password": "Password (optional)",
+      "save": "Save node"
+    },
+    "traffic": {
+      "title": "Dedicated routing traffic",
+      "hint": "Counts only active connections through the dedicated groups; closed connections are not included, so this is not a lifetime total.",
+      "connections": "{{service}} · {{count}} active connections",
+      "usage": "Upload {{up}} · Download {{down}}"
+    },
+    "errors": {
+      "rulesEmpty": "Enter at least one rule, or restore the built-in rules.",
+      "noFixedNodes": "This subscription has no usable fixed nodes.",
+      "readSubscription": "Cannot read this subscription's nodes. Make sure its file exists and a subscription is active.",
+      "addNode": "Cannot add this node: make sure the name is unique, the subscription is available and the node's dependencies are valid.",
+      "importFailed": "Import failed.",
+      "exitNamesEmpty": "Enter at least one exit name.",
+      "notFormEditable": "The current exit is not an HTTP, SOCKS5 or VLESS REALITY node that the form can edit.",
+      "readCurrent": "Cannot read the current node.",
+      "saveNode": "Cannot save the node.",
+      "fileTooLarge": "Choose a configuration file smaller than 1 MB.",
+      "readFile": "Cannot read the configuration file.",
+      "manualBasic": "Enter a node name, an IP or domain and a port from 1 to 65535.",
+      "manualReality": "Check the UUID, server name, REALITY public key, client fingerprint and short ID.",
+      "exitRefs": "Exit references must be a list of names.",
+      "entryName": "Nodes and groups must have a name field.",
+      "yamlInvalid": "Invalid YAML; check the file.",
+      "notNodeYaml": "Choose a YAML node file.",
+      "noNodes": "The file has no nodes to import.",
+      "duplicateNode": "Duplicate node name; rename it first.",
+      "yamlSyntax": "Invalid YAML; check indentation and quotes.",
+      "notExitYaml": "Choose a YAML exit configuration.",
+      "providersMapping": "Proxy providers must be a name mapping.",
+      "duplicateEntry": "Duplicate node or group name; rename it first.",
+      "noExits": "No selectable exits found; a provider needs a group that references it.",
+      "exitCycle": "The exit configuration has a circular reference.",
+      "exitMissing": "Exit not found: {{name}}",
+      "providerCycle": "The provider download proxies form a circular reference.",
+      "providerMissing": "Proxy provider not found: {{name}}",
+      "configInvalid": "The exit configuration is malformed; fix the YAML first.",
+      "configNotMapping": "The exit configuration must be a YAML mapping.",
+      "proxiesInvalid": "The node list in the exit configuration is malformed.",
+      "nodeNameRequired": "Enter a node name.",
+      "originalMissing": "The original node no longer exists; reopen the configuration.",
+      "nodeNameExists": "This node name already exists; use another name.",
+      "nodeNameIsGroup": "The node name matches a group; use another name."
+    }
   }
 }

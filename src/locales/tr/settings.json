@@ -456,6 +456,10 @@
     },
     "sysproxy": {
       "title": "Sistem Vekil Ayarı",
+      "takeover": {
+        "title": "Take over the system proxy?",
+        "message": "The system proxy currently points to {{server}}, which belongs to another program (such as the original Clash Verge). Enabling it here switches system traffic to Claude Route, and that program's system proxy stops working. Continue?"
+      },
       "fieldsets": {
         "currentStatus": "Geçerli Sistem Vekil'i"
       },
@@ -514,6 +518,7 @@
       "dialog": {
         "title": "DNS Üzerine Yazma",
         "profileScope": "DNS geçersiz kılma anahtarının durumu her profil için ayrı kaydedilir ve yalnızca o profile uygulanır.",
+        "leakProtection": "While off, Claude Route protects against DNS leaks: non-CN domains use 1.1.1.1 / 8.8.8.8 over DoH through your rules, CN domains use domestic DoH, and node domains keep the subscription's resolvers. When on, your DNS settings replace this protection.",
         "warning": "Bu ayarlarla ilgili bilginiz yoksa, lütfen bunları değiştirmeyin ve DNS Üzerine Yazma'yı devre dışı tutun"
       },
       "protection": {

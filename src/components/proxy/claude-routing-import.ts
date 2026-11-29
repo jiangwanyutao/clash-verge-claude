@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import { dump, load } from 'js-yaml'
 
 type Entry = Record<string, unknown>
@@ -8,7 +9,7 @@ const isEntry = (value: unknown): value is Entry =>
 const names = (value: unknown): string[] => {
   if (value === undefined) return []
   if (!Array.isArray(value) || value.some((name) => typeof name !== 'string')) {
-    throw new Error('出口引用必须是名称列表。')
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.exitRefs))
   }
   return value as string[]
 }
@@ -19,7 +20,7 @@ const entries = (value: unknown): Entry[] => {
     !Array.isArray(value) ||
     value.some((item) => !isEntry(item) || typeof item.name !== 'string')
   ) {
-    throw new Error('节点和代理组必须包含 name 字段。')
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.entryName))
   }
   return value as Entry[]
 }
@@ -31,18 +32,22 @@ export function addSnapshotNodes(configuration: string, source: string) {
     current = configuration.trim() ? load(configuration) : {}
     snapshot = load(source)
   } catch {
-    throw new Error('YAML 格式错误，请检查文件。')
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.yamlInvalid))
   }
   if (!isEntry(current) || !isEntry(snapshot)) {
-    throw new Error('请选择 YAML 格式的节点文件。')
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.notNodeYaml))
   }
   const existing = entries(current.proxies)
   const groups = entries(current['proxy-groups'])
   const incoming = entries(snapshot.proxies)
-  if (!incoming.length) throw new Error('文件中没有可导入的节点。')
+  if (!incoming.length) {
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.noNodes))
+  }
   const known = new Set([...existing, ...groups].map((item) => item.name))
   for (const node of incoming) {
-    if (known.has(node.name)) throw new Error('节点名称重复，请先重命名。')
+    if (known.has(node.name)) {
+      throw new Error(i18n.t(($) => $.proxies.routing.errors.duplicateNode))
+    }
     known.add(node.name)
   }
   return {
@@ -57,20 +62,24 @@ export function importClaudeRouting(source: string, service = 'Claude') {
     document = load(source)
   } catch {
     // Parser diagnostics can contain subscription credentials from the source.
-    throw new Error('YAML 格式错误，请检查缩进和引号。')
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.yamlSyntax))
   }
-  if (!isEntry(document)) throw new Error('请选择 YAML 格式的出口配置。')
+  if (!isEntry(document)) {
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.notExitYaml))
+  }
 
   const proxies = entries(document.proxies)
   const groups = entries(document['proxy-groups'])
   const providers = document['proxy-providers'] ?? {}
-  if (!isEntry(providers)) throw new Error('代理集合必须使用名称映射。')
+  if (!isEntry(providers)) {
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.providersMapping))
+  }
   const outboundEntries = [...proxies, ...groups]
   const outbounds = new Map(
     outboundEntries.map((item) => [item.name as string, item]),
   )
   if (outbounds.size !== outboundEntries.length) {
-    throw new Error('节点或代理组名称重复，请先重命名。')
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.duplicateEntry))
   }
 
   const root = groups.find((group) => group.name === service)
@@ -78,7 +87,7 @@ export function importClaudeRouting(source: string, service = 'Claude') {
     ? names(root.proxies)
     : outboundEntries.map((item) => item.name as string)
   if (!exitNames.length) {
-    throw new Error('没有找到可选出口；代理集合需要一个引用它的代理组。')
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.noExits))
   }
 
   const usedOutbounds = new Set<string>()
@@ -86,10 +95,16 @@ export function importClaudeRouting(source: string, service = 'Claude') {
   const visiting = new Set<string>(root ? [service] : [])
   const visitOutbound = (name: string) => {
     if (name === 'DIRECT' || name === 'REJECT') return
-    if (visiting.has(name)) throw new Error('出口配置包含循环引用。')
+    if (visiting.has(name)) {
+      throw new Error(i18n.t(($) => $.proxies.routing.errors.exitCycle))
+    }
     if (usedOutbounds.has(name)) return
     const item = outbounds.get(name)
-    if (!item) throw new Error(`找不到出口：${name}`)
+    if (!item) {
+      throw new Error(
+        i18n.t(($) => $.proxies.routing.errors.exitMissing, { name }),
+      )
+    }
     visiting.add(name)
     for (const dependency of names(item.proxies)) visitOutbound(dependency)
     for (const provider of names(item.use)) visitProvider(provider)
@@ -100,10 +115,16 @@ export function importClaudeRouting(source: string, service = 'Claude') {
   }
   const visitProvider = (name: string) => {
     const key = `provider:${name}`
-    if (visiting.has(key)) throw new Error('订阅下载代理包含循环引用。')
+    if (visiting.has(key)) {
+      throw new Error(i18n.t(($) => $.proxies.routing.errors.providerCycle))
+    }
     if (usedProviders.has(name)) return
     const provider = providers[name]
-    if (!isEntry(provider)) throw new Error(`找不到代理集合：${name}`)
+    if (!isEntry(provider)) {
+      throw new Error(
+        i18n.t(($) => $.proxies.routing.errors.providerMissing, { name }),
+      )
+    }
     visiting.add(key)
     if (typeof provider.proxy === 'string') visitOutbound(provider.proxy)
     if (

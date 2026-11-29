@@ -530,6 +530,12 @@ fn is_ipv4_shorthand_loopback(addr: &str) -> bool {
     }
 }
 
+/// Global and Direct modes ignore rules, which would let Claude bypass both routing and blocking.
+fn use_rule_mode(mut config: Mapping) -> Mapping {
+    config.insert(Value::from("mode"), Value::from("rule"));
+    config
+}
+
 fn ensure_lan_bind_address(mut config: Mapping) -> Mapping {
     let allow_lan = config.get("allow-lan").and_then(Value::as_bool).unwrap_or(false);
 
@@ -975,17 +981,7 @@ pub async fn enhance(
     };
     notify_discarded_keys(authoritative.overridden(&authoritative, &authoritative.current(&config)));
     let config = authoritative.enforce(config);
-    if verge.claude_routing.as_ref().is_some_and(|r| r.enabled)
-        || verge.codex_routing.as_ref().is_some_and(|r| r.enabled)
-    {
-        anyhow::ensure!(
-            config
-                .get("mode")
-                .and_then(Value::as_str)
-                .is_some_and(|mode| mode.eq_ignore_ascii_case("rule")),
-            "专用分流启用时必须使用规则模式"
-        );
-    }
+    let config = use_rule_mode(config);
     // The isolated build must keep TUN off even after imported profiles and scripts.
     let config = use_tun(config, false);
     let config = ensure_lan_bind_address(config);
@@ -1954,5 +1950,19 @@ proxy-groups:
             .expect("proxies should be a sequence");
         assert_eq!(proxies.len(), 1);
         assert_eq!(proxies[0].as_str(), Some("DIRECT"));
+    }
+}
+
+#[cfg(test)]
+mod rule_mode_tests {
+    use super::use_rule_mode;
+    use serde_yaml_ng::Mapping;
+
+    #[test]
+    fn global_direct_and_missing_modes_become_rule() {
+        for yaml in ["mode: global", "mode: direct", "mode: Rule", "port: 1"] {
+            let config: Mapping = serde_yaml_ng::from_str(yaml).unwrap();
+            assert_eq!(use_rule_mode(config)["mode"].as_str(), Some("rule"), "{yaml}");
+        }
     }
 }

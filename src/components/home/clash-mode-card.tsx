@@ -1,4 +1,4 @@
-import { Box, Paper, Stack, Typography } from '@mui/material'
+import { Box, Paper, Stack, Tooltip, Typography } from '@mui/material'
 import { useLockFn } from 'ahooks'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -176,26 +176,42 @@ export const ClashModeCard = () => {
           zIndex: 2,
         }}
       >
-        {CLASH_MODES.map((mode) => (
-          <Paper
-            key={mode}
-            elevation={mode === currentMode ? 2 : 0}
-            onClick={() => onChangeMode(mode)}
-            sx={buttonStyles(mode)}
-          >
-            {MODE_ICONS[mode]}
-            <Typography
-              variant="body2"
-              sx={{
-                textTransform: 'capitalize',
-                fontWeight: mode === currentMode ? 600 : 400,
-                whiteSpace: 'nowrap',
-              }}
+        {CLASH_MODES.map((mode) => {
+          // Global and Direct bypass rules, so the backend rejects them
+          const unavailable = mode !== 'rule'
+          return (
+            <Tooltip
+              key={mode}
+              title={unavailable ? t('home.components.clashMode.ruleOnly') : ''}
             >
-              {t(MODE_META[mode].label)}
-            </Typography>
-          </Paper>
-        ))}
+              <Paper
+                elevation={mode === currentMode ? 2 : 0}
+                aria-disabled={unavailable}
+                onClick={unavailable ? undefined : () => onChangeMode(mode)}
+                sx={[
+                  buttonStyles(mode),
+                  unavailable && {
+                    cursor: 'not-allowed',
+                    opacity: 0.45,
+                    '&:hover': { transform: 'none', boxShadow: 'none' },
+                  },
+                ]}
+              >
+                {MODE_ICONS[mode]}
+                <Typography
+                  variant="body2"
+                  sx={{
+                    textTransform: 'capitalize',
+                    fontWeight: mode === currentMode ? 600 : 400,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {t(MODE_META[mode].label)}
+                </Typography>
+              </Paper>
+            </Tooltip>
+          )
+        })}
       </Stack>
 
       <Box

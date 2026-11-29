@@ -456,6 +456,10 @@
     },
     "sysproxy": {
       "title": "تنظیمات پراکسی سیستم",
+      "takeover": {
+        "title": "Take over the system proxy?",
+        "message": "The system proxy currently points to {{server}}, which belongs to another program (such as the original Clash Verge). Enabling it here switches system traffic to Claude Route, and that program's system proxy stops working. Continue?"
+      },
       "fieldsets": {
         "currentStatus": "پراکسی سیستم فعلی"
       },
@@ -514,6 +518,7 @@
       "dialog": {
         "title": "بازنویسی DNS",
         "profileScope": "وضعیت کلید بازنویسی DNS برای هر پروفایل جداگانه ذخیره می‌شود و فقط بر همان پروفایل اعمال می‌شود.",
+        "leakProtection": "While off, Claude Route protects against DNS leaks: non-CN domains use 1.1.1.1 / 8.8.8.8 over DoH through your rules, CN domains use domestic DoH, and node domains keep the subscription's resolvers. When on, your DNS settings replace this protection.",
         "warning": "اگر با این تنظیمات آشنا نیستید، لطفاً آنها را تغییر ندهید و DNS Overwrite را غیرفعال نگه دارید."
       },
       "protection": {

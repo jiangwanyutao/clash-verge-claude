@@ -456,6 +456,10 @@
     },
     "sysproxy": {
       "title": "Configurações do Proxy do Sistema",
+      "takeover": {
+        "title": "Take over the system proxy?",
+        "message": "The system proxy currently points to {{server}}, which belongs to another program (such as the original Clash Verge). Enabling it here switches system traffic to Claude Route, and that program's system proxy stops working. Continue?"
+      },
       "fieldsets": {
         "currentStatus": "Proxy do Sistema Atual"
       },
@@ -514,6 +518,7 @@
       "dialog": {
         "title": "Sobrescrever DNS",
         "profileScope": "A opção de sobrescrever DNS é salva separadamente para cada perfil e se aplica somente a esse perfil.",
+        "leakProtection": "While off, Claude Route protects against DNS leaks: non-CN domains use 1.1.1.1 / 8.8.8.8 over DoH through your rules, CN domains use domestic DoH, and node domains keep the subscription's resolvers. When on, your DNS settings replace this protection.",
         "warning": "Se você não está familiarizado com estas configurações, não as modifique e mantenha a Sobrescrita de DNS desativada"
       },
       "protection": {

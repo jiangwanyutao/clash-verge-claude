@@ -21,6 +21,15 @@
         "expandNavBar": "Navigationsleiste ausklappen"
       }
     },
+    "traffic": {
+      "realtime": "Live traffic",
+      "connected": "Traffic connected",
+      "disconnected": "Traffic disconnected",
+      "routingOff": "Off",
+      "routingBlocked": "Blocked",
+      "routingHint": "Exit: {{exit}}. Counts only active connections through this dedicated group; short connections and closing tails may be missed.",
+      "exitNotConfigured": "not configured"
+    },
     "serviceMigration": {
       "locationRefusedMessage": "Der Dienst kann den Kern nicht starten, da sein Installationspfad oder die Verzeichnisberechtigungen die Sicherheitsprüfung nicht bestanden haben. Installieren Sie den Dienst erneut, um Dateien und Berechtigungen wiederherzustellen, und versuchen Sie es erneut. Windows kann eine Administratorbestätigung anfordern.",
       "notAutoStartedMessage": "Der Starttyp des Clash-Verge-Dienstes wurde auf „Manuell“ oder „Deaktiviert“ geändert (häufig durch Optimierungsprogramme), daher startet er nicht mehr mit Windows; diese Sitzung verwendet Sidecar. Installieren Sie den Dienst erneut, um den automatischen Start wiederherzustellen. Windows kann eine Administratorbestätigung anfordern.",

@@ -137,7 +137,23 @@
       },
       "diagnostics": "데이터 점: {{points}} | 압축됨: {{compressed}} | FPS: {{fps}}"
     },
+    "dedicatedRouting": {
+      "title": "Dedicated Routing",
+      "status": {
+        "on": "{{name}} · On",
+        "off": "{{name}} · Off",
+        "blocked": "{{name}} · Blocked"
+      },
+      "exit": "Exit: {{exit}}",
+      "exitNotConfigured": "Not configured",
+      "latency": "Test latency: {{value}}",
+      "untested": "Not tested",
+      "failed": "Failed",
+      "check": "Test",
+      "checking": "Testing"
+    },
     "clashMode": {
+      "ruleOnly": "Claude Route supports Rule mode only: Global and Direct would bypass Claude's dedicated routing and blocking",
       "errors": {
         "communication": "코어 통신 오류입니다. 컴퓨터를 다시 시작한 후 다시 시도하세요"
       },

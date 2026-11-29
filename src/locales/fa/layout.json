@@ -21,6 +21,15 @@
         "expandNavBar": "Expand navigation bar"
       }
     },
+    "traffic": {
+      "realtime": "Live traffic",
+      "connected": "Traffic connected",
+      "disconnected": "Traffic disconnected",
+      "routingOff": "Off",
+      "routingBlocked": "Blocked",
+      "routingHint": "Exit: {{exit}}. Counts only active connections through this dedicated group; short connections and closing tails may be missed.",
+      "exitNotConfigured": "not configured"
+    },
     "serviceMigration": {
       "locationRefusedMessage": "سرویس نمی‌تواند هسته را اجرا کند، زیرا مسیر نصب یا مجوزهای پوشه در بررسی امنیتی تأیید نشده‌اند. برای بازیابی فایل‌ها و مجوزها، سرویس را دوباره نصب و سپس مجدداً تلاش کنید. ممکن است ویندوز تأیید مدیر را درخواست کند.",
       "notAutoStartedMessage": "نوع راه‌اندازی سرویس Clash Verge به «دستی» یا «غیرفعال» تغییر کرده است (اغلب توسط ابزارهای بهینه‌ساز)، بنابراین دیگر همراه ویندوز اجرا نمی‌شود؛ این نشست از Sidecar استفاده می‌کند. برای بازگرداندن راه‌اندازی خودکار، سرویس را دوباره نصب کنید. ممکن است ویندوز تأیید مدیر را درخواست کند.",

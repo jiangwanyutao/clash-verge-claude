@@ -120,5 +120,128 @@
         "PASS": "跳過此項 (PASS)"
       }
     }
+  },
+  "routing": {
+    "page": {
+      "title": "專用分流",
+      "description": "為 Claude、Codex 等 AI 服務指定獨立出口，避免與一般流量混用節點。"
+    },
+    "panel": {
+      "label": "{{service}} 專用",
+      "groupSummary": "策略組 {{group}} · {{count}} 個可選出口",
+      "enabled": "已啟用",
+      "disabled": "未啟用",
+      "test": "檢測",
+      "testing": "檢測中",
+      "configureExits": "設定出口",
+      "editRules": "編輯規則",
+      "exitNode": "出口節點",
+      "stats": {
+        "activeConnections": "活動連線",
+        "realtime": "即時流量",
+        "protection": "防洩漏",
+        "protected": "已保護",
+        "inactive": "未生效"
+      },
+      "status": {
+        "noExits": "尚未設定出口，{{behavior}}；請先選擇「設定出口」。",
+        "on": "保護已開啟；出口無法使用時，專用請求將被阻斷。",
+        "off": "專用分流已關閉，{{behavior}}。出口設定仍會保留。",
+        "claudeBlocked": "Claude 請求將被攔截",
+        "followSubscription": "{{service}} 跟隨目前訂閱規則"
+      },
+      "modeWarning": {
+        "notRule": "目前不是規則模式，{{service}} 專用分流不會按規則生效。請先切換到「規則」。",
+        "unknown": "尚未確認代理模式，{{service}} 專用分流的保護狀態未知。"
+      }
+    },
+    "exitsDialog": {
+      "title": "{{service}} 出口設定",
+      "save": "儲存設定",
+      "addExit": "新增出口",
+      "manual": "手動填寫節點",
+      "editCurrent": "編輯目前節點",
+      "pickSubscription": "選擇訂閱節點",
+      "subscription": "訂閱",
+      "current": "（目前）",
+      "subscriptionNode": "訂閱節點",
+      "add": "新增",
+      "overrideProviders": "部分訂閱集合使用覆寫設定，暫時無法安全地列出其中的節點。",
+      "snapshotHint": "訂閱節點以固定快照儲存，不隨訂閱更新自動變化；節點更新後請重新新增。填寫或新增後，請點擊下方「儲存設定」。",
+      "importHint": "可匯入原版執行設定中的 {{service}} 代理組，或貼上出口 YAML。專用出口須為固定節點，暫不支援由代理集合提供的動態節點、直連或自動切換組。密碼和訂閱位址只儲存在本機，請勿公開分享。",
+      "importFile": "從 YAML 檔案匯入",
+      "snapshotFileHint": "如果 VPS 使用動態訂閱，可從其快取的 YAML 檔案新增固定節點快照。快照不會自動更新；訂閱變更後需重新匯入。請勿分享包含密碼的檔案。",
+      "cacheDir": "原版快取目錄：{{path}}",
+      "addSnapshot": "新增訂閱節點快照",
+      "yamlLabel": "出口設定 YAML",
+      "extract": "擷取出口並移除無關設定",
+      "exitNames": "可選出口名稱（每行一個）",
+      "exitNamesHelp": "填寫上述固定節點或單節點代理組的名稱，每行一個。"
+    },
+    "rulesDialog": {
+      "title": "{{service}} 分流規則",
+      "save": "儲存規則",
+      "hint": "每行填寫規則類型和值，例如 DOMAIN-SUFFIX,example.com 或 IP-CIDR,1.2.3.0/24；目標自動使用專用出口。刪除某條規則後，對應流量將跟隨其他規則處理。",
+      "label": "分流規則",
+      "restore": "恢復內建規則"
+    },
+    "manual": {
+      "name": "節點名稱",
+      "protocol": "協定",
+      "server": "IP 或網域",
+      "port": "連接埠",
+      "sni": "伺服器名稱 (SNI)",
+      "fingerprint": "用戶端指紋",
+      "fingerprintHelp": "通常填寫 chrome",
+      "publicKey": "REALITY 公鑰",
+      "shortId": "Short ID（選填）",
+      "flow": "Flow（選填）",
+      "username": "使用者名稱（選填）",
+      "password": "密碼（選填）",
+      "save": "儲存節點"
+    },
+    "traffic": {
+      "title": "專用分流流量",
+      "hint": "僅統計目前經過專用代理組的活動連線，連線關閉後不再計入；不是歷史總量。",
+      "connections": "{{service}} · {{count}} 個活動連線",
+      "usage": "上傳 {{up}} · 下載 {{down}}"
+    },
+    "errors": {
+      "rulesEmpty": "請至少填寫一條規則，或恢復內建規則。",
+      "noFixedNodes": "該訂閱沒有可用的固定節點。",
+      "readSubscription": "無法讀取該訂閱的節點，請確認訂閱檔案存在且已有目前訂閱。",
+      "addNode": "無法新增該節點：請確認名稱不重複、訂閱可用且節點依賴有效。",
+      "importFailed": "匯入失敗。",
+      "exitNamesEmpty": "請至少填寫一個出口名稱。",
+      "notFormEditable": "目前出口不是可用表單編輯的 HTTP、SOCKS5 或 VLESS REALITY 節點。",
+      "readCurrent": "無法讀取目前節點。",
+      "saveNode": "無法儲存節點。",
+      "fileTooLarge": "請選擇小於 1 MB 的設定檔。",
+      "readFile": "無法讀取設定檔。",
+      "manualBasic": "請填寫節點名稱、IP 或網域及 1–65535 的連接埠。",
+      "manualReality": "請檢查 UUID、伺服器名稱、REALITY 公鑰、用戶端指紋和 short ID。",
+      "exitRefs": "出口引用必須是名稱列表。",
+      "entryName": "節點和代理組必須包含 name 欄位。",
+      "yamlInvalid": "YAML 格式錯誤，請檢查檔案。",
+      "notNodeYaml": "請選擇 YAML 格式的節點檔案。",
+      "noNodes": "檔案中沒有可匯入的節點。",
+      "duplicateNode": "節點名稱重複，請先重新命名。",
+      "yamlSyntax": "YAML 格式錯誤，請檢查縮排和引號。",
+      "notExitYaml": "請選擇 YAML 格式的出口設定。",
+      "providersMapping": "代理集合必須使用名稱對應。",
+      "duplicateEntry": "節點或代理組名稱重複，請先重新命名。",
+      "noExits": "沒有找到可選出口；代理集合需要一個引用它的代理組。",
+      "exitCycle": "出口設定包含循環引用。",
+      "exitMissing": "找不到出口：{{name}}",
+      "providerCycle": "訂閱下載代理包含循環引用。",
+      "providerMissing": "找不到代理集合：{{name}}",
+      "configInvalid": "出口設定格式不正確，請先修正 YAML。",
+      "configNotMapping": "出口設定必須是 YAML 對應。",
+      "proxiesInvalid": "出口設定中的節點列表格式不正確。",
+      "nodeNameRequired": "請填寫節點名稱。",
+      "originalMissing": "原節點不存在，請重新開啟設定。",
+      "nodeNameExists": "節點名稱已存在，請使用其他名稱。",
+      "nodeNameIsGroup": "節點名稱與代理組重複，請使用其他名稱。"
+    }
   }
 }

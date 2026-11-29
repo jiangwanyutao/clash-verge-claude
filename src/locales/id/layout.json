@@ -21,6 +21,15 @@
         "expandNavBar": "Expand navigation bar"
       }
     },
+    "traffic": {
+      "realtime": "Live traffic",
+      "connected": "Traffic connected",
+      "disconnected": "Traffic disconnected",
+      "routingOff": "Off",
+      "routingBlocked": "Blocked",
+      "routingHint": "Exit: {{exit}}. Counts only active connections through this dedicated group; short connections and closing tails may be missed.",
+      "exitNotConfigured": "not configured"
+    },
     "serviceMigration": {
       "locationRefusedMessage": "Layanan tidak dapat memulai inti karena jalur instalasi atau izin direktori tidak lolos pemeriksaan keamanan. Pasang ulang layanan untuk memulihkan berkas dan izinnya, lalu coba lagi. Windows mungkin meminta persetujuan administrator.",
       "notAutoStartedMessage": "Jenis startup layanan Clash Verge diubah menjadi Manual atau Nonaktif (sering oleh alat pengoptimal), sehingga tidak lagi berjalan saat Windows dimulai; sesi ini menggunakan Sidecar. Pasang ulang layanan untuk memulihkan startup otomatis. Windows mungkin meminta persetujuan administrator.",

@@ -1,4 +1,5 @@
 import { Box, Typography } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 
 import { BasePage } from '@/components/base'
 import { ClaudeRoutingPanel } from '@/components/proxy/claude-routing-panel'
@@ -6,6 +7,7 @@ import { useConnectionData } from '@/hooks/use-connection-data'
 import { useClashConfigData } from '@/providers/app-data-context'
 
 const RoutingPage = () => {
+  const { t } = useTranslation()
   const { clashConfig } = useClashConfigData()
   const mode = clashConfig?.mode?.toLowerCase() ?? ''
   const { response } = useConnectionData({ enabled: true })
@@ -22,7 +24,7 @@ const RoutingPage = () => {
     >
       <BasePage
         full
-        title="专用分流"
+        title={t('proxies.routing.page.title')}
         contentStyle={{
           height: '100%',
           display: 'flex',
@@ -35,7 +37,7 @@ const RoutingPage = () => {
           color="text.secondary"
           sx={{ mx: '10px', mt: 0.5, mb: 1.5 }}
         >
-          为 Claude、Codex 等 AI 服务指定独立出口，避免与常规流量混用节点。
+          {t('proxies.routing.page.description')}
         </Typography>
         <Box
           className="glass-stagger"

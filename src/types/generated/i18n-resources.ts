@@ -63,6 +63,7 @@ export interface TranslationResources {
             global: string
             rule: string
           }
+          ruleOnly: string
         }
         currentProxy: {
           actions: {
@@ -88,6 +89,21 @@ export interface TranslationResources {
             untested: string
           }
           title: string
+        }
+        dedicatedRouting: {
+          check: string
+          checking: string
+          exit: string
+          exitNotConfigured: string
+          failed: string
+          latency: string
+          status: {
+            blocked: string
+            off: string
+            on: string
+          }
+          title: string
+          untested: string
         }
         ipInfo: {
           errors: {
@@ -246,6 +262,15 @@ export interface TranslationResources {
           title: string
           tunMessage: string
           tunTitle: string
+        }
+        traffic: {
+          connected: string
+          disconnected: string
+          exitNotConfigured: string
+          realtime: string
+          routingBlocked: string
+          routingHint: string
+          routingOff: string
         }
       }
       feedback: {
@@ -606,6 +631,129 @@ export interface TranslationResources {
           sortDefault: string
           sortDelay: string
           sortName: string
+        }
+      }
+      routing: {
+        errors: {
+          addNode: string
+          configInvalid: string
+          configNotMapping: string
+          duplicateEntry: string
+          duplicateNode: string
+          entryName: string
+          exitCycle: string
+          exitMissing: string
+          exitNamesEmpty: string
+          exitRefs: string
+          fileTooLarge: string
+          importFailed: string
+          manualBasic: string
+          manualReality: string
+          nodeNameExists: string
+          nodeNameIsGroup: string
+          nodeNameRequired: string
+          noExits: string
+          noFixedNodes: string
+          noNodes: string
+          notExitYaml: string
+          notFormEditable: string
+          notNodeYaml: string
+          originalMissing: string
+          providerCycle: string
+          providerMissing: string
+          providersMapping: string
+          proxiesInvalid: string
+          readCurrent: string
+          readFile: string
+          readSubscription: string
+          rulesEmpty: string
+          saveNode: string
+          yamlInvalid: string
+          yamlSyntax: string
+        }
+        exitsDialog: {
+          add: string
+          addExit: string
+          addSnapshot: string
+          cacheDir: string
+          current: string
+          editCurrent: string
+          exitNames: string
+          exitNamesHelp: string
+          extract: string
+          importFile: string
+          importHint: string
+          manual: string
+          overrideProviders: string
+          pickSubscription: string
+          save: string
+          snapshotFileHint: string
+          snapshotHint: string
+          subscription: string
+          subscriptionNode: string
+          title: string
+          yamlLabel: string
+        }
+        manual: {
+          fingerprint: string
+          fingerprintHelp: string
+          flow: string
+          name: string
+          password: string
+          port: string
+          protocol: string
+          publicKey: string
+          save: string
+          server: string
+          shortId: string
+          sni: string
+          username: string
+        }
+        page: {
+          description: string
+          title: string
+        }
+        panel: {
+          configureExits: string
+          disabled: string
+          editRules: string
+          enabled: string
+          exitNode: string
+          groupSummary: string
+          label: string
+          modeWarning: {
+            notRule: string
+            unknown: string
+          }
+          stats: {
+            activeConnections: string
+            inactive: string
+            protected: string
+            protection: string
+            realtime: string
+          }
+          status: {
+            claudeBlocked: string
+            followSubscription: string
+            noExits: string
+            off: string
+            on: string
+          }
+          test: string
+          testing: string
+        }
+        rulesDialog: {
+          hint: string
+          label: string
+          restore: string
+          save: string
+          title: string
+        }
+        traffic: {
+          connections: string
+          hint: string
+          title: string
+          usage: string
         }
       }
     }
@@ -978,6 +1126,7 @@ export interface TranslationResources {
         }
         dns: {
           dialog: {
+            leakProtection: string
             profileScope: string
             title: string
             warning: string
@@ -1178,6 +1327,10 @@ export interface TranslationResources {
             durationTooShort: string
             invalidBypass: string
             invalidProxyHost: string
+          }
+          takeover: {
+            message: string
+            title: string
           }
           title: string
           tooltips: {

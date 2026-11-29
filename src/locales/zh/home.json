@@ -137,7 +137,23 @@
       },
       "diagnostics": "数据点：{{points}} | 压缩后：{{compressed}} | 帧率：{{fps}}"
     },
+    "dedicatedRouting": {
+      "title": "专用分流状态",
+      "status": {
+        "on": "{{name}} 专用 · 已开启",
+        "off": "{{name}} 专用 · 未开启",
+        "blocked": "{{name}} 专用 · 已拦截"
+      },
+      "exit": "当前出口：{{exit}}",
+      "exitNotConfigured": "未配置",
+      "latency": "测试地址延迟：{{value}}",
+      "untested": "未检测",
+      "failed": "检测失败",
+      "check": "检测",
+      "checking": "检测中"
+    },
     "clashMode": {
+      "ruleOnly": "Claude Route 仅支持规则模式：全局和直连模式会绕过 Claude 的专用分流与拦截",
       "errors": {
         "communication": "内核通信错误，请重启电脑再试"
       },

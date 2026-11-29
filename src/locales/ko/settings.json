@@ -456,6 +456,10 @@
     },
     "sysproxy": {
       "title": "시스템 프록시 설정",
+      "takeover": {
+        "title": "Take over the system proxy?",
+        "message": "The system proxy currently points to {{server}}, which belongs to another program (such as the original Clash Verge). Enabling it here switches system traffic to Claude Route, and that program's system proxy stops working. Continue?"
+      },
       "fieldsets": {
         "currentStatus": "현재 시스템 프록시"
       },
@@ -514,6 +518,7 @@
       "dialog": {
         "title": "DNS 덮어쓰기",
         "profileScope": "DNS 덮어쓰기 스위치 상태는 프로필별로 저장되며 해당 프로필에만 적용됩니다.",
+        "leakProtection": "While off, Claude Route protects against DNS leaks: non-CN domains use 1.1.1.1 / 8.8.8.8 over DoH through your rules, CN domains use domestic DoH, and node domains keep the subscription's resolvers. When on, your DNS settings replace this protection.",
         "warning": "이 설정에 익숙하지 않다면 수정하지 말고 DNS 덮어쓰기를 비활성화 상태로 유지하세요"
       },
       "protection": {

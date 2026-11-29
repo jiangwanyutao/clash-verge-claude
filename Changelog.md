@@ -19,6 +19,35 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.5.21
+
+<details>
+<summary><strong> ✨ 新增功能 </strong></summary>
+
+- 开启系统代理时，若系统代理正由其他程序（如原版 Clash Verge）使用，会先弹窗确认
+- DNS 覆写开关旁新增防泄露说明
+- 专用分流相关界面支持多语言
+
+</details>
+
+<details>
+<summary><strong> 🚀 优化改进 </strong></summary>
+
+- 仅支持规则模式：全局和直连模式会绕过 Claude 的专用分流与拦截，已在首页、代理页和托盘中停用，原先处于这两种模式的会自动改回规则模式
+- Claude 专用分流关闭时，首页、侧栏和专用分流页显示“已拦截”
+- 首页专用分流卡片移除无法使用的出口 IP 项
+- 首页使用手册改为打开 Claude Route 说明
+
+</details>
+
+<details>
+<summary><strong> 🐞 修复问题 </strong></summary>
+
+- 修复专用分流页关闭 Claude 时仍提示“跟随当前订阅规则”
+- 订阅中未加引号的 REALITY short-id（如 1234e123）不再被误解析为数字
+
+</details>
+
 ## v2.5.20
 
 <details>

@@ -12,6 +12,7 @@ import {
 } from '@mui/material'
 import { useLockFn } from 'ahooks'
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { BaseDialog } from '@/components/base'
 import { routingTraffic } from '@/components/rule/routing-traffic'
@@ -56,6 +57,7 @@ export function ClaudeRoutingPanel({
   variant?: 'compact' | 'full'
   connections?: IConnectionsItem[]
 }) {
+  const { t } = useTranslation()
   const { verge, patchVerge } = useVerge()
   const theme = useTheme()
   const current =
@@ -148,7 +150,7 @@ export function ClaudeRoutingPanel({
       .map((line) => line.trim())
       .filter(Boolean)
     if (!useDefaultRules && !rules.length) {
-      setError('请至少填写一条规则，或恢复内置规则。')
+      setError(t('proxies.routing.errors.rulesEmpty'))
       return
     }
     if (await save({ ...routing, rules: useDefaultRules ? null : rules }))
@@ -172,9 +174,11 @@ export function ClaudeRoutingPanel({
       setSubscriptionProfileUid(result.profile_uid)
       setExcludedProviders(result.excluded_override_providers)
       setSubscriptionIndex('')
-      setError(result.nodes.length ? '' : '该订阅没有可用的固定节点。')
+      setError(
+        result.nodes.length ? '' : t('proxies.routing.errors.noFixedNodes'),
+      )
     } catch {
-      setError('无法读取该订阅的节点，请确认订阅文件存在且已有当前订阅。')
+      setError(t('proxies.routing.errors.readSubscription'))
     } finally {
       setBusy(false)
     }
@@ -203,7 +207,7 @@ export function ClaudeRoutingPanel({
       )
       setError('')
     } catch {
-      setError('无法添加该节点：请确认名称不重复、订阅可用且节点依赖有效。')
+      setError(t('proxies.routing.errors.addNode'))
     } finally {
       setBusy(false)
     }
@@ -216,7 +220,11 @@ export function ClaudeRoutingPanel({
       setExits(imported.exit_names.join('\n'))
       setError('')
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : '导入失败。')
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : t('proxies.routing.errors.importFailed'),
+      )
     }
   }
 
@@ -226,7 +234,7 @@ export function ClaudeRoutingPanel({
       .map((name) => name.trim())
       .filter(Boolean)
     if (!exitNames.length) {
-      setError('请至少填写一个出口名称。')
+      setError(t('proxies.routing.errors.exitNamesEmpty'))
       return
     }
     const selected = exitNames.includes(routing.selected_exit)
@@ -284,7 +292,7 @@ export function ClaudeRoutingPanel({
     <TextField
       select
       size="small"
-      label="出口节点"
+      label={t('proxies.routing.panel.exitNode')}
       value={selectedExit}
       disabled={busy || testing || !routing.exit_names.length}
       sx={{ flex: 1, minWidth: 140 }}
@@ -301,11 +309,16 @@ export function ClaudeRoutingPanel({
     </TextField>
   )
 
+  // 后端在 Claude 关闭或未配置时拒绝全部 Claude 请求；Codex 关闭时跟随订阅规则
+  const blockedWhenOff = service === 'Claude'
+  const offBehavior = blockedWhenOff
+    ? t('proxies.routing.panel.status.claudeBlocked')
+    : t('proxies.routing.panel.status.followSubscription', { service })
   const statusText = !routing.exit_names.length
-    ? '尚未配置出口，请先选择“配置出口”。'
+    ? t('proxies.routing.panel.status.noExits', { behavior: offBehavior })
     : routing.enabled
-      ? '保护已开启；出口不可用时，专用请求将被阻断。'
-      : `专用分流已关闭，${service} 跟随当前订阅规则。出口配置仍然保留。`
+      ? t('proxies.routing.panel.status.on')
+      : t('proxies.routing.panel.status.off', { behavior: offBehavior })
 
   const statBox = (label: string, value: string, accent?: string) => (
     <Box
@@ -372,10 +385,13 @@ export function ClaudeRoutingPanel({
           <ServiceBrandIcon service={service} size={40} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-              {service} 专用
+              {t('proxies.routing.panel.label', { service })}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              策略组 {service}-Verge · {routing.exit_names.length} 个可选出口
+              {t('proxies.routing.panel.groupSummary', {
+                group: `${service}-Verge`,
+                count: routing.exit_names.length,
+              })}
             </Typography>
           </Box>
           <Switch
@@ -393,7 +409,7 @@ export function ClaudeRoutingPanel({
             variant="body2"
             sx={{ fontWeight: 700, flex: 1, minWidth: 0 }}
           >
-            {service} 专用
+            {t('proxies.routing.panel.label', { service })}
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
             <Box
@@ -401,16 +417,28 @@ export function ClaudeRoutingPanel({
                 width: 6,
                 height: 6,
                 borderRadius: '50%',
-                bgcolor: routing.enabled ? 'success.main' : 'grey.500',
+                bgcolor: routing.enabled
+                  ? 'success.main'
+                  : blockedWhenOff
+                    ? 'warning.main'
+                    : 'grey.500',
               }}
             />
             <Typography
               variant="caption"
               sx={{
-                color: routing.enabled ? 'success.main' : 'text.secondary',
+                color: routing.enabled
+                  ? 'success.main'
+                  : blockedWhenOff
+                    ? 'warning.main'
+                    : 'text.secondary',
               }}
             >
-              {routing.enabled ? '已启用' : '未启用'}
+              {routing.enabled
+                ? t('proxies.routing.panel.enabled')
+                : blockedWhenOff
+                  ? t('layout.components.traffic.routingBlocked')
+                  : t('proxies.routing.panel.disabled')}
             </Typography>
           </Box>
         </Stack>
@@ -435,10 +463,10 @@ export function ClaudeRoutingPanel({
           }}
         >
           {testing
-            ? '检测中'
+            ? t('proxies.routing.panel.testing')
             : delay != null
               ? delayManager.formatDelay(delay)
-              : '检测'}
+              : t('proxies.routing.panel.test')}
         </Button>
         <Button
           variant="outlined"
@@ -446,14 +474,14 @@ export function ClaudeRoutingPanel({
           onClick={configure}
           sx={{ flexShrink: 0 }}
         >
-          配置出口
+          {t('proxies.routing.panel.configureExits')}
         </Button>
         <Button
           variant="outlined"
           disabled={busy || testing || !verge}
           onClick={() => void openRules()}
         >
-          编辑规则
+          {t('proxies.routing.panel.editRules')}
         </Button>
       </Stack>
 
@@ -464,14 +492,19 @@ export function ClaudeRoutingPanel({
           useFlexGap
           sx={{ mt: 1.5, flexWrap: 'wrap' }}
         >
-          {statBox('活动连接', `${traffic.count}`)}
           {statBox(
-            '实时流量',
+            t('proxies.routing.panel.stats.activeConnections'),
+            `${traffic.count}`,
+          )}
+          {statBox(
+            t('proxies.routing.panel.stats.realtime'),
             `↑${formatBytes(traffic.upload)} ↓${formatBytes(traffic.download)}`,
           )}
           {statBox(
-            '防泄漏',
-            protectedRoute ? '已保护' : '未生效',
+            t('proxies.routing.panel.stats.protection'),
+            protectedRoute
+              ? t('proxies.routing.panel.stats.protected')
+              : t('proxies.routing.panel.stats.inactive'),
             protectedRoute ? 'success.main' : 'text.secondary',
           )}
         </Stack>
@@ -484,15 +517,15 @@ export function ClaudeRoutingPanel({
       {routing.enabled && mode !== 'rule' && (
         <Alert severity="warning" sx={{ mt: 1 }}>
           {mode
-            ? `当前不是规则模式，${service} 专用分流不会按规则生效。请先切换到“规则”。`
-            : `尚未确认代理模式，${service} 专用分流的保护状态未知。`}
+            ? t('proxies.routing.panel.modeWarning.notRule', { service })
+            : t('proxies.routing.panel.modeWarning.unknown', { service })}
         </Alert>
       )}
       <BaseDialog
         open={open}
-        title={`${service} 出口配置`}
-        okBtn="保存配置"
-        cancelBtn="取消"
+        title={t('proxies.routing.exitsDialog.title', { service })}
+        okBtn={t('proxies.routing.exitsDialog.save')}
+        cancelBtn={t('shared.actions.cancel')}
         loading={busy}
         disableCancel={busy}
         disableOk={manualOpen}
@@ -506,7 +539,9 @@ export function ClaudeRoutingPanel({
         }}
       >
         <Stack spacing={2} sx={{ pt: 1 }}>
-          <Typography variant="subtitle2">添加出口</Typography>
+          <Typography variant="subtitle2">
+            {t('proxies.routing.exitsDialog.addExit')}
+          </Typography>
           <Stack
             direction="row"
             spacing={1}
@@ -522,7 +557,7 @@ export function ClaudeRoutingPanel({
                 setError('')
               }}
             >
-              手动填写节点
+              {t('proxies.routing.exitsDialog.manual')}
             </Button>
             <Button
               variant="outlined"
@@ -534,9 +569,7 @@ export function ClaudeRoutingPanel({
                     routing.selected_exit,
                   )
                   if (!node || !canEditManualNode(node))
-                    throw new Error(
-                      '当前出口不是可用表单编辑的 HTTP、SOCKS5 或 VLESS REALITY 节点。',
-                    )
+                    throw new Error(t('proxies.routing.errors.notFormEditable'))
                   setManualNode(node)
                   setManualOpen(true)
                   setError('')
@@ -544,19 +577,19 @@ export function ClaudeRoutingPanel({
                   setError(
                     failure instanceof Error
                       ? failure.message
-                      : '无法读取当前节点。',
+                      : t('proxies.routing.errors.readCurrent'),
                   )
                 }
               }}
             >
-              编辑当前节点
+              {t('proxies.routing.exitsDialog.editCurrent')}
             </Button>
             <Button
               variant="outlined"
               disabled={busy}
               onClick={() => void loadSubscriptionNodes(null)}
             >
-              选择订阅节点
+              {t('proxies.routing.exitsDialog.pickSubscription')}
             </Button>
           </Stack>
           {manualOpen && (
@@ -585,7 +618,7 @@ export function ClaudeRoutingPanel({
                   setError(
                     failure instanceof Error
                       ? failure.message
-                      : '无法保存节点。',
+                      : t('proxies.routing.errors.saveNode'),
                   )
                 }
               }}
@@ -595,7 +628,7 @@ export function ClaudeRoutingPanel({
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
               <TextField
                 select
-                label="订阅"
+                label={t('proxies.routing.exitsDialog.subscription')}
                 value={subscriptionProfileUid}
                 disabled={busy}
                 onChange={(event) =>
@@ -606,13 +639,15 @@ export function ClaudeRoutingPanel({
                 {subscriptions.map((item) => (
                   <MenuItem key={item.uid} value={item.uid ?? ''}>
                     {item.name || item.uid}
-                    {item.uid === profiles?.current ? '（当前）' : ''}
+                    {item.uid === profiles?.current
+                      ? t('proxies.routing.exitsDialog.current')
+                      : ''}
                   </MenuItem>
                 ))}
               </TextField>
               <TextField
                 select
-                label="订阅节点"
+                label={t('proxies.routing.exitsDialog.subscriptionNode')}
                 disabled={!subscriptionNodes.length}
                 value={subscriptionIndex}
                 onChange={(event) => setSubscriptionIndex(event.target.value)}
@@ -632,22 +667,20 @@ export function ClaudeRoutingPanel({
                 disabled={busy || subscriptionIndex === ''}
                 onClick={() => void addSubscriptionNode()}
               >
-                添加
+                {t('proxies.routing.exitsDialog.add')}
               </Button>
             </Stack>
           )}
           {excludedProviders > 0 && (
             <Alert severity="info">
-              部分订阅集合使用覆盖设置，暂不能安全地列出其中的节点。
+              {t('proxies.routing.exitsDialog.overrideProviders')}
             </Alert>
           )}
           <Typography variant="caption" color="text.secondary">
-            订阅节点以固定快照保存，不随订阅更新自动变化；节点更新后请重新添加。填写或添加后，请点击下方“保存配置”。
+            {t('proxies.routing.exitsDialog.snapshotHint')}
           </Typography>
           <Typography variant="body2">
-            可导入原版运行配置中的 {service} 代理组，或粘贴出口
-            YAML。专用出口须为固定节点，暂不支持由代理集合提供的动态节点、直连或自动切换组。
-            密码和订阅地址只保存在本机，请勿公开分享。
+            {t('proxies.routing.exitsDialog.importHint', { service })}
           </Typography>
           <input
             ref={fileRef}
@@ -659,13 +692,13 @@ export function ClaudeRoutingPanel({
               event.target.value = ''
               if (!file) return
               if (file.size > 1024 * 1024) {
-                setError('请选择小于 1 MB 的配置文件。')
+                setError(t('proxies.routing.errors.fileTooLarge'))
                 return
               }
               try {
                 importText(await file.text())
               } catch {
-                setError('无法读取配置文件。')
+                setError(t('proxies.routing.errors.readFile'))
               }
             }}
           />
@@ -674,14 +707,15 @@ export function ClaudeRoutingPanel({
             disabled={busy}
             onClick={() => fileRef.current?.click()}
           >
-            从 YAML 文件导入
+            {t('proxies.routing.exitsDialog.importFile')}
           </Button>
           <Typography variant="body2">
-            如果 VPS 使用动态订阅，可从其缓存的 YAML 文件添加固定节点快照。
-            快照不会自动更新；订阅变更后需重新导入。请勿分享包含密码的文件。
+            {t('proxies.routing.exitsDialog.snapshotFileHint')}
           </Typography>
           <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
-            原版缓存目录：%APPDATA%\io.github.clash-verge-rev.clash-verge-rev\proxy_providers
+            {t('proxies.routing.exitsDialog.cacheDir', {
+              path: '%APPDATA%\\io.github.clash-verge-rev.clash-verge-rev\\proxy_providers',
+            })}
           </Typography>
           <input
             ref={snapshotRef}
@@ -693,7 +727,7 @@ export function ClaudeRoutingPanel({
               event.target.value = ''
               if (!file) return
               if (file.size > 1024 * 1024) {
-                setError('请选择小于 1 MB 的配置文件。')
+                setError(t('proxies.routing.errors.fileTooLarge'))
                 return
               }
               try {
@@ -716,7 +750,7 @@ export function ClaudeRoutingPanel({
                 setError(
                   failure instanceof Error
                     ? failure.message
-                    : '无法读取配置文件。',
+                    : t('proxies.routing.errors.readFile'),
                 )
               }
             }}
@@ -726,11 +760,11 @@ export function ClaudeRoutingPanel({
             disabled={busy}
             onClick={() => snapshotRef.current?.click()}
           >
-            添加订阅节点快照
+            {t('proxies.routing.exitsDialog.addSnapshot')}
           </Button>
           {error && <Alert severity="error">{error}</Alert>}
           <TextField
-            label="出口配置 YAML"
+            label={t('proxies.routing.exitsDialog.yamlLabel')}
             multiline
             minRows={8}
             maxRows={16}
@@ -745,11 +779,11 @@ export function ClaudeRoutingPanel({
             disabled={busy || !configuration.trim()}
             onClick={() => importText(configuration)}
           >
-            提取出口并移除无关设置
+            {t('proxies.routing.exitsDialog.extract')}
           </Button>
           <TextField
-            label="可选出口名称（每行一个）"
-            helperText="填写上述固定节点或单节点代理组的名称，每行一个。"
+            label={t('proxies.routing.exitsDialog.exitNames')}
+            helperText={t('proxies.routing.exitsDialog.exitNamesHelp')}
             multiline
             minRows={2}
             value={exits}
@@ -760,9 +794,9 @@ export function ClaudeRoutingPanel({
       </BaseDialog>
       <BaseDialog
         open={rulesOpen}
-        title={`${service} 分流规则`}
-        okBtn="保存规则"
-        cancelBtn="取消"
+        title={t('proxies.routing.rulesDialog.title', { service })}
+        okBtn={t('proxies.routing.rulesDialog.save')}
+        cancelBtn={t('shared.actions.cancel')}
         loading={busy}
         onClose={() => setRulesOpen(false)}
         onCancel={() => setRulesOpen(false)}
@@ -771,12 +805,11 @@ export function ClaudeRoutingPanel({
       >
         <Stack spacing={1.5} sx={{ pt: 1 }}>
           <Typography variant="body2">
-            每行填写规则类型和值，例如 DOMAIN-SUFFIX,example.com 或
-            IP-CIDR,1.2.3.0/24；目标自动使用专用出口。删除某条规则后，对应流量将跟随其他规则处理。
+            {t('proxies.routing.rulesDialog.hint')}
           </Typography>
           {error && <Alert severity="error">{error}</Alert>}
           <TextField
-            label="分流规则"
+            label={t('proxies.routing.rulesDialog.label')}
             multiline
             minRows={10}
             maxRows={18}
@@ -798,7 +831,7 @@ export function ClaudeRoutingPanel({
               setError('')
             }}
           >
-            恢复内置规则
+            {t('proxies.routing.rulesDialog.restore')}
           </Button>
         </Stack>
       </BaseDialog>

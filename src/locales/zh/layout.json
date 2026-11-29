@@ -21,6 +21,15 @@
         "expandNavBar": "展开导航栏"
       }
     },
+    "traffic": {
+      "realtime": "实时流量",
+      "connected": "流量连接正常",
+      "disconnected": "流量未连接",
+      "routingOff": "未启用",
+      "routingBlocked": "已拦截",
+      "routingHint": "当前出口：{{exit}}。仅统计经过此专用分流组的活动连接；短连接及关闭时的尾流量可能未计入。",
+      "exitNotConfigured": "未配置"
+    },
     "serviceMigration": {
       "locationRefusedMessage": "系统服务的安装路径或目录权限未通过安全检查，无法启动内核。请重新安装服务以恢复服务文件和权限，随后重试。Windows 可能会请求管理员授权。",
       "notAutoStartedMessage": "Clash Verge 系统服务的启动类型已被改为手动或禁用（常见于优化软件的开机加速功能），开机后不会自动运行，本次已改用 Sidecar。请重新安装服务以恢复自动启动。Windows 可能会请求管理员授权。",

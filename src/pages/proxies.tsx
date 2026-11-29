@@ -1,4 +1,4 @@
-import { Box, Button, ButtonGroup, Typography } from '@mui/material'
+import { Box, Button, ButtonGroup, Tooltip, Typography } from '@mui/material'
 import { useLockFn } from 'ahooks'
 import { useCallback, useEffect, useReducer, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -193,18 +193,22 @@ const ProxyPage = () => {
           >
             <ProviderButton />
 
-            <ButtonGroup size="small">
-              {MODES.map((mode) => (
-                <Button
-                  key={mode}
-                  variant={mode === curMode ? 'contained' : 'outlined'}
-                  onClick={() => onChangeMode(mode)}
-                  sx={{ textTransform: 'capitalize' }}
-                >
-                  {t(`proxies.page.modes.${mode}`)}
-                </Button>
-              ))}
-            </ButtonGroup>
+            <Tooltip title={t('home.components.clashMode.ruleOnly')}>
+              <ButtonGroup size="small">
+                {MODES.map((mode) => (
+                  <Button
+                    key={mode}
+                    variant={mode === curMode ? 'contained' : 'outlined'}
+                    // Global and Direct bypass rules, so the backend rejects them
+                    disabled={mode !== 'rule'}
+                    onClick={() => onChangeMode(mode)}
+                    sx={{ textTransform: 'capitalize' }}
+                  >
+                    {t(`proxies.page.modes.${mode}`)}
+                  </Button>
+                ))}
+              </ButtonGroup>
+            </Tooltip>
 
             <Button
               size="small"

@@ -1,5 +1,6 @@
 import { Box, Button, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { delayProxyByName } from 'tauri-plugin-mihomo-api'
 
 import { NetworkCheckRounded } from '@/components/shared/lucide-icons'
@@ -17,8 +18,14 @@ function RoutingRow({
   enabled: boolean
   exit: string
 }) {
-  const [result, setResult] = useState<string>('未检测')
+  const { t } = useTranslation()
+  const [result, setResult] = useState<string>(() =>
+    t('home.components.dedicatedRouting.untested'),
+  )
   const [busy, setBusy] = useState(false)
+  // Claude is rejected by the core whenever its routing is off
+  const blocked = name === 'Claude' && !enabled
+  const statusKey = enabled ? 'on' : blocked ? 'blocked' : 'off'
   const check = async () => {
     setBusy(true)
     try {
@@ -27,9 +34,13 @@ function RoutingRow({
         'https://www.gstatic.com/generate_204',
         5000,
       )
-      setResult(response.delay > 0 ? `${response.delay} ms` : '检测失败')
+      setResult(
+        response.delay > 0
+          ? `${response.delay} ms`
+          : t('home.components.dedicatedRouting.failed'),
+      )
     } catch {
-      setResult('检测失败')
+      setResult(t('home.components.dedicatedRouting.failed'))
     } finally {
       setBusy(false)
     }
@@ -53,8 +64,13 @@ function RoutingRow({
           sx={{ alignItems: 'center', justifyContent: 'space-between' }}
           spacing={1}
         >
-          <Typography variant="subtitle2">
-            {name} 专用 · {enabled ? '已开启' : '未开启'}
+          <Typography
+            variant="subtitle2"
+            color={blocked ? 'warning.main' : undefined}
+          >
+            {t(`home.components.dedicatedRouting.status.${statusKey}`, {
+              name,
+            })}
           </Typography>
           <Button
             size="small"
@@ -62,18 +78,27 @@ function RoutingRow({
             disabled={!enabled || busy}
             onClick={() => void check()}
           >
-            {busy ? '检测中' : '检测'}
+            {busy
+              ? t('home.components.dedicatedRouting.checking')
+              : t('home.components.dedicatedRouting.check')}
           </Button>
         </Stack>
         <Typography variant="body2" color="text.secondary">
-          当前出口：{exit || '未配置'}
+          {t('home.components.dedicatedRouting.exit', {
+            exit:
+              exit || t('home.components.dedicatedRouting.exitNotConfigured'),
+          })}
         </Typography>
         <Typography
           variant="body2"
           color="text.secondary"
           sx={{ fontVariantNumeric: 'tabular-nums' }}
         >
-          测试地址延迟：{enabled ? result : '未检测'} · 出口 IP：暂不支持
+          {t('home.components.dedicatedRouting.latency', {
+            value: enabled
+              ? result
+              : t('home.components.dedicatedRouting.untested'),
+          })}
         </Typography>
       </Box>
     </Box>
@@ -81,10 +106,11 @@ function RoutingRow({
 }
 
 export function DedicatedRoutingCard() {
+  const { t } = useTranslation()
   const { verge } = useVerge()
   return (
     <EnhancedCard
-      title="专用分流状态"
+      title={t('home.components.dedicatedRouting.title')}
       icon={<NetworkCheckRounded />}
       iconColor="info"
     >

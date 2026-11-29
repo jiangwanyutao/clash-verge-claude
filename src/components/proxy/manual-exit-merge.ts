@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import { dump, load } from 'js-yaml'
 
 type Node = Record<string, unknown>
@@ -10,10 +11,10 @@ function parseConfiguration(configuration: string): {
   try {
     parsed = configuration.trim() ? load(configuration) : {}
   } catch {
-    throw new Error('出口配置格式不正确，请先修正 YAML。')
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.configInvalid))
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error('出口配置必须是 YAML 映射。')
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.configNotMapping))
   }
   const config = parsed as Node
   if (
@@ -23,7 +24,7 @@ function parseConfiguration(configuration: string): {
         (node) => !node || typeof node !== 'object' || Array.isArray(node),
       ))
   ) {
-    throw new Error('出口配置中的节点列表格式不正确。')
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.proxiesInvalid))
   }
   return { config, proxies: (config.proxies ?? []) as Node[] }
 }
@@ -45,11 +46,12 @@ export function putManualExit(
   const { config, proxies } = parseConfiguration(configuration)
   const name = node.name
   if (typeof name !== 'string' || !name.trim())
-    throw new Error('请填写节点名称。')
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.nodeNameRequired))
   const index = proxies.findIndex((entry) => entry.name === name)
-  if (editing && index < 0) throw new Error('原节点不存在，请重新打开配置。')
+  if (editing && index < 0)
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.originalMissing))
   if (!editing && index >= 0)
-    throw new Error('节点名称已存在，请使用其他名称。')
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.nodeNameExists))
   const groups = config['proxy-groups']
   if (
     Array.isArray(groups) &&
@@ -57,7 +59,7 @@ export function putManualExit(
       (group) => group && typeof group === 'object' && group.name === name,
     )
   ) {
-    throw new Error('节点名称与代理组重复，请使用其他名称。')
+    throw new Error(i18n.t(($) => $.proxies.routing.errors.nodeNameIsGroup))
   }
   const next = [...proxies]
   if (editing) next[index] = node

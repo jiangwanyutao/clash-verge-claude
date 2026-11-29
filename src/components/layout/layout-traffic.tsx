@@ -157,7 +157,7 @@ export const LayoutTraffic = () => {
             }}
           >
             <Typography variant="caption" color="text.secondary">
-              实时流量
+              {t('layout.components.traffic.realtime')}
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
               <Box
@@ -175,7 +175,9 @@ export const LayoutTraffic = () => {
                 variant="caption"
                 sx={{ color: connected ? 'success.main' : 'text.secondary' }}
               >
-                {connected ? '流量连接正常' : '流量未连接'}
+                {connected
+                  ? t('layout.components.traffic.connected')
+                  : t('layout.components.traffic.disconnected')}
               </Typography>
             </Box>
           </Box>
@@ -272,7 +274,11 @@ export const LayoutTraffic = () => {
               return (
                 <Box
                   key={service}
-                  title={`当前出口：${routing?.selected_exit || '未配置'}。仅统计经过此专用分流组的活动连接；短连接及关闭时的尾流量可能未计入。`}
+                  title={t('layout.components.traffic.routingHint', {
+                    exit:
+                      routing?.selected_exit ||
+                      t('layout.components.traffic.exitNotConfigured'),
+                  })}
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
@@ -336,10 +342,15 @@ export const LayoutTraffic = () => {
                   ) : (
                     <Typography
                       variant="caption"
-                      color="text.secondary"
+                      // Claude is rejected by the core while its routing is off
+                      color={
+                        service === 'Claude' ? 'warning.main' : 'text.secondary'
+                      }
                       sx={{ ml: 'auto' }}
                     >
-                      未启用
+                      {service === 'Claude'
+                        ? t('layout.components.traffic.routingBlocked')
+                        : t('layout.components.traffic.routingOff')}
                     </Typography>
                   )}
                 </Box>

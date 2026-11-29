@@ -1,5 +1,6 @@
 import { Alert, Button, MenuItem, Stack, TextField } from '@mui/material'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import {
   validHost,
@@ -22,6 +23,7 @@ export function ManualExitForm({
   onSave,
   onCancel,
 }: Props) {
+  const { t } = useTranslation()
   const reality = (initialValue['reality-opts'] ?? {}) as Node
   const [name, setName] = useState(String(initialValue.name ?? ''))
   const [type, setType] = useState(String(initialValue.type ?? 'http'))
@@ -55,7 +57,7 @@ export function ManualExitForm({
   const save = () => {
     const p = Number(port)
     if (!name.trim() || !validHost(server.trim()) || !validPort(port)) {
-      setError('请填写节点名称、IP 或域名及 1–65535 的端口。')
+      setError(t('proxies.routing.errors.manualBasic'))
       return
     }
     if (
@@ -66,7 +68,7 @@ export function ManualExitForm({
         !validFingerprint(fingerprint.trim()) ||
         !/^(?:[0-9a-f]{2}){0,8}$/i.test(shortId.trim()))
     ) {
-      setError('请检查 UUID、服务器名称、REALITY 公钥、客户端指纹和 short ID。')
+      setError(t('proxies.routing.errors.manualReality'))
       return
     }
     const node: Node = {
@@ -102,14 +104,14 @@ export function ManualExitForm({
   return (
     <Stack spacing={1.5}>
       <TextField
-        label="节点名称"
+        label={t('proxies.routing.manual.name')}
         disabled={Boolean(initialValue.name)}
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
       <TextField
         select
-        label="协议"
+        label={t('proxies.routing.manual.protocol')}
         value={type}
         onChange={(e) => setType(e.target.value)}
       >
@@ -118,12 +120,12 @@ export function ManualExitForm({
         <MenuItem value="vless">VLESS + REALITY (TCP)</MenuItem>
       </TextField>
       <TextField
-        label="IP 或域名"
+        label={t('proxies.routing.manual.server')}
         value={server}
         onChange={(e) => setServer(e.target.value)}
       />
       <TextField
-        label="端口"
+        label={t('proxies.routing.manual.port')}
         type="number"
         value={port}
         onChange={(e) => setPort(e.target.value)}
@@ -136,16 +138,16 @@ export function ManualExitForm({
             onChange={(e) => setUuid(e.target.value)}
           />
           <TextField
-            label="服务器名称 (SNI)"
+            label={t('proxies.routing.manual.sni')}
             value={servername}
             onChange={(e) => setServername(e.target.value)}
           />
           <TextField
             select
-            label="客户端指纹"
+            label={t('proxies.routing.manual.fingerprint')}
             value={fingerprint}
             onChange={(e) => setFingerprint(e.target.value)}
-            helperText="通常填写 chrome"
+            helperText={t('proxies.routing.manual.fingerprintHelp')}
           >
             {!fingerprints.includes(fingerprint) && (
               <MenuItem value={fingerprint}>{fingerprint}</MenuItem>
@@ -157,17 +159,17 @@ export function ManualExitForm({
             ))}
           </TextField>
           <TextField
-            label="REALITY 公钥"
+            label={t('proxies.routing.manual.publicKey')}
             value={publicKey}
             onChange={(e) => setPublicKey(e.target.value)}
           />
           <TextField
-            label="Short ID（可选）"
+            label={t('proxies.routing.manual.shortId')}
             value={shortId}
             onChange={(e) => setShortId(e.target.value)}
           />
           <TextField
-            label="Flow（可选）"
+            label={t('proxies.routing.manual.flow')}
             value={flow}
             onChange={(e) => setFlow(e.target.value)}
           />
@@ -175,12 +177,12 @@ export function ManualExitForm({
       ) : (
         <>
           <TextField
-            label="用户名（可选）"
+            label={t('proxies.routing.manual.username')}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
           />
           <TextField
-            label="密码（可选）"
+            label={t('proxies.routing.manual.password')}
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -190,9 +192,9 @@ export function ManualExitForm({
       {error && <Alert severity="error">{error}</Alert>}
       <Stack direction="row" spacing={1}>
         <Button variant="contained" onClick={save}>
-          保存节点
+          {t('proxies.routing.manual.save')}
         </Button>
-        <Button onClick={onCancel}>取消</Button>
+        <Button onClick={onCancel}>{t('shared.actions.cancel')}</Button>
       </Stack>
     </Stack>
   )

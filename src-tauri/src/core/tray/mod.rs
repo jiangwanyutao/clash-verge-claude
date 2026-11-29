@@ -671,11 +671,12 @@ async fn create_tray_menu(
         hotkeys.get("clash_mode_rule").copied(),
     )?;
 
+    // Global and Direct bypass rules, so Claude routing and blocking require Rule mode.
     let global_mode = &CheckMenuItem::with_id(
         app_handle,
         MenuIds::GLOBAL_MODE,
         &texts.global_mode,
-        true,
+        false,
         current_proxy_mode == "global",
         hotkeys.get("clash_mode_global").copied(),
     )?;
@@ -684,7 +685,7 @@ async fn create_tray_menu(
         app_handle,
         MenuIds::DIRECT_MODE,
         &texts.direct_mode,
-        true,
+        false,
         current_proxy_mode == "direct",
         hotkeys.get("clash_mode_direct").copied(),
     )?;

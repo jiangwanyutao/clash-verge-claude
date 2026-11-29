@@ -456,6 +456,10 @@
     },
     "sysproxy": {
       "title": "系统代理设置",
+      "takeover": {
+        "title": "接管系统代理？",
+        "message": "当前系统代理指向 {{server}}，属于其他程序（例如原版 Clash Verge）。在这里开启后，系统流量会改走 Claude Route，那个程序的系统代理将失效。确定继续吗？"
+      },
       "fieldsets": {
         "currentStatus": "当前系统代理"
       },
@@ -514,6 +518,7 @@
       "dialog": {
         "title": "DNS 覆写",
         "profileScope": "DNS 覆写开关按订阅独立保存，仅对对应订阅生效。",
+        "leakProtection": "关闭时，Claude Route 自动防止 DNS 泄露：非国内域名经规则走 1.1.1.1 / 8.8.8.8 加密 DNS，国内域名走国内加密 DNS，节点域名沿用订阅原有的解析方式。开启后以你的 DNS 设置为准，不再自动防泄露。",
         "warning": "如果你不清楚这里的设置请不要修改，并保持 DNS 覆写关闭"
       },
       "protection": {

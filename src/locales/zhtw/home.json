@@ -137,7 +137,23 @@
       },
       "diagnostics": "資料點：{{points}} | 壓縮後：{{compressed}} | 影格率：{{fps}}"
     },
+    "dedicatedRouting": {
+      "title": "專用分流狀態",
+      "status": {
+        "on": "{{name}} 專用 · 已開啟",
+        "off": "{{name}} 專用 · 未開啟",
+        "blocked": "{{name}} 專用 · 已攔截"
+      },
+      "exit": "目前出口：{{exit}}",
+      "exitNotConfigured": "未設定",
+      "latency": "測試位址延遲：{{value}}",
+      "untested": "未檢測",
+      "failed": "檢測失敗",
+      "check": "檢測",
+      "checking": "檢測中"
+    },
     "clashMode": {
+      "ruleOnly": "Claude Route 僅支援規則模式：全域與直連模式會繞過 Claude 的專用分流與攔截",
       "errors": {
         "communication": "內核通信錯誤，請重新啟動電腦再試"
       },

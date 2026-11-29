@@ -137,7 +137,23 @@
       },
       "diagnostics": "Puntos: {{points}} | Comprimido: {{compressed}} | FPS: {{fps}}"
     },
+    "dedicatedRouting": {
+      "title": "Dedicated Routing",
+      "status": {
+        "on": "{{name}} · On",
+        "off": "{{name}} · Off",
+        "blocked": "{{name}} · Blocked"
+      },
+      "exit": "Exit: {{exit}}",
+      "exitNotConfigured": "Not configured",
+      "latency": "Test latency: {{value}}",
+      "untested": "Not tested",
+      "failed": "Failed",
+      "check": "Test",
+      "checking": "Testing"
+    },
     "clashMode": {
+      "ruleOnly": "Claude Route supports Rule mode only: Global and Direct would bypass Claude's dedicated routing and blocking",
       "errors": {
         "communication": "Error de comunicación del núcleo, reinicie el equipo e inténtelo de nuevo"
       },

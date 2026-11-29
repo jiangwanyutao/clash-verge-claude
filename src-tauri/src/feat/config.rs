@@ -14,11 +14,7 @@ pub async fn patch_clash(patch: &Mapping) -> Result<()> {
         "Claude Verge currently supports sidecar mode only; TUN is unavailable"
     );
     let config_write = Config::try_lock_config_write()?;
-    let verge = Config::verge().await.latest_arc();
-    if (verge.claude_routing.as_ref().is_some_and(|r| r.enabled)
-        || verge.codex_routing.as_ref().is_some_and(|r| r.enabled))
-        && let Some(mode) = patch.get("mode")
-    {
+    if let Some(mode) = patch.get("mode") {
         ensure_rule_mode(mode.as_str())?;
     }
     super::executor::apply(
@@ -83,7 +79,7 @@ pub(super) async fn apply_verge_patch_locked(
 pub(super) fn ensure_rule_mode(mode: Option<&str>) -> Result<()> {
     anyhow::ensure!(
         mode.is_some_and(|mode| mode.eq_ignore_ascii_case("rule")),
-        "专用分流启用时必须使用规则模式"
+        "Claude Route 仅支持规则模式：全局和直连模式会绕过 Claude 的专用分流与拦截"
     );
     Ok(())
 }

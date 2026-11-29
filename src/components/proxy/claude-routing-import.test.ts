@@ -1,7 +1,19 @@
+import i18n from 'i18next'
 import { load } from 'js-yaml'
-import { expect, it } from 'vitest'
+import { beforeAll, expect, it } from 'vitest'
+
+import zhProxies from '@/locales/zh/proxies.json'
 
 import { addSnapshotNodes, importClaudeRouting } from './claude-routing-import'
+
+// Error messages come from the locale files, so assert against the real Chinese copy.
+beforeAll(async () => {
+  await i18n.init({
+    lng: 'zh',
+    resources: { zh: { translation: { proxies: zhProxies } } },
+    interpolation: { escapeValue: false },
+  })
+})
 
 it('imports the selected service group independently', () => {
   const source = `

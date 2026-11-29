@@ -5,7 +5,11 @@ import { useTranslation } from 'react-i18next'
 import { updateGeo, type LogLevel } from 'tauri-plugin-mihomo-api'
 
 import { BaseDialog, DialogRef, Switch, TooltipIcon } from '@/components/base'
-import { LanRounded, SettingsRounded } from '@/components/shared/lucide-icons'
+import {
+  AdminPanelSettingsOutlined,
+  LanRounded,
+  SettingsRounded,
+} from '@/components/shared/lucide-icons'
 import { useClash } from '@/hooks/use-clash'
 import { useClashLog } from '@/hooks/use-clash-log'
 import { useDisplayedMixedPort } from '@/hooks/use-displayed-mixed-port'
@@ -190,6 +194,11 @@ const SettingClash = ({ onError }: Props) => {
             />
             <TooltipIcon
               title={t('settings.modals.dns.dialog.profileScope')}
+              sx={{ opacity: '0.7' }}
+            />
+            <TooltipIcon
+              icon={AdminPanelSettingsOutlined}
+              title={t('settings.modals.dns.dialog.leakProtection')}
               sx={{ opacity: '0.7' }}
             />
           </>

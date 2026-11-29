@@ -1,4 +1,6 @@
+import { ask } from '@tauri-apps/plugin-dialog'
 import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { closeAllConnections } from 'tauri-plugin-mihomo-api'
 
 import { useDisplayedMixedPort } from '@/hooks/use-displayed-mixed-port'
@@ -7,6 +9,7 @@ import { useSystemData } from '@/providers/app-data-context'
 import {
   getAutoProxy,
   getEmbeddedServerPort,
+  getSystemProxy,
   patchVergeConfig,
 } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
@@ -17,6 +20,7 @@ import {
 } from '@/services/query-client'
 
 export const useSystemProxyState = () => {
+  const { t } = useTranslation()
   const { verge, mutateVerge } = useVerge()
   const { sysproxy } = useSystemData()
   const displayedMixedPort = useDisplayedMixedPort()
@@ -50,6 +54,23 @@ export const useSystemProxyState = () => {
   const busyRef = useRef(false)
 
   const toggleSystemProxy = async (enabled: boolean) => {
+    // Windows has one system proxy; taking it over silently cuts off the app that owns it.
+    if (enabled && !proxy_auto_config) {
+      const current = await getSystemProxy()
+      const ours = `${proxy_host || '127.0.0.1'}:${displayedMixedPort}`
+      if (current.enable && current.server !== ours) {
+        const confirmed = await ask(
+          t('settings.modals.sysproxy.takeover.message', {
+            server: current.server,
+          }),
+          {
+            title: t('settings.modals.sysproxy.takeover.title'),
+            kind: 'warning',
+          },
+        )
+        if (!confirmed) return
+      }
+    }
     // Roll failed optimistic writes back to the latest confirmed state.
     let confirmed = verge?.enable_system_proxy ?? false
     mutateVerge(
