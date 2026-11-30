@@ -78,6 +78,11 @@ async fn resolve_setup() {
     #[cfg(target_os = "macos")]
     crate::core::network_watch::start();
 
+    // shortcut: Windows only, where the original Clash Verge resets the proxy on exit; extend to
+    // macOS once its service-routed proxy is verified against the same ownership check.
+    #[cfg(target_os = "windows")]
+    crate::feat::watch_system_proxy_takeover();
+
     let core_init = AsyncHandler::spawn(|| async {
         init_core_manager().await;
     });

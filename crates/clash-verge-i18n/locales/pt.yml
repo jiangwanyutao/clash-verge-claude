@@ -16,6 +16,9 @@ notifications:
   systemProxyGuardStopped:
     title: Proteção do proxy do sistema
     body: A proteção parou após várias falhas de execução. Abra o Clash Verge para ver o motivo.
+  systemProxyTakenOver:
+    title: System Proxy Taken Over
+    body: Another program changed or cleared the system proxy (for example the original Clash Verge on exit), so Claude Route's system proxy is now off. Turn it on again when you want to use it.
   tunModeToggled:
     title: Modo TUN
     'on': O modo TUN foi ativado.

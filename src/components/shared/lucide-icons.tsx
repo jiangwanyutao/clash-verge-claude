@@ -95,7 +95,7 @@ import {
   X as LucideX,
 } from 'lucide-react'
 import type { ElementType } from 'react'
-import { FaGithub, FaTelegram } from 'react-icons/fa6'
+import { FaGithub } from 'react-icons/fa6'
 
 const wrap = (Icon: ElementType) =>
   function MuiLucideIcon({ style, ...rest }: SvgIconProps) {
@@ -224,7 +224,6 @@ export const SwapVertRounded = wrap(LucideArrowUpDown)
 export const SwitchAccessShortcutRounded = wrap(LucideRepeat)
 export const TableChartRounded = wrap(LucideTable2)
 export const TableRowsRounded = wrap(LucideRows3)
-export const Telegram = wrapFilled(FaTelegram)
 export const TextSnippetOutlined = wrap(LucideFileText)
 export const TroubleshootRounded = wrap(LucideActivity)
 export const UndoRounded = wrap(LucideUndo2)

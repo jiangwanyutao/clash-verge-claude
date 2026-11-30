@@ -7,12 +7,9 @@ import SettingClash from '@/components/setting/setting-clash'
 import SettingSystem from '@/components/setting/setting-system'
 import SettingVergeAdvanced from '@/components/setting/setting-verge-advanced'
 import SettingVergeBasic from '@/components/setting/setting-verge-basic'
-import {
-  GitHub,
-  HelpOutlineRounded,
-  Telegram,
-} from '@/components/shared/lucide-icons'
+import { GitHub, HelpOutlineRounded } from '@/components/shared/lucide-icons'
 import { showNotice } from '@/services/notice-service'
+import { CLAUDE_ROUTE_README } from '@/utils/claude-route-links'
 import { openExternalUrl } from '@/utils/open-external-url'
 
 const SettingPage = () => {
@@ -30,13 +27,7 @@ const SettingPage = () => {
   )
 
   const toGithubDoc = useLockFn(() =>
-    openExternalUrl('https://clash-verge-rev.github.io/index.html').catch(
-      onError,
-    ),
-  )
-
-  const toTelegramChannel = useLockFn(() =>
-    openExternalUrl('https://t.me/clash_verge_re').catch(onError),
+    openExternalUrl(CLAUDE_ROUTE_README).catch(onError),
   )
 
   const cardSx = {
@@ -74,14 +65,6 @@ const SettingPage = () => {
               onClick={toGithubDoc}
             >
               <HelpOutlineRounded fontSize="inherit" />
-            </IconButton>
-            <IconButton
-              size="medium"
-              color="inherit"
-              title={t('settings.page.actions.telegram')}
-              onClick={toTelegramChannel}
-            >
-              <Telegram fontSize="inherit" />
             </IconButton>
 
             <IconButton

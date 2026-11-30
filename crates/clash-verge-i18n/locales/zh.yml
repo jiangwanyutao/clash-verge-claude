@@ -16,6 +16,9 @@ notifications:
   systemProxyGuardStopped:
     title: 系统代理守卫
     body: 连续多次失败后已停止守卫。打开 Clash Verge 查看原因。
+  systemProxyTakenOver:
+    title: 系统代理已被其他程序接管
+    body: 其他程序（例如原版 Clash Verge 退出时）更改或关闭了系统代理，Claude Route 的系统代理已同步关闭。需要时请重新打开。
   tunModeToggled:
     title: TUN 模式
     'on': TUN 模式已开启。

@@ -19,12 +19,12 @@ import {
   showNotice,
 } from '@/services/notice-service'
 import type { TranslationKey } from '@/types/generated/i18n-keys'
+import { CLAUDE_ROUTE_README } from '@/utils/claude-route-links'
 import { openExternalUrl } from '@/utils/open-external-url'
 
 const SERVICE_PERMISSION_NOTICE =
   'settings.feedback.notifications.clashService.permissionFallback'
-const SERVICE_PERMISSION_GUIDE =
-  'https://clash-verge-rev.github.io/faq/windows.html#service-core-permissions'
+const SERVICE_PERMISSION_GUIDE = CLAUDE_ROUTE_README
 const SERVICE_OWNER_NOTICE =
   'settings.feedback.notifications.clashService.appDataNotOwned'
 

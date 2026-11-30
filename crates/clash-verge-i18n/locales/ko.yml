@@ -16,6 +16,9 @@ notifications:
   systemProxyGuardStopped:
     title: 시스템 프록시 가드
     body: 연속으로 실패하여 중지되었습니다. 이유는 Clash Verge를 열어 확인하십시오.
+  systemProxyTakenOver:
+    title: System Proxy Taken Over
+    body: Another program changed or cleared the system proxy (for example the original Clash Verge on exit), so Claude Route's system proxy is now off. Turn it on again when you want to use it.
   tunModeToggled:
     title: TUN 모드
     'on': TUN mode has been enabled.

@@ -53,6 +53,13 @@ fn owns_proxy_target(expected: &(Sysproxy, Autoproxy), current: &(Sysproxy, Auto
     }
 }
 
+/// The proxy this app applied was replaced or cleared by another app, e.g. the original
+/// Clash Verge resetting the OS proxy on exit.
+fn proxy_taken_over(expected: &(Sysproxy, Autoproxy), current: &(Sysproxy, Autoproxy)) -> bool {
+    let (sys, auto) = expected;
+    (sys.enable || auto.enable) && !owns_proxy_target(expected, current)
+}
+
 /// Authoritative OS state after a failed proxy write.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum AuthoritativeState {
@@ -427,6 +434,21 @@ impl Sysopt {
         let _ = self.update_lock.lock().await;
     }
 
+    /// Whether another app replaced or cleared the proxy this app applied.
+    pub(crate) async fn taken_over_by_another_app(&self) -> bool {
+        // A write in flight is not a takeover.
+        let Ok(_lock) = self.update_lock.try_lock() else {
+            return false;
+        };
+        let expected = self.inner_proxy.read().clone();
+        let current = tokio::task::spawn_blocking(|| {
+            Ok::<_, sysproxy::Error>((Sysproxy::get_system_proxy()?, Autoproxy::get_auto_proxy()?))
+        })
+        .await;
+        // Failed reads are never evidence of a takeover.
+        matches!(current, Ok(Ok(current)) if proxy_taken_over(&expected, &current))
+    }
+
     /// init the sysproxy
     pub(super) async fn update_sysproxy(&self) -> Result<()> {
         let _lock = self.update_lock.lock().await;
@@ -599,6 +621,26 @@ impl Sysopt {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_cleared_or_replaced_proxy_counts_as_taken_over_only_after_this_app_applied_it() {
+        let mut ours = (sysproxy::Sysproxy::default(), sysproxy::Autoproxy::default());
+        ours.0.host = "127.0.0.1".into();
+        ours.0.port = 17897;
+        let cleared = (sysproxy::Sysproxy::default(), sysproxy::Autoproxy::default());
+        let mut original = cleared.clone();
+        original.0.enable = true;
+        original.0.host = "127.0.0.1".into();
+        original.0.port = 7897;
+
+        // Nothing applied yet: another client's proxy is not a takeover.
+        assert!(!super::proxy_taken_over(&ours, &original));
+
+        ours.0.enable = true;
+        assert!(super::proxy_taken_over(&ours, &cleared));
+        assert!(super::proxy_taken_over(&ours, &original));
+        assert!(!super::proxy_taken_over(&ours, &ours.clone()));
+    }
+
     #[test]
     fn disabled_fork_does_not_own_another_clients_proxy() {
         let expected = (sysproxy::Sysproxy::default(), sysproxy::Autoproxy::default());

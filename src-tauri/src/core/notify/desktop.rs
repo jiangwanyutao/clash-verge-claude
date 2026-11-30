@@ -14,6 +14,8 @@ pub enum NotificationEvent<'a> {
     SystemProxyFailed,
     /// The system proxy guard stopped.
     SystemProxyGuardStopped,
+    /// Another app replaced or cleared the system proxy this app applied.
+    SystemProxyTakenOver,
     TunModeToggled(bool),
     LightweightModeEntered,
     ProfilesReactivated,
@@ -66,6 +68,11 @@ pub async fn notify_event<'a>(event: NotificationEvent<'a>) {
         NotificationEvent::SystemProxyGuardStopped => {
             let title = clash_verge_i18n::t!("notifications.systemProxyGuardStopped.title");
             let body = clash_verge_i18n::t!("notifications.systemProxyGuardStopped.body");
+            notify(title, body);
+        }
+        NotificationEvent::SystemProxyTakenOver => {
+            let title = clash_verge_i18n::t!("notifications.systemProxyTakenOver.title");
+            let body = clash_verge_i18n::t!("notifications.systemProxyTakenOver.body");
             notify(title, body);
         }
         NotificationEvent::TunModeToggled(enabled) => {

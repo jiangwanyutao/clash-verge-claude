@@ -5,7 +5,9 @@ use crate::{
         handle,
         notification::{self, FailedOperation},
         proxy_control,
+        sysopt::Sysopt,
     },
+    process::AsyncHandler,
     utils::{
         notification::{NotificationEvent, needs_system_notification, notify_event},
         window_manager::WindowManager,
@@ -53,6 +55,38 @@ pub async fn toggle_system_proxy() -> Option<bool> {
             None
         }
     }
+}
+
+const TAKEOVER_POLL: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// Windows does not signal proxy changes, so poll. Detection only turns this app's switch off
+/// through the ownership-checked reset; it never re-applies, so it cannot fight another app.
+pub fn watch_system_proxy_takeover() {
+    AsyncHandler::spawn(|| async {
+        loop {
+            tokio::time::sleep(TAKEOVER_POLL).await;
+            if !Sysopt::global().taken_over_by_another_app().await {
+                continue;
+            }
+            logging!(
+                warn,
+                Type::ProxyMode,
+                "another app changed or cleared the system proxy; turning this app's switch off"
+            );
+            notify_event(NotificationEvent::SystemProxyTakenOver).await;
+            let patch = IVerge {
+                enable_system_proxy: Some(false),
+                ..IVerge::default()
+            };
+            if let Err(err) = super::patch_verge(&patch, false).await {
+                logging!(
+                    error,
+                    Type::ProxyMode,
+                    "failed to sync the system proxy switch off: {err:#}"
+                );
+            }
+        }
+    });
 }
 
 async fn report_toggle_failure(error: &anyhow::Error) {

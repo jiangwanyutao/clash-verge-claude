@@ -16,6 +16,9 @@ notifications:
   systemProxyGuardStopped:
     title: 系統代理守衛
     body: 連續多次失敗後已停止守衛。開啟 Clash Verge 查看原因。
+  systemProxyTakenOver:
+    title: 系統代理已被其他程式接管
+    body: 其他程式（例如原版 Clash Verge 結束時）更改或關閉了系統代理，Claude Route 的系統代理已同步關閉。需要時請重新開啟。
   tunModeToggled:
     title: 虛擬網路介面卡模式
     'on': 虛擬網路介面卡模式已啟用。

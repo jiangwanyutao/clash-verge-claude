@@ -19,6 +19,17 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.5.22
+
+<details>
+<summary><strong> 🚀 优化改进 </strong></summary>
+
+- 应用内的使用手册和帮助链接改为打开 Claude Route 的说明文档，移除 Telegram 按钮
+- **🪟 Windows**
+  - 系统代理被其他程序更改或关闭（如原版 Clash Verge 退出时）后，会弹出通知并同步关闭本应用的系统代理开关
+
+</details>
+
 ## v2.5.21
 
 <details>

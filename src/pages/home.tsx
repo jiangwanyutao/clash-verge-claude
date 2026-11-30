@@ -37,6 +37,7 @@ import { useVerge } from '@/hooks/use-verge'
 import { entry_lightweight_mode } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'
+import { CLAUDE_ROUTE_README } from '@/utils/claude-route-links'
 import { openExternalUrl } from '@/utils/open-external-url'
 
 const preloadTestCard = () =>
@@ -261,9 +262,7 @@ const HomePage = () => {
 
   // 文档链接函数
   const toGithubDoc = useLockFn(() =>
-    openExternalUrl(
-      'https://github.com/jiangwanyutao/clash-verge-claude#readme',
-    ).catch(showNotice.error),
+    openExternalUrl(CLAUDE_ROUTE_README).catch(showNotice.error),
   )
 
   // 新增：打开设置弹窗
