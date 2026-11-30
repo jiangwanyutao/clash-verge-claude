@@ -33,6 +33,7 @@ import { addSnapshotNodes, importClaudeRouting } from './claude-routing-import'
 import { ManualExitForm } from './manual-exit-form'
 import { findManualExit, putManualExit } from './manual-exit-merge'
 import { canEditManualNode } from './manual-exit-validation'
+import { RoutingRelayDialog } from './routing-relay-dialog'
 import {
   currentRoutingDelay,
   routingProtected,
@@ -97,6 +98,7 @@ export function ClaudeRoutingPanel({
     value: number
   } | null>(null)
   const [testing, setTesting] = useState(false)
+  const [relayOpen, setRelayOpen] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const snapshotRef = useRef<HTMLInputElement>(null)
 
@@ -470,6 +472,14 @@ export function ClaudeRoutingPanel({
         </Button>
         <Button
           variant="outlined"
+          disabled={busy || testing || !selectedExit}
+          onClick={() => setRelayOpen(true)}
+          sx={{ flexShrink: 0 }}
+        >
+          {t('proxies.routing.relay.button')}
+        </Button>
+        <Button
+          variant="outlined"
           disabled={busy || testing || !verge}
           onClick={configure}
           sx={{ flexShrink: 0 }}
@@ -792,6 +802,20 @@ export function ClaudeRoutingPanel({
           />
         </Stack>
       </BaseDialog>
+      {relayOpen && (
+        <RoutingRelayDialog
+          open
+          onClose={() => setRelayOpen(false)}
+          service={service}
+          routing={routing}
+          exit={selectedExit}
+          save={save}
+          subscriptions={subscriptions}
+          currentProfile={profiles?.current}
+          testUrl={testUrl}
+          testTimeout={testTimeout}
+        />
+      )}
       <BaseDialog
         open={rulesOpen}
         title={t('proxies.routing.rulesDialog.title', { service })}

@@ -742,6 +742,32 @@ export interface TranslationResources {
           test: string
           testing: string
         }
+        relay: {
+          button: string
+          chainResult: string
+          current: string
+          direct: string
+          errors: {
+            ambiguous: string
+            exitNotNode: string
+            noExit: string
+            notFound: string
+          }
+          failed: string
+          hint: string
+          needEnabled: string
+          pick: string
+          relayDown: string
+          relayResult: string
+          resync: string
+          resynced: string
+          test: string
+          testing: string
+          title: string
+          use: string
+          useDirect: string
+          via: string
+        }
         rulesDialog: {
           hint: string
           label: string

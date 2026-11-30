@@ -178,6 +178,32 @@
       "exitNames": "Selectable exit names (one per line)",
       "exitNamesHelp": "Enter the names of the fixed nodes or single-node groups above, one per line."
     },
+    "relay": {
+      "button": "Relay",
+      "title": "{{service}} exit relay",
+      "current": "Exit \"{{exit}}\" currently: ",
+      "direct": "Direct",
+      "via": "Via relay \"{{name}}\"",
+      "hint": "With a relay, connections pass through the relay node before reaching the exit, which helps when the direct path to the exit is unstable. The relay node is copied from a subscription; use Resync after the subscription updates to refresh its settings.",
+      "pick": "Choose a relay node from a subscription",
+      "use": "Use this relay",
+      "useDirect": "Switch to direct",
+      "resync": "Resync",
+      "resynced": "The relay node now matches the latest subscription settings",
+      "test": "Test connectivity",
+      "testing": "Testing…",
+      "relayResult": "Relay node: {{result}}",
+      "chainResult": "Exit via relay: {{result}}",
+      "failed": "unavailable",
+      "relayDown": "The relay node is unavailable. Choose another relay node.",
+      "needEnabled": "Turn on dedicated routing to test connectivity.",
+      "errors": {
+        "noExit": "Select an exit node first.",
+        "exitNotNode": "The current exit is not a fixed node, so it cannot use a relay.",
+        "notFound": "No subscription contains the node \"{{name}}\". Choose the relay node again.",
+        "ambiguous": "Several subscriptions contain the node \"{{name}}\". Choose the relay node again."
+      }
+    },
     "rulesDialog": {
       "title": "{{service}} routing rules",
       "save": "Save rules",

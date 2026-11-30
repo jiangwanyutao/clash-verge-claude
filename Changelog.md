@@ -19,6 +19,22 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.5.23
+
+<details>
+<summary><strong> 🐞 修复问题 </strong></summary>
+
+- 首页「专用分流状态」卡片在小窗口下「检测」按钮被挤成竖排
+
+</details>
+
+<details>
+<summary><strong> ✨ 新增功能 </strong></summary>
+
+- 专用分流新增「中转」：出口可从任意订阅选择中转节点链式连接，支持测试连通性、重新同步和改回直连
+
+</details>
+
 ## v2.5.22
 
 <details>

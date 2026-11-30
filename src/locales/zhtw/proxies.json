@@ -178,6 +178,32 @@
       "exitNames": "可選出口名稱（每行一個）",
       "exitNamesHelp": "填寫上述固定節點或單節點代理組的名稱，每行一個。"
     },
+    "relay": {
+      "button": "中轉",
+      "title": "{{service}} 出口中轉",
+      "current": "出口「{{exit}}」目前：",
+      "direct": "直連",
+      "via": "經「{{name}}」中轉",
+      "hint": "選擇中轉後，連線會先經過中轉節點再到出口，適合直連出口不穩定的情況。中轉節點從訂閱複製而來，訂閱更新後可點「重新同步」更新它的參數。",
+      "pick": "從訂閱選擇中轉節點",
+      "use": "使用此中轉",
+      "useDirect": "改為直連",
+      "resync": "重新同步",
+      "resynced": "中轉節點已同步為訂閱中的最新參數",
+      "test": "測試連通性",
+      "testing": "測試中…",
+      "relayResult": "中轉節點：{{result}}",
+      "chainResult": "經中轉到出口：{{result}}",
+      "failed": "不可用",
+      "relayDown": "中轉節點不可用，請換一個中轉節點。",
+      "needEnabled": "開啟專用分流後才能測試連通性。",
+      "errors": {
+        "noExit": "請先選擇出口節點。",
+        "exitNotNode": "目前出口不是固定節點，無法設定中轉。",
+        "notFound": "所有訂閱裡都找不到節點「{{name}}」，請重新選擇中轉節點。",
+        "ambiguous": "多個訂閱裡都有節點「{{name}}」，請重新選擇中轉節點。"
+      }
+    },
     "rulesDialog": {
       "title": "{{service}} 分流規則",
       "save": "儲存規則",

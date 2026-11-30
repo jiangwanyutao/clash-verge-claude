@@ -74,7 +74,11 @@ function RoutingRow({
           </Typography>
           <Button
             size="small"
-            sx={{ [NARROW_CARD]: { minWidth: 0, px: 0.5 } }}
+            sx={{
+              flexShrink: 0,
+              whiteSpace: 'nowrap',
+              [NARROW_CARD]: { minWidth: 0, px: 0.5 },
+            }}
             disabled={!enabled || busy}
             onClick={() => void check()}
           >

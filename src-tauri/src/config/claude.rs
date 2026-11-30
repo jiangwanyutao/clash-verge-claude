@@ -740,4 +740,21 @@ mod tests {
             assert!(candidate.validate().is_ok());
         }
     }
+
+    #[test]
+    fn an_exit_can_relay_through_a_copied_static_node() -> Result<()> {
+        let mut settings = routing();
+        settings.selected_exit = "US".into();
+        settings.configuration = "proxies:\n  - {name: US, type: vless, server: vps.example, port: 443, dialer-proxy: Relay·HK}\n  - {name: Relay·HK, type: ss, server: hk.example, port: 1}\n".into();
+        settings.exit_names = vec!["US".into()];
+        settings.validate()?;
+        let generated = settings.apply(Mapping::new())?;
+        assert_eq!(
+            generated["proxies"][0]["dialer-proxy"].as_str(),
+            Some("Claude-Verge:Relay·HK")
+        );
+        settings.configuration = settings.configuration.replace("type: ss", "type: direct");
+        assert!(settings.validate().is_err());
+        Ok(())
+    }
 }
