@@ -1,5 +1,5 @@
 {
-  "version": "2.5.24",
+  "version": "2.5.25",
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "bundle": {
     "active": true,
@@ -34,6 +34,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg4MDg3QzA5MERBOTJFMDMKUldRRExxa05DWHdJaU5PMy9MWFVTVndJVU15cDZKL0hYbGQ3WnRwRktqY3RKMHVvTjhjWW0ydzEK",
       "endpoints": [
+        "https://gh-proxy.org/https://github.com/jiangwanyutao/clash-verge-claude/releases/download/claude-route-updater/latest.json",
         "https://github.com/jiangwanyutao/clash-verge-claude/releases/download/claude-route-updater/latest.json"
       ]
     },

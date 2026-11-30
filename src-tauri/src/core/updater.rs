@@ -228,12 +228,13 @@ pub enum DownloadEvent {
     Finished,
 }
 
-const MIRRORS: [&str; 2] = ["https://update.hwdns.net/", "https://gh-proxy.org/"];
+// update.hwdns.net only serves upstream Clash Verge and answers this repository with 403.
+const MIRRORS: [&str; 1] = ["https://gh-proxy.org/"];
 /// A source delivering less than this per window is dropped for the next one.
 const MIN_PROGRESS: u64 = 1024 * 1024;
 const PROGRESS_WINDOW: Duration = Duration::from_secs(30);
 
-/// The manifest's URL, then the other mirror, then GitHub itself.
+/// The manifest's URL, then the mirror, then GitHub itself.
 fn download_sources(url: &tauri::Url) -> Vec<tauri::Url> {
     let origin = MIRRORS
         .iter()
