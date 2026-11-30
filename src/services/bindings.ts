@@ -84,6 +84,21 @@ export const commands = {
       source,
       profileUid,
     }),
+  probeRelayCandidates: (
+    service: string,
+    profileUid: string,
+    testUrl: string,
+    timeout: number,
+    onResult: Channel<RelayProbeResult>,
+  ) =>
+    __TAURI_INVOKE<null>('probe_relay_candidates', {
+      service,
+      profileUid,
+      testUrl,
+      timeout,
+      onResult,
+    }),
+  cancelRelayProbe: () => __TAURI_INVOKE<void>('cancel_relay_probe'),
   getRuntimeProxyChainConfig: (proxyChainExitNode: string) =>
     __TAURI_INVOKE<string>('get_runtime_proxy_chain_config', {
       proxyChainExitNode,
@@ -964,6 +979,13 @@ export type ProxyViewV1_Serialize = {
   records: { [key in string]: ProxyNodeView_Serialize }
   standalone: string[]
   providers: ProxyProviderView_Serialize[]
+}
+
+export type RelayProbeResult = {
+  name: string
+  source: string
+  /**  Milliseconds through the relay to the exit; 0 when the chain failed. */
+  delay: number
 }
 
 export type RunStateView = {

@@ -190,18 +190,40 @@
       "useDirect": "Switch to direct",
       "resync": "Resync",
       "resynced": "The relay node now matches the latest subscription settings",
-      "test": "Test connectivity",
-      "testing": "Testing…",
-      "relayResult": "Relay node: {{result}}",
-      "chainResult": "Exit via relay: {{result}}",
-      "failed": "unavailable",
-      "relayDown": "The relay node is unavailable. Choose another relay node.",
-      "needEnabled": "Turn on dedicated routing to test connectivity.",
+      "probe": "Test all",
+      "probing": "Testing {{done}}/{{total}}",
+      "stop": "Stop",
+      "probeHint": "Each test measures the full path through that node to the exit \"{{exit}}\". Results are listed fastest first.",
+      "unavailable": "Unavailable",
       "errors": {
         "noExit": "Select an exit node first.",
         "exitNotNode": "The current exit is not a fixed node, so it cannot use a relay.",
         "notFound": "No subscription contains the node \"{{name}}\". Choose the relay node again.",
         "ambiguous": "Several subscriptions contain the node \"{{name}}\". Choose the relay node again."
+      }
+    },
+    "chain": {
+      "local": "This device",
+      "direct": "Direct",
+      "failed": "Failed",
+      "via": "Via relay \"{{name}}\"",
+      "status": {
+        "blocked": "Blocked",
+        "off": "Off",
+        "untested": "Not tested",
+        "testing": "Testing…",
+        "directOk": "Direct OK",
+        "relayOk": "Relay OK",
+        "relayDown": "Relay unavailable",
+        "exitDown": "Exit unreachable"
+      },
+      "hint": {
+        "blocked": "Dedicated routing is off, so Claude requests are refused",
+        "off": "Dedicated routing is off, so {{service}} follows the subscription rules",
+        "untested": "Select Test to check the current path",
+        "relayDown": "The relay node cannot connect. Choose another relay node",
+        "exitDownRelay": "The relay works, but the exit cannot be reached through it",
+        "exitDown": "The exit node cannot be reached"
       }
     },
     "rulesDialog": {

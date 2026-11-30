@@ -1,8 +1,14 @@
 import { Box, Button, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { delayProxyByName } from 'tauri-plugin-mihomo-api'
 
+import {
+  type ChainResult,
+  chainStatus,
+  readRelay,
+  testChain,
+} from '@/components/proxy/routing-chain'
+import { RoutingChainStatus } from '@/components/proxy/routing-chain-status'
 import { NetworkCheckRounded } from '@/components/shared/lucide-icons'
 import { ServiceBrandIcon } from '@/components/shared/service-brand-icon'
 import { useVerge } from '@/hooks/use-verge'
@@ -13,34 +19,25 @@ function RoutingRow({
   name,
   enabled,
   exit,
+  configuration,
+  testUrl,
+  timeout,
 }: {
   name: 'Claude' | 'Codex'
   enabled: boolean
   exit: string
+  configuration: string
+  testUrl: string
+  timeout: number
 }) {
   const { t } = useTranslation()
-  const [result, setResult] = useState<string>(() =>
-    t('home.components.dedicatedRouting.untested'),
-  )
+  const [result, setResult] = useState<ChainResult | null>(null)
   const [busy, setBusy] = useState(false)
-  // Claude is rejected by the core whenever its routing is off
-  const blocked = name === 'Claude' && !enabled
-  const statusKey = enabled ? 'on' : blocked ? 'blocked' : 'off'
+  const relay = readRelay(configuration, exit)
   const check = async () => {
     setBusy(true)
     try {
-      const response = await delayProxyByName(
-        `${name}-Verge`,
-        'https://www.gstatic.com/generate_204',
-        5000,
-      )
-      setResult(
-        response.delay > 0
-          ? `${response.delay} ms`
-          : t('home.components.dedicatedRouting.failed'),
-      )
-    } catch {
-      setResult(t('home.components.dedicatedRouting.failed'))
+      setResult(await testChain(name, exit, relay, testUrl, timeout))
     } finally {
       setBusy(false)
     }
@@ -52,59 +49,36 @@ function RoutingRow({
         mb: 1,
         bgcolor: 'var(--glass-muted)',
         borderRadius: 'var(--glass-radius-control)',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1.25,
       }}
     >
-      <ServiceBrandIcon service={name} size={32} />
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Stack
-          direction="row"
-          sx={{ alignItems: 'center', justifyContent: 'space-between' }}
-          spacing={1}
-        >
-          <Typography
-            variant="subtitle2"
-            color={blocked ? 'warning.main' : undefined}
-          >
-            {t(`home.components.dedicatedRouting.status.${statusKey}`, {
-              name,
-            })}
-          </Typography>
-          <Button
-            size="small"
-            sx={{
-              flexShrink: 0,
-              whiteSpace: 'nowrap',
-              [NARROW_CARD]: { minWidth: 0, px: 0.5 },
-            }}
-            disabled={!enabled || busy}
-            onClick={() => void check()}
-          >
-            {busy
-              ? t('home.components.dedicatedRouting.checking')
-              : t('home.components.dedicatedRouting.check')}
-          </Button>
-        </Stack>
-        <Typography variant="body2" color="text.secondary">
-          {t('home.components.dedicatedRouting.exit', {
-            exit:
-              exit || t('home.components.dedicatedRouting.exitNotConfigured'),
-          })}
+      <Stack direction="row" sx={{ alignItems: 'center', gap: 1, mb: 1 }}>
+        <ServiceBrandIcon service={name} size={24} />
+        <Typography variant="subtitle2" sx={{ flex: 1, minWidth: 0 }} noWrap>
+          {t('proxies.routing.panel.label', { service: name })}
         </Typography>
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ fontVariantNumeric: 'tabular-nums' }}
+        <Button
+          size="small"
+          sx={{
+            flexShrink: 0,
+            whiteSpace: 'nowrap',
+            [NARROW_CARD]: { minWidth: 0, px: 0.5 },
+          }}
+          disabled={!enabled || !exit || busy}
+          onClick={() => void check()}
         >
-          {t('home.components.dedicatedRouting.latency', {
-            value: enabled
-              ? result
-              : t('home.components.dedicatedRouting.untested'),
-          })}
-        </Typography>
-      </Box>
+          {busy
+            ? t('home.components.dedicatedRouting.checking')
+            : t('home.components.dedicatedRouting.check')}
+        </Button>
+      </Stack>
+      <RoutingChainStatus
+        service={name}
+        status={chainStatus(enabled && !!exit, busy, result, timeout)}
+        exit={exit}
+        relay={relay}
+        result={result}
+        timeout={timeout}
+      />
     </Box>
   )
 }
@@ -112,6 +86,10 @@ function RoutingRow({
 export function DedicatedRoutingCard() {
   const { t } = useTranslation()
   const { verge } = useVerge()
+  const testUrl =
+    verge?.default_latency_test?.trim() ||
+    'http://cp.cloudflare.com/generate_204'
+  const timeout = verge?.default_latency_timeout || 10000
   return (
     <EnhancedCard
       title={t('home.components.dedicatedRouting.title')}
@@ -123,10 +101,14 @@ export function DedicatedRoutingCard() {
           name === 'Claude' ? verge?.claude_routing : verge?.codex_routing
         return (
           <RoutingRow
-            key={`${name}:${routing?.enabled}:${routing?.selected_exit}`}
+            // 出口或中转变化时丢弃旧的检测结果
+            key={`${name}:${routing?.enabled}:${routing?.selected_exit}:${routing?.configuration}`}
             name={name}
             enabled={routing?.enabled ?? false}
             exit={routing?.selected_exit ?? ''}
+            configuration={routing?.configuration ?? ''}
+            testUrl={testUrl}
+            timeout={timeout}
           />
         )
       })}

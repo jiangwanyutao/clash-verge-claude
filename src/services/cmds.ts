@@ -15,6 +15,7 @@ import type {
   ProfileSelection,
   ProfilePatch,
   ProfileCreate,
+  RelayProbeResult,
 } from './bindings'
 
 export type {
@@ -51,6 +52,24 @@ export const snapshotSubscriptionExit = (
   source: string,
   profileUid: string,
 ) => commands.snapshotSubscriptionExit(name, source, profileUid)
+export const probeRelayCandidates = (
+  service: string,
+  profileUid: string,
+  testUrl: string,
+  timeout: number,
+  onResult: (result: RelayProbeResult) => void,
+) => {
+  const channel = new Channel<RelayProbeResult>()
+  channel.onmessage = onResult
+  return commands.probeRelayCandidates(
+    service,
+    profileUid,
+    testUrl,
+    timeout,
+    channel,
+  )
+}
+export const cancelRelayProbe = () => commands.cancelRelayProbe()
 
 export async function enhanceProfiles() {
   return (await commands.enhanceProfiles()).status === 'valid'

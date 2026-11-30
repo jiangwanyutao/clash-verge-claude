@@ -634,6 +634,30 @@ export interface TranslationResources {
         }
       }
       routing: {
+        chain: {
+          direct: string
+          failed: string
+          hint: {
+            blocked: string
+            exitDown: string
+            exitDownRelay: string
+            off: string
+            relayDown: string
+            untested: string
+          }
+          local: string
+          status: {
+            blocked: string
+            directOk: string
+            exitDown: string
+            off: string
+            relayDown: string
+            relayOk: string
+            testing: string
+            untested: string
+          }
+          via: string
+        }
         errors: {
           addNode: string
           configInvalid: string
@@ -744,7 +768,6 @@ export interface TranslationResources {
         }
         relay: {
           button: string
-          chainResult: string
           current: string
           direct: string
           errors: {
@@ -753,17 +776,16 @@ export interface TranslationResources {
             noExit: string
             notFound: string
           }
-          failed: string
           hint: string
-          needEnabled: string
           pick: string
-          relayDown: string
-          relayResult: string
+          probe: string
+          probeHint: string
+          probing: string
           resync: string
           resynced: string
-          test: string
-          testing: string
+          stop: string
           title: string
+          unavailable: string
           use: string
           useDirect: string
           via: string

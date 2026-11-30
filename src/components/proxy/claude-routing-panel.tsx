@@ -25,7 +25,6 @@ import {
   listSubscriptionExitNodes,
   snapshotSubscriptionExit,
 } from '@/services/cmds'
-import delayManager from '@/services/delay'
 import { showNotice } from '@/services/notice-service'
 import parseTraffic from '@/utils/parse-traffic'
 
@@ -33,6 +32,13 @@ import { addSnapshotNodes, importClaudeRouting } from './claude-routing-import'
 import { ManualExitForm } from './manual-exit-form'
 import { findManualExit, putManualExit } from './manual-exit-merge'
 import { canEditManualNode } from './manual-exit-validation'
+import {
+  type ChainResult,
+  chainStatus,
+  readRelay,
+  testChain,
+} from './routing-chain'
+import { RoutingChainStatus } from './routing-chain-status'
 import { RoutingRelayDialog } from './routing-relay-dialog'
 import {
   currentRoutingDelay,
@@ -95,7 +101,7 @@ export function ClaudeRoutingPanel({
   const [useDefaultRules, setUseDefaultRules] = useState(false)
   const [delayResult, setDelayResult] = useState<{
     key: string
-    value: number
+    value: ChainResult
   } | null>(null)
   const [testing, setTesting] = useState(false)
   const [relayOpen, setRelayOpen] = useState(false)
@@ -265,7 +271,8 @@ export function ClaudeRoutingPanel({
     routing.enabled,
     routing.configuration,
   )
-  const delay = currentRoutingDelay(testKey, delayResult)
+  const chainResult = currentRoutingDelay(testKey, delayResult)
+  const relay = readRelay(routing.configuration, selectedExit)
   const protectedRoute = routingProtected(routing.enabled, mode)
 
   const testUrl =
@@ -273,18 +280,17 @@ export function ClaudeRoutingPanel({
     'http://cp.cloudflare.com/generate_204'
   const testTimeout = verge?.default_latency_timeout || 10000
   const runTest = useLockFn(async () => {
-    const target = routingTestTarget(service, selectedExit, routing.enabled)
-    if (!target) return
+    if (!routingTestTarget(service, selectedExit, routing.enabled)) return
     setTesting(true)
     try {
-      const result = await delayManager.unifiedDelayCheck(
-        target,
+      const value = await testChain(
+        service,
+        selectedExit,
+        relay,
         testUrl,
         testTimeout,
       )
-      setDelayResult({ key: testKey, value: result.delay })
-    } catch {
-      setDelayResult({ key: testKey, value: 1e6 })
+      setDelayResult({ key: testKey, value })
     } finally {
       setTesting(false)
     }
@@ -446,6 +452,22 @@ export function ClaudeRoutingPanel({
         </Stack>
       )}
 
+      <Box sx={{ mb: 1.5 }}>
+        <RoutingChainStatus
+          service={service}
+          status={chainStatus(
+            routing.enabled && !!selectedExit,
+            testing,
+            chainResult,
+            testTimeout,
+          )}
+          exit={selectedExit}
+          relay={relay}
+          result={chainResult}
+          timeout={testTimeout}
+        />
+      </Box>
+
       <Stack
         direction="row"
         spacing={1}
@@ -458,17 +480,11 @@ export function ClaudeRoutingPanel({
           disabled={busy || testing || !selectedExit || !routing.enabled}
           onClick={runTest}
           startIcon={<SpeedRounded />}
-          sx={{
-            flexShrink: 0,
-            color:
-              delay != null ? delayManager.formatDelayColor(delay) : undefined,
-          }}
+          sx={{ flexShrink: 0 }}
         >
           {testing
             ? t('proxies.routing.panel.testing')
-            : delay != null
-              ? delayManager.formatDelay(delay)
-              : t('proxies.routing.panel.test')}
+            : t('proxies.routing.panel.test')}
         </Button>
         <Button
           variant="outlined"
@@ -520,7 +536,12 @@ export function ClaudeRoutingPanel({
         </Stack>
       )}
 
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        component="p"
+        sx={{ mt: 1 }}
+      >
         {statusText}
       </Typography>
 

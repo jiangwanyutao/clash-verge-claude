@@ -190,18 +190,40 @@
       "useDirect": "改为直连",
       "resync": "重新同步",
       "resynced": "中转节点已同步为订阅中的最新参数",
-      "test": "测试连通性",
-      "testing": "测试中…",
-      "relayResult": "中转节点：{{result}}",
-      "chainResult": "经中转到出口：{{result}}",
-      "failed": "不可用",
-      "relayDown": "中转节点不可用，请换一个中转节点。",
-      "needEnabled": "开启专用分流后才能测试连通性。",
+      "probe": "一键检测",
+      "probing": "检测中 {{done}}/{{total}}",
+      "stop": "停止",
+      "probeHint": "检测的是经该节点中转后连到出口「{{exit}}」的完整耗时，结果从快到慢排列。",
+      "unavailable": "不可用",
       "errors": {
         "noExit": "请先选择出口节点。",
         "exitNotNode": "当前出口不是固定节点，无法设置中转。",
         "notFound": "所有订阅里都找不到节点「{{name}}」，请重新选择中转节点。",
         "ambiguous": "多个订阅里都有节点「{{name}}」，请重新选择中转节点。"
+      }
+    },
+    "chain": {
+      "local": "本机",
+      "direct": "直连",
+      "failed": "失败",
+      "via": "经「{{name}}」中转",
+      "status": {
+        "blocked": "已拦截",
+        "off": "未开启",
+        "untested": "未检测",
+        "testing": "检测中…",
+        "directOk": "直连正常",
+        "relayOk": "中转正常",
+        "relayDown": "中转不可用",
+        "exitDown": "出口不可达"
+      },
+      "hint": {
+        "blocked": "专用分流未开启，Claude 请求会被拒绝",
+        "off": "专用分流未开启，{{service}} 跟随订阅规则",
+        "untested": "点「检测」查看当前链路",
+        "relayDown": "中转节点连不上，请换一个中转节点",
+        "exitDownRelay": "中转正常，但经中转连不上出口",
+        "exitDown": "连不上出口节点"
       }
     },
     "rulesDialog": {

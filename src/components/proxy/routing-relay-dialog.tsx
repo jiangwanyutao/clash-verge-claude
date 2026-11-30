@@ -1,6 +1,10 @@
 import {
   Alert,
+  Box,
   Button,
+  List,
+  ListItemButton,
+  ListItemText,
   MenuItem,
   Stack,
   TextField,
@@ -12,22 +16,19 @@ import { useTranslation } from 'react-i18next'
 
 import { BaseDialog } from '@/components/base'
 import {
+  cancelRelayProbe,
   listSubscriptionExitNodes,
+  probeRelayCandidates,
   snapshotSubscriptionExit,
 } from '@/services/cmds'
 import delayManager from '@/services/delay'
 import { showNotice } from '@/services/notice-service'
 
-import {
-  applyRelay,
-  currentRelay,
-  RELAY_PREFIX,
-  removeRelay,
-} from './routing-relay'
+import { sortByProbe } from './routing-chain'
+import { applyRelay, currentRelay, removeRelay } from './routing-relay'
 
 type Routing = Required<NonNullable<IVergeConfig['claude_routing']>>
 type SubscriptionNode = { name: string; source: string }
-type TestResult = { relay: number; chain: number }
 
 interface Props {
   open: boolean
@@ -42,8 +43,16 @@ interface Props {
   testTimeout: number
 }
 
-const messageOf = (failure: unknown, fallback: string) =>
-  failure instanceof Error ? failure.message : String(failure || fallback)
+// 后端命令失败时返回 CommandFailure 对象，说明在 detail 字段里
+const messageOf = (failure: unknown, fallback: string) => {
+  if (failure instanceof Error) return failure.message
+  if (typeof failure === 'object' && failure && 'detail' in failure)
+    return String(failure.detail)
+  return String(failure || fallback)
+}
+
+const keyOf = (node: SubscriptionNode) =>
+  JSON.stringify([node.source, node.name])
 
 export function RoutingRelayDialog({
   open,
@@ -62,8 +71,9 @@ export function RoutingRelayDialog({
   const [error, setError] = useState('')
   const [profileUid, setProfileUid] = useState('')
   const [nodes, setNodes] = useState<SubscriptionNode[]>([])
-  const [index, setIndex] = useState('')
-  const [result, setResult] = useState<TestResult | null>(null)
+  const [selected, setSelected] = useState('')
+  const [probing, setProbing] = useState(false)
+  const [delays, setDelays] = useState<Record<string, number>>({})
 
   let relay: string | null = null
   let exitError = exit ? '' : t('proxies.routing.relay.errors.noExit')
@@ -87,24 +97,51 @@ export function RoutingRelayDialog({
     }
   })
 
-  const saveConfiguration = async (configuration: string) => {
-    setResult(null)
-    await save({ ...routing, configuration })
+  const saveConfiguration = (configuration: string) =>
+    save({ ...routing, configuration })
+
+  const stopProbe = () => {
+    if (probing) void cancelRelayProbe()
   }
 
   const loadNodes = (uid: string | null) =>
     run(async () => {
+      stopProbe()
       const list = await listSubscriptionExitNodes(uid)
       setNodes(list.nodes)
       setProfileUid(list.profile_uid)
-      setIndex('')
+      setSelected('')
+      setDelays({})
       if (!list.nodes.length)
         throw new Error(t('proxies.routing.errors.noFixedNodes'))
     })
 
+  const probe = async () => {
+    setProbing(true)
+    setDelays({})
+    setError('')
+    try {
+      await probeRelayCandidates(
+        service,
+        profileUid,
+        testUrl,
+        testTimeout,
+        (result) =>
+          setDelays((previous) => ({
+            ...previous,
+            [keyOf(result)]: result.delay,
+          })),
+      )
+    } catch (failure) {
+      setError(messageOf(failure, t('proxies.routing.errors.readSubscription')))
+    } finally {
+      setProbing(false)
+    }
+  }
+
   const chooseRelay = () =>
     run(async () => {
-      const node = nodes[Number(index)]
+      const node = nodes.find((item) => keyOf(item) === selected)
       if (!node) return
       const snapshot = await snapshotSubscriptionExit(
         node.name,
@@ -115,7 +152,9 @@ export function RoutingRelayDialog({
     })
 
   const chooseDirect = () =>
-    run(() => saveConfiguration(removeRelay(routing.configuration, exit)))
+    run(async () => {
+      await saveConfiguration(removeRelay(routing.configuration, exit))
+    })
 
   // 订阅更新后按节点名在所有订阅里重新找到它，必须唯一
   const resync = (name: string) =>
@@ -141,33 +180,13 @@ export function RoutingRelayDialog({
       showNotice.success('proxies.routing.relay.resynced')
     })
 
-  const check = async (name: string) => {
-    try {
-      const { delay } = await delayManager.unifiedDelayCheck(
-        `${service}-Verge:${name}`,
-        testUrl,
-        testTimeout,
-      )
-      return delay
-    } catch {
-      return 0
-    }
+  const close = () => {
+    stopProbe()
+    onClose()
   }
 
-  const test = (name: string) =>
-    run(async () => {
-      if (!routing.enabled)
-        throw new Error(t('proxies.routing.relay.needEnabled'))
-      const [relayDelay, chainDelay] = await Promise.all([
-        check(`${RELAY_PREFIX}${name}`),
-        check(exit),
-      ])
-      setResult({ relay: relayDelay, chain: chainDelay })
-    })
-
-  const ok = (delay: number) => delay > 0 && delay < testTimeout
-  const format = (delay: number) =>
-    ok(delay) ? `${delay} ms` : t('proxies.routing.relay.failed')
+  const done = Object.keys(delays).length
+  const sorted = sortByProbe(nodes, (node) => delays[keyOf(node)])
 
   return (
     <BaseDialog
@@ -178,9 +197,9 @@ export function RoutingRelayDialog({
       loading={busy}
       contentSx={{ width: { xs: 280, sm: 520 } }}
       onClose={() => {
-        if (!busy) onClose()
+        if (!busy) close()
       }}
-      onCancel={onClose}
+      onCancel={close}
     >
       <Stack spacing={2} sx={{ pt: 1 }}>
         <Typography variant="body2" color="text.secondary">
@@ -205,16 +224,7 @@ export function RoutingRelayDialog({
               >
                 <Button
                   variant="outlined"
-                  disabled={busy}
-                  onClick={() => void test(relay)}
-                >
-                  {busy
-                    ? t('proxies.routing.relay.testing')
-                    : t('proxies.routing.relay.test')}
-                </Button>
-                <Button
-                  variant="outlined"
-                  disabled={busy}
+                  disabled={busy || probing}
                   onClick={() => void resync(relay)}
                 >
                   {t('proxies.routing.relay.resync')}
@@ -222,42 +232,25 @@ export function RoutingRelayDialog({
                 <Button
                   variant="outlined"
                   color="warning"
-                  disabled={busy}
+                  disabled={busy || probing}
                   onClick={() => void chooseDirect()}
                 >
                   {t('proxies.routing.relay.useDirect')}
                 </Button>
               </Stack>
             )}
-            {result && (
-              <Alert severity={ok(result.chain) ? 'success' : 'error'}>
-                {t('proxies.routing.relay.relayResult', {
-                  result: format(result.relay),
-                })}
-                <br />
-                {t('proxies.routing.relay.chainResult', {
-                  result: format(result.chain),
-                })}
-                {!ok(result.relay) && (
-                  <>
-                    <br />
-                    {t('proxies.routing.relay.relayDown')}
-                  </>
-                )}
-              </Alert>
-            )}
             <Typography variant="subtitle2">
               {t('proxies.routing.relay.pick')}
             </Typography>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
               <TextField
                 select
                 size="small"
                 label={t('proxies.routing.exitsDialog.subscription')}
                 value={profileUid}
-                disabled={busy}
+                disabled={busy || probing}
                 onChange={(event) => void loadNodes(event.target.value)}
-                sx={{ flex: 1 }}
+                sx={{ flex: 1, minWidth: 0 }}
               >
                 {subscriptions.map((item) => (
                   <MenuItem key={item.uid} value={item.uid ?? ''}>
@@ -268,28 +261,84 @@ export function RoutingRelayDialog({
                   </MenuItem>
                 ))}
               </TextField>
-              <TextField
-                select
-                size="small"
-                label={t('proxies.routing.exitsDialog.subscriptionNode')}
-                value={index}
+              <Button
+                variant="outlined"
                 disabled={busy || !nodes.length}
-                onChange={(event) => setIndex(event.target.value)}
-                sx={{ flex: 1 }}
+                onClick={() =>
+                  probing ? void cancelRelayProbe() : void probe()
+                }
+                sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}
               >
-                {nodes.map((node, position) => (
-                  <MenuItem
-                    key={JSON.stringify([node.source, node.name])}
-                    value={String(position)}
-                  >
-                    {node.name} · {node.source}
-                  </MenuItem>
-                ))}
-              </TextField>
+                {probing
+                  ? `${t('proxies.routing.relay.probing', {
+                      done,
+                      total: nodes.length,
+                    })} · ${t('proxies.routing.relay.stop')}`
+                  : t('proxies.routing.relay.probe')}
+              </Button>
             </Stack>
+            {nodes.length > 0 && (
+              <>
+                <Typography variant="caption" color="text.secondary">
+                  {t('proxies.routing.relay.probeHint', { exit })}
+                </Typography>
+                <List
+                  dense
+                  disablePadding
+                  sx={{
+                    maxHeight: 280,
+                    overflowY: 'auto',
+                    borderRadius: 'var(--glass-radius-control)',
+                    bgcolor: 'var(--glass-muted)',
+                  }}
+                >
+                  {sorted.map((node) => {
+                    const key = keyOf(node)
+                    const delay = delays[key]
+                    return (
+                      <ListItemButton
+                        key={key}
+                        selected={key === selected}
+                        disabled={busy}
+                        onClick={() => setSelected(key)}
+                      >
+                        <ListItemText
+                          primary={node.name}
+                          secondary={node.source}
+                          slotProps={{
+                            primary: { noWrap: true },
+                            secondary: { noWrap: true },
+                          }}
+                        />
+                        {delay !== undefined && (
+                          <Box
+                            component="span"
+                            sx={{
+                              ml: 1,
+                              flexShrink: 0,
+                              typography: 'caption',
+                              fontWeight: 600,
+                              fontVariantNumeric: 'tabular-nums',
+                              color:
+                                delay > 0
+                                  ? delayManager.formatDelayColor(delay)
+                                  : 'error.main',
+                            }}
+                          >
+                            {delay > 0
+                              ? `${delay}ms`
+                              : t('proxies.routing.relay.unavailable')}
+                          </Box>
+                        )}
+                      </ListItemButton>
+                    )
+                  })}
+                </List>
+              </>
+            )}
             <Button
               variant="contained"
-              disabled={busy || index === ''}
+              disabled={busy || probing || !selected}
               onClick={() => void chooseRelay()}
             >
               {t('proxies.routing.relay.use')}

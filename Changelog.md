@@ -19,6 +19,16 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.5.24
+
+<details>
+<summary><strong> 🚀 优化改进 </strong></summary>
+
+- 专用分流卡片：醒目显示当前状态和「本机 → 中转 → 出口」链路，检测后标出出问题的一段
+- 选择中转节点时支持「一键检测」经中转到出口的耗时，按快慢排序
+
+</details>
+
 ## v2.5.23
 
 <details>

@@ -11,9 +11,9 @@ export const routingTestTarget = (
   enabled: boolean,
 ) => (enabled && exit ? `${service}-Verge:${exit}` : null)
 
-export const currentRoutingDelay = (
+export const currentRoutingDelay = <T>(
   key: string,
-  result: { key: string; value: number } | null,
+  result: { key: string; value: T } | null,
 ) => (result?.key === key ? result.value : null)
 
 export const routingProtected = (enabled: boolean, mode: string) =>

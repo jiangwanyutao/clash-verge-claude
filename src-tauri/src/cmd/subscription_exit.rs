@@ -34,7 +34,7 @@ fn check_profile(committed: Option<&str>, draft: Option<&str>, expected: Option<
     Ok(current.to_owned())
 }
 
-async fn current_profile(expected: Option<&str>) -> Result<std::string::String> {
+pub(super) async fn current_profile(expected: Option<&str>) -> Result<std::string::String> {
     let profiles = Config::profiles().await;
     let committed = profiles.data_arc();
     let draft = profiles.latest_arc();
@@ -111,7 +111,10 @@ async fn runtime_nodes() -> Result<(Vec<(SubscriptionExitNode, Mapping)>, usize)
 
 /// The active subscription is read from the runtime config; others from their stored file,
 /// so their merges and scripts are not applied.
-async fn profile_nodes(profile_uid: &str, current: &str) -> Result<(Vec<(SubscriptionExitNode, Mapping)>, usize)> {
+pub(super) async fn profile_nodes(
+    profile_uid: &str,
+    current: &str,
+) -> Result<(Vec<(SubscriptionExitNode, Mapping)>, usize)> {
     if profile_uid == current {
         return runtime_nodes().await;
     }
@@ -166,7 +169,11 @@ pub async fn snapshot_subscription_exit(
     Ok(result)
 }
 
-fn snapshot(all: &[(SubscriptionExitNode, Mapping)], name: &str, source: &str) -> Result<std::string::String> {
+pub(super) fn snapshot(
+    all: &[(SubscriptionExitNode, Mapping)],
+    name: &str,
+    source: &str,
+) -> Result<std::string::String> {
     let mut result = Vec::new();
     let mut seen = HashSet::new();
     let mut current = name;
