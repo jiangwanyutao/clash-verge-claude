@@ -14,6 +14,8 @@ pub struct ClaudeRouting {
     pub configuration: String,
     pub exit_names: Vec<String>,
     pub rules: Option<Vec<String>>,
+    /// Subscription nodes on the exit's server and port also dial through the exit's relay.
+    pub relay_subscription: bool,
 }
 
 impl fmt::Debug for ClaudeRouting {
@@ -344,6 +346,9 @@ impl ClaudeRouting {
             node.insert("name".into(), outbound(name(node)?, prefix).into());
             rewrite_reference(node, "dialer-proxy", prefix);
         }
+        if self.relay_subscription {
+            config = relay_subscription_nodes(config, &endpoints.proxies);
+        }
         for group in &mut endpoints.groups {
             group.insert("name".into(), outbound(name(group)?, prefix).into());
             rewrite_list(group, "proxies", prefix)?;
@@ -411,6 +416,32 @@ impl ClaudeRouting {
         config.insert("rules".into(), Value::Sequence(rules));
         Ok(config)
     }
+}
+
+fn server_port(node: &Mapping) -> Option<(&Value, &Value)> {
+    Some((node.get("server")?, node.get("port")?))
+}
+
+/// Gives subscription nodes that dial the same server and port as a relayed exit that exit's relay.
+/// Nodes that already declare their own dialer keep it.
+fn relay_subscription_nodes(mut config: Mapping, endpoints: &[Mapping]) -> Mapping {
+    let relays: Vec<_> = endpoints
+        .iter()
+        .filter_map(|node| Some((server_port(node)?, node.get("dialer-proxy")?.clone())))
+        .collect();
+    if let Some(nodes) = config.get_mut("proxies").and_then(Value::as_sequence_mut) {
+        for node in nodes.iter_mut().filter_map(Value::as_mapping_mut) {
+            if node.contains_key("dialer-proxy") {
+                continue;
+            }
+            let Some(target) = server_port(node) else { continue };
+            if let Some((_, dialer)) = relays.iter().find(|(endpoint, _)| *endpoint == target) {
+                let dialer = dialer.clone();
+                node.insert("dialer-proxy".into(), dialer);
+            }
+        }
+    }
+    config
 }
 
 fn custom_rules(rules: &[String], group: &str) -> Result<Vec<Value>> {
@@ -587,7 +618,7 @@ mod tests {
     }
 
     fn routing() -> ClaudeRouting {
-        ClaudeRouting { enabled: true, selected_exit: "US".into(), exit_names: vec!["US".into(), "Static".into()], configuration: "proxies:\n  - {name: Static, type: http, server: example.com, port: 8080}\nproxy-providers:\n  VPS: {type: http, url: 'https://example.com/sub', path: '../../unsafe.yaml'}\nproxy-groups:\n  - {name: US, type: select, proxies: [Static]}\n".into(), rules: None }
+        ClaudeRouting { enabled: true, selected_exit: "US".into(), exit_names: vec!["US".into(), "Static".into()], configuration: "proxies:\n  - {name: Static, type: http, server: example.com, port: 8080}\nproxy-providers:\n  VPS: {type: http, url: 'https://example.com/sub', path: '../../unsafe.yaml'}\nproxy-groups:\n  - {name: US, type: select, proxies: [Static]}\n".into(), rules: None, relay_subscription: false }
     }
 
     #[test]
@@ -755,6 +786,35 @@ mod tests {
         );
         settings.configuration = settings.configuration.replace("type: ss", "type: direct");
         assert!(settings.validate().is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn subscription_nodes_on_the_exit_server_reuse_the_relay_only_when_enabled() -> Result<()> {
+        let mut settings = routing();
+        settings.selected_exit = "US".into();
+        settings.configuration = "proxies:\n  - {name: US, type: vless, server: vps.example, port: 443, dialer-proxy: Relay·HK}\n  - {name: Relay·HK, type: ss, server: hk.example, port: 1}\n".into();
+        settings.exit_names = vec!["US".into()];
+        let subscription: Mapping = serde_yaml_ng::from_str(
+            "proxies:\n  - {name: Same, type: vless, server: vps.example, port: 443}\n  - {name: OtherPort, type: vless, server: vps.example, port: 8443}\n  - {name: Chained, type: vless, server: vps.example, port: 443, dialer-proxy: Mine}\n  - {name: Mine, type: ss, server: x.example, port: 2}\n",
+        )?;
+        let dialer = |config: &Mapping, name: &str| {
+            config["proxies"]
+                .as_sequence()
+                .and_then(|nodes| nodes.iter().find(|node| node["name"].as_str() == Some(name)))
+                .and_then(|node| node.get("dialer-proxy"))
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+        };
+
+        let untouched = settings.apply(subscription.clone())?;
+        assert_eq!(dialer(&untouched, "Same"), None);
+
+        settings.relay_subscription = true;
+        let relayed = settings.apply(subscription)?;
+        assert_eq!(dialer(&relayed, "Same").as_deref(), Some("Claude-Verge:Relay·HK"));
+        assert_eq!(dialer(&relayed, "OtherPort"), None);
+        assert_eq!(dialer(&relayed, "Chained").as_deref(), Some("Mine"));
         Ok(())
     }
 }

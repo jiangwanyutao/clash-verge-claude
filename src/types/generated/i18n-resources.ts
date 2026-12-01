@@ -784,6 +784,8 @@ export interface TranslationResources {
           resync: string
           resynced: string
           stop: string
+          subscription: string
+          subscriptionHint: string
           title: string
           unavailable: string
           use: string

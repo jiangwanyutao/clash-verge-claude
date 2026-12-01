@@ -188,6 +188,8 @@
       "pick": "Choose a relay node from a subscription",
       "use": "Use this relay",
       "useDirect": "Switch to direct",
+      "subscription": "Relay matching subscription nodes too",
+      "subscriptionHint": "Nodes in the active subscription with the same server and port as this exit also connect through this relay.",
       "resync": "Resync",
       "resynced": "The relay node now matches the latest subscription settings",
       "probe": "Test all",

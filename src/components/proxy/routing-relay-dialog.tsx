@@ -2,11 +2,13 @@ import {
   Alert,
   Box,
   Button,
+  FormControlLabel,
   List,
   ListItemButton,
   ListItemText,
   MenuItem,
   Stack,
+  Switch,
   TextField,
   Typography,
 } from '@mui/material'
@@ -238,6 +240,31 @@ export function RoutingRelayDialog({
                   {t('proxies.routing.relay.useDirect')}
                 </Button>
               </Stack>
+            )}
+            {relay && (
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={routing.relay_subscription}
+                    disabled={busy || probing}
+                    onChange={(_, relay_subscription) =>
+                      void run(async () => {
+                        await save({ ...routing, relay_subscription })
+                      })
+                    }
+                  />
+                }
+                label={
+                  <Box>
+                    <Typography variant="body2">
+                      {t('proxies.routing.relay.subscription')}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {t('proxies.routing.relay.subscriptionHint')}
+                    </Typography>
+                  </Box>
+                }
+              />
             )}
             <Typography variant="subtitle2">
               {t('proxies.routing.relay.pick')}

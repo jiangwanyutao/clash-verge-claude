@@ -75,6 +75,7 @@ export function ClaudeRoutingPanel({
     configuration: current?.configuration ?? '',
     exit_names: current?.exit_names ?? [],
     rules: current?.rules ?? null,
+    relay_subscription: current?.relay_subscription ?? false,
   }
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)

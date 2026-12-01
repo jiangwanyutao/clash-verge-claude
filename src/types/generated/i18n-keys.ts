@@ -424,6 +424,8 @@ export const translationKeys = [
   'proxies.routing.relay.pick',
   'proxies.routing.relay.use',
   'proxies.routing.relay.useDirect',
+  'proxies.routing.relay.subscription',
+  'proxies.routing.relay.subscriptionHint',
   'proxies.routing.relay.resync',
   'proxies.routing.relay.resynced',
   'proxies.routing.relay.probe',

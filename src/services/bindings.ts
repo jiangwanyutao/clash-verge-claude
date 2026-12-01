@@ -284,6 +284,8 @@ export type ClaudeRouting = {
   configuration?: string
   exit_names?: string[]
   rules?: string[] | null
+  /**  Subscription nodes on the exit's server and port also dial through the exit's relay. */
+  relay_subscription?: boolean
 }
 
 /**  Structured command failure returned to the frontend. */
