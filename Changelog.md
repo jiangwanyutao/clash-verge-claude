@@ -19,6 +19,15 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.7.0
+
+<details>
+<summary><strong> ✨ 新增功能 </strong></summary>
+
+- 新增订阅「中转…」：任意订阅可选另一订阅的节点作为中转，一键检测可用节点，出口仍是本订阅
+
+</details>
+
 ## v2.6.0
 
 <details>
