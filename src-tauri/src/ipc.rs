@@ -46,6 +46,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             cmd::list_subscription_exit_nodes,
             cmd::snapshot_subscription_exit,
             cmd::probe_relay_candidates,
+            cmd::probe_subscription_relay_candidates,
             cmd::cancel_relay_probe,
             cmd::get_runtime_proxy_chain_config,
             cmd::update_proxy_chain_config_in_runtime,

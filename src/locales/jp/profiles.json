@@ -82,7 +82,42 @@
       "extendScript": "拡張スクリプト",
       "openFile": "ファイルを開く",
       "update": "更新",
-      "updateViaProxy": "Update via proxy"
+      "updateViaProxy": "Update via proxy",
+      "relay": "Relay…",
+      "more": "More"
+    },
+    "relay": {
+      "title": "Subscription relay",
+      "hint": "When this subscription's nodes are unstable or unreachable directly, connect through another node first. The relay node is copied from any subscription; after that subscription updates, click Resync to refresh its parameters.",
+      "currentDirect": "Current: direct, no relay",
+      "currentVia": "Connecting through \"{{name}}\"",
+      "currentFailed": "The current relay is unavailable",
+      "chain": {
+        "local": "This device",
+        "node": "Subscription node"
+      },
+      "change": "Change relay node",
+      "source": "Source subscription",
+      "self": " (this subscription)",
+      "selfWarning": "These are this subscription's own nodes; they also connect directly and usually cannot fix an unreachable subscription.",
+      "empty": "This subscription has no node that can be used as a relay. Only single fixed nodes work; groups and proxy-providers nodes cannot. Choose another source subscription.",
+      "probeHint": "Measures the full time through each node to this subscription's current node, fastest first.",
+      "fastest": "Fastest",
+      "chip": "Via {{name}}",
+      "chipFailed": "Relay unavailable · {{name}}",
+      "chipFailedHint": "last check failed; click to open relay settings",
+      "rules": {
+        "title": "Which nodes use the relay",
+        "all": "Every node in this subscription connects through the relay node first",
+        "ownDialer": "Nodes that already set dialer-proxy keep their own path",
+        "builtin": "direct and reject nodes and dedicated-routing nodes are not relayed",
+        "providers": "Nodes from proxy-providers are not supported yet and connect as before",
+        "scope": "Applies to this subscription only and is reapplied after it updates; the subscription file itself is not changed"
+      },
+      "errors": {
+        "save": "Could not save the relay setting",
+        "probe": "Relay check failed"
+      }
     },
     "more": {
       "global": {

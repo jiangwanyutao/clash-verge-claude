@@ -4,6 +4,7 @@ import {
   LinearProgress,
   Link,
   Stack,
+  Tooltip,
   Typography,
   alpha,
   keyframes,
@@ -15,7 +16,9 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
+import { relayName } from '@/components/profile/profile-relay'
 import {
+  AltRouteOutlined,
   CloudUploadOutlined,
   DnsOutlined,
   EventOutlined,
@@ -306,7 +309,33 @@ export const HomeProfileCard = ({
   const cardTitle = useMemo(() => {
     if (!current) return t('profiles.page.title')
 
-    if (!current.home) return current.name
+    const relay = relayName(current.option?.relay)
+    const relayIcon = relay && (
+      <Tooltip title={t('profiles.components.relay.chip', { name: relay })}>
+        <AltRouteOutlined
+          sx={{ ml: 0.75, fontSize: 16, color: 'primary.main', flexShrink: 0 }}
+        />
+      </Tooltip>
+    )
+
+    if (!current.home)
+      return relayIcon ? (
+        <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
+          <Box
+            component="span"
+            sx={{
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {current.name}
+          </Box>
+          {relayIcon}
+        </Box>
+      ) : (
+        current.name
+      )
 
     return (
       <Link
@@ -341,6 +370,7 @@ export const HomeProfileCard = ({
             flexShrink: 0,
           }}
         />
+        {relayIcon}
       </Link>
     )
   }, [current, t])

@@ -1,5 +1,6 @@
 import { useSortable } from '@dnd-kit/react/sortable'
 import {
+  alpha,
   Box,
   CircularProgress,
   IconButton,
@@ -7,6 +8,7 @@ import {
   LinearProgress,
   Menu,
   MenuItem,
+  Tooltip,
   Typography,
 } from '@mui/material'
 import { useLockFn } from 'ahooks'
@@ -26,19 +28,26 @@ import { EditorViewer } from '@/components/profile/editor-viewer'
 import { GroupsEditorViewer } from '@/components/profile/groups-editor-viewer'
 import { RulesEditorViewer } from '@/components/profile/rules-editor-viewer'
 import {
+  AltRouteOutlined,
   CheckBoxOutlineBlankRounded,
   CheckBoxRounded,
   DragIndicatorRounded,
+  MoreHorizRounded,
   RefreshRounded,
+  WarningRounded,
 } from '@/components/shared/lucide-icons'
 import { useEditorDocument } from '@/hooks/use-editor-document'
+import { useProfiles } from '@/hooks/use-profiles'
+import { useVerge } from '@/hooks/use-verge'
 import {
   getNextUpdateTime,
+  patchProfile,
   readProfileFile,
   saveProfileFile,
   updateProfile,
   viewProfile,
 } from '@/services/cmds'
+import delayManager from '@/services/delay'
 import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'
 import {
@@ -53,6 +62,8 @@ import parseTraffic from '@/utils/parse-traffic'
 
 import { EnhanceHint } from './enhance-hint'
 import { ProfileBox } from './profile-box'
+import { PROFILE_RELAY_PREFIX, relayName } from './profile-relay'
+import { ProfileRelayDialog } from './profile-relay-dialog'
 import { ProxiesEditorViewer } from './proxies-editor-viewer'
 import { QrViewer } from './qr-viewer'
 const round = keyframes`
@@ -126,6 +137,42 @@ const ProfileItemBase = (props: ProfileItemProps) => {
   )
 
   const { uid, name = 'Profile', extra, updated = 0, option } = itemData
+
+  const { profiles } = useProfiles()
+  const { verge } = useVerge()
+  const relay = relayName(option?.relay)
+  const [relayOpen, setRelayOpen] = useState(false)
+  // Last relay delay this session; 0 means the relay failed.
+  const [relayHealth, setRelayHealth] = useState<number | undefined>()
+  const relayTestUrl =
+    verge?.default_latency_test?.trim() ||
+    'http://cp.cloudflare.com/generate_204'
+  const relayTestTimeout = verge?.default_latency_timeout || 10000
+
+  const openRelay = () => {
+    setAnchorEl(null)
+    setRelayOpen(true)
+    // Only the running subscription has its relay in the core; others are judged by manual probes.
+    if (!selected || !relay) return
+    void delayManager
+      .unifiedDelayCheck(
+        `${PROFILE_RELAY_PREFIX}${relay}`,
+        relayTestUrl,
+        relayTestTimeout,
+      )
+      .then((result) => setRelayHealth(result.delay))
+      .catch(() => setRelayHealth(0))
+  }
+
+  // A profile patch replaces the whole option, so every other option field is sent back unchanged.
+  const saveRelay = async (snapshot: string) => {
+    await patchProfile(uid!, {
+      option: { ...option, relay: snapshot || undefined },
+    })
+    setRelayHealth(undefined)
+    await mutateProfiles()
+    onSave?.(option?.relay ?? '', snapshot)
+  }
 
   const fetchNextUpdateTimeCallback = useCallback(
     async (forceRefresh = false) => {
@@ -431,6 +478,7 @@ const ProfileItemBase = (props: ProfileItemProps) => {
     editGroups: 'profiles.components.menu.editGroups',
     extendConfig: 'profiles.components.menu.extendConfig',
     extendScript: 'profiles.components.menu.extendScript',
+    relay: 'profiles.components.menu.relay',
     openFile: 'profiles.components.menu.openFile',
     update: 'profiles.components.menu.update',
     updateViaProxy: 'profiles.components.menu.updateViaProxy',
@@ -491,6 +539,11 @@ const ProfileItemBase = (props: ProfileItemProps) => {
       label: menuLabels.extendScript,
       handler: onEditScript,
       disabled: !option?.script,
+    },
+    {
+      label: menuLabels.relay,
+      handler: openRelay,
+      disabled: false,
     },
     {
       label: menuLabels.openFile,
@@ -562,6 +615,11 @@ const ProfileItemBase = (props: ProfileItemProps) => {
       label: menuLabels.extendScript,
       handler: onEditScript,
       disabled: !option?.script,
+    },
+    {
+      label: menuLabels.relay,
+      handler: openRelay,
+      disabled: false,
     },
     {
       label: menuLabels.openFile,
@@ -723,7 +781,7 @@ const ProfileItemBase = (props: ProfileItemProps) => {
 
             <Typography
               sx={{
-                width: batchMode ? 'calc(100% - 56px)' : 'calc(100% - 36px)',
+                width: batchMode ? 'calc(100% - 84px)' : 'calc(100% - 64px)',
                 fontSize: '18px',
                 fontWeight: '600',
                 lineHeight: '26px',
@@ -737,30 +795,45 @@ const ProfileItemBase = (props: ProfileItemProps) => {
             </Typography>
           </Box>
 
-          {hasUrl && (
+          <Box
+            sx={{ position: 'absolute', top: -1, right: -5, display: 'flex' }}
+          >
+            {hasUrl && (
+              <IconButton
+                title={t('shared.actions.refresh')}
+                sx={{
+                  p: '3px',
+                  animation: loading ? `1s linear infinite ${round}` : 'none',
+                }}
+                size="small"
+                color="inherit"
+                disabled={loading}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (activating || loading) {
+                    return
+                  }
+                  onUpdate(1)
+                }}
+              >
+                <RefreshRounded color="inherit" />
+              </IconButton>
+            )}
             <IconButton
-              title={t('shared.actions.refresh')}
-              sx={{
-                position: 'absolute',
-                p: '3px',
-                top: -1,
-                right: -5,
-                animation: loading ? `1s linear infinite ${round}` : 'none',
-              }}
+              title={t('profiles.components.menu.more')}
+              sx={{ p: '3px' }}
               size="small"
               color="inherit"
-              disabled={loading}
               onClick={(e) => {
                 e.stopPropagation()
-                if (activating || loading) {
-                  return
-                }
-                onUpdate(1)
+                const { left, bottom } = e.currentTarget.getBoundingClientRect()
+                setPosition({ top: bottom, left })
+                setAnchorEl(e.currentTarget)
               }}
             >
-              <RefreshRounded color="inherit" />
+              <MoreHorizRounded color="inherit" />
             </IconButton>
-          )}
+          </Box>
         </Box>
         <Box sx={boxStyle}>
           {
@@ -824,6 +897,65 @@ const ProfileItemBase = (props: ProfileItemProps) => {
             </>
           }
         </Box>
+        {relay && (
+          <Tooltip
+            title={
+              relayHealth === 0
+                ? `${relay} · ${t('profiles.components.relay.chipFailedHint')}`
+                : relayHealth
+                  ? `${relay} · ${relayHealth} ms`
+                  : relay
+            }
+          >
+            <Box
+              component="button"
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                openRelay()
+              }}
+              sx={(theme) => {
+                const tone =
+                  relayHealth === 0
+                    ? theme.palette.warning.main
+                    : theme.palette.primary.main
+                return {
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 0.5,
+                  maxWidth: '100%',
+                  height: 22,
+                  mt: 0.5,
+                  px: 1,
+                  border: `1px solid ${alpha(tone, 0.3)}`,
+                  borderRadius: 999,
+                  bgcolor: alpha(tone, 0.1),
+                  color: tone,
+                  font: 'inherit',
+                  fontSize: 12,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                  '&:hover': { bgcolor: alpha(tone, 0.16) },
+                  '& svg': { fontSize: 14, flexShrink: 0 },
+                }
+              }}
+            >
+              {relayHealth === 0 ? <WarningRounded /> : <AltRouteOutlined />}
+              <Box
+                component="span"
+                sx={{
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {relayHealth === 0
+                  ? t('profiles.components.relay.chipFailed', { name: relay })
+                  : t('profiles.components.relay.chip', { name: relay })}
+              </Box>
+            </Box>
+          </Tooltip>
+        )}
         {hasExtra ? (
           <Box sx={{ ...boxStyle, fontSize: 14 }}>
             <span title={t('shared.labels.usedTotal')}>
@@ -956,6 +1088,23 @@ const ProfileItemBase = (props: ProfileItemProps) => {
           onChange={scriptDocument.setValue}
           onSave={handleSaveScriptDocument}
           onClose={() => setScriptOpen(false)}
+        />
+      )}
+
+      {relayOpen && (
+        <ProfileRelayDialog
+          profile={itemData}
+          subscriptions={(profiles?.items ?? []).filter(
+            (item) =>
+              item.uid && (item.type === 'remote' || item.type === 'local'),
+          )}
+          relay={relay}
+          health={relayHealth}
+          onHealth={setRelayHealth}
+          onSave={saveRelay}
+          onClose={() => setRelayOpen(false)}
+          testUrl={relayTestUrl}
+          testTimeout={relayTestTimeout}
         />
       )}
 

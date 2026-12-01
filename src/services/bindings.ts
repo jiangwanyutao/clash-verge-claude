@@ -98,6 +98,20 @@ export const commands = {
       timeout,
       onResult,
     }),
+  probeSubscriptionRelayCandidates: (
+    targetProfileUid: string,
+    profileUid: string,
+    testUrl: string,
+    timeout: number,
+    onResult: Channel<RelayProbeResult>,
+  ) =>
+    __TAURI_INVOKE<null>('probe_subscription_relay_candidates', {
+      targetProfileUid,
+      profileUid,
+      testUrl,
+      timeout,
+      onResult,
+    }),
   cancelRelayProbe: () => __TAURI_INVOKE<void>('cancel_relay_probe'),
   getRuntimeProxyChainConfig: (proxyChainExitNode: string) =>
     __TAURI_INVOKE<string>('get_runtime_proxy_chain_config', {
@@ -201,6 +215,8 @@ export const commands = {
       rules?: string | null
       proxies?: string | null
       groups?: string | null
+      /**  YAML snapshot of the node every subscription node dials through. */
+      relay?: string | null
     } | null,
   ) => __TAURI_INVOKE<null>('import_profile', { url, option }),
   reorderProfile: (activeId: string, overId: string) =>
@@ -225,6 +241,8 @@ export const commands = {
       rules?: string | null
       proxies?: string | null
       groups?: string | null
+      /**  YAML snapshot of the node every subscription node dials through. */
+      relay?: string | null
     } | null,
   ) => __TAURI_INVOKE<null>('update_profile', { index, option }),
   deleteProfile: (index: string) =>
@@ -747,6 +765,8 @@ export type PrfOption_Deserialize = {
   rules?: string | null
   proxies?: string | null
   groups?: string | null
+  /**  YAML snapshot of the node every subscription node dials through. */
+  relay?: string | null
 }
 
 export type PrfOption_Serialize = {
@@ -767,6 +787,8 @@ export type PrfOption_Serialize = {
   rules: string | null
   proxies: string | null
   groups: string | null
+  /**  YAML snapshot of the node every subscription node dials through. */
+  relay?: string | null
 }
 
 export type PrfSelected = {

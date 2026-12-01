@@ -124,6 +124,11 @@ pub struct PrfOption {
     pub proxies: Option<String>,
     #[specta(type = Option<std::string::String>)]
     pub groups: Option<String>,
+
+    /// YAML snapshot of the node every subscription node dials through.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[specta(type = Option<std::string::String>)]
+    pub relay: Option<String>,
 }
 
 impl PrfOption {
@@ -144,6 +149,7 @@ impl PrfOption {
                 result.proxies = b_ref.proxies.clone().or(result.proxies);
                 result.groups = b_ref.groups.clone().or(result.groups);
                 result.timeout_seconds = b_ref.timeout_seconds.or(result.timeout_seconds);
+                result.relay = b_ref.relay.clone().or(result.relay);
                 Some(result)
             }
             (Some(a_ref), None) => Some(a_ref.clone()),

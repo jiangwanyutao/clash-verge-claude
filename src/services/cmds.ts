@@ -69,6 +69,23 @@ export const probeRelayCandidates = (
     channel,
   )
 }
+export const probeSubscriptionRelayCandidates = (
+  targetProfileUid: string,
+  profileUid: string,
+  testUrl: string,
+  timeout: number,
+  onResult: (result: RelayProbeResult) => void,
+) => {
+  const channel = new Channel<RelayProbeResult>()
+  channel.onmessage = onResult
+  return commands.probeSubscriptionRelayCandidates(
+    targetProfileUid,
+    profileUid,
+    testUrl,
+    timeout,
+    channel,
+  )
+}
 export const cancelRelayProbe = () => commands.cancelRelayProbe()
 
 export async function enhanceProfiles() {

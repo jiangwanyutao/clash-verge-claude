@@ -35,6 +35,7 @@ import {
   Database as LucideDatabase,
   Download as LucideDownload,
   Earth as LucideEarth,
+  Ellipsis as LucideEllipsis,
   ExternalLink as LucideExternalLink,
   Eye as LucideEye,
   EyeOff as LucideEyeOff,
@@ -184,6 +185,7 @@ export const LocalFireDepartmentRounded = wrap(LucideFlame)
 export const LocationOnOutlined = wrap(LucideMapPin)
 export const MemoryRounded = wrap(LucideMemoryStick)
 export const Minimize = wrap(LucideMinus)
+export const MoreHorizRounded = wrap(LucideEllipsis)
 export const MultipleStopRounded = wrap(LucideArrowUpDown)
 export const MyLocationRounded = wrap(LucideLocateFixed)
 export const NetworkCheck = wrap(LucideWifi)

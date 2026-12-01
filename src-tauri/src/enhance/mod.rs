@@ -3,6 +3,7 @@ mod chain;
 mod dns_guard;
 pub mod field;
 mod merge;
+mod relay;
 mod script;
 pub mod seq;
 mod tun;
@@ -963,6 +964,15 @@ pub async fn enhance(
         &authoritative,
     )
     .await;
+
+    let relay = profiles
+        .get_item(profile_uid)
+        .ok()
+        .and_then(|item| item.option.as_ref()?.relay.clone());
+    let config = match relay {
+        Some(relay) => relay::apply(config, &relay)?,
+        None => config,
+    };
 
     let verge = Config::verge().await.latest_arc();
     // Unconfigured Claude routing still blocks Claude traffic.

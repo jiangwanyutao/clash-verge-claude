@@ -308,7 +308,9 @@ export interface TranslationResources {
           extendConfig: string
           extendScript: string
           home: string
+          more: string
           openFile: string
+          relay: string
           select: string
           shareQrCode: string
           update: string
@@ -336,6 +338,39 @@ export interface TranslationResources {
             showLast: string
             showNext: string
           }
+        }
+        relay: {
+          chain: {
+            local: string
+            node: string
+          }
+          change: string
+          chip: string
+          chipFailed: string
+          chipFailedHint: string
+          currentDirect: string
+          currentFailed: string
+          currentVia: string
+          empty: string
+          errors: {
+            probe: string
+            save: string
+          }
+          fastest: string
+          hint: string
+          probeHint: string
+          rules: {
+            all: string
+            builtin: string
+            ownDialer: string
+            providers: string
+            scope: string
+            title: string
+          }
+          self: string
+          selfWarning: string
+          source: string
+          title: string
         }
       }
       modals: {

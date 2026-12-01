@@ -82,7 +82,42 @@
       "extendScript": "擴充指令碼",
       "openFile": "開啟檔案",
       "update": "更新",
-      "updateViaProxy": "更新（代理）"
+      "updateViaProxy": "更新（代理）",
+      "relay": "中轉…",
+      "more": "更多"
+    },
+    "relay": {
+      "title": "訂閱中轉",
+      "hint": "這個訂閱的節點直連不穩定或連不上時，可以先經另一個節點中轉。中轉節點從任意訂閱複製而來；來源訂閱更新後，點「重新同步」更新它的參數。",
+      "currentDirect": "目前：直連，未設定中轉",
+      "currentVia": "目前經「{{name}}」中轉",
+      "currentFailed": "目前中轉不可用",
+      "chain": {
+        "local": "本機",
+        "node": "訂閱節點"
+      },
+      "change": "更換中轉節點",
+      "source": "來源訂閱",
+      "self": "（本訂閱）",
+      "selfWarning": "這是本訂閱自己的節點，它本身也直連，通常無法解決連不上的問題。",
+      "empty": "這個訂閱裡沒有可用作中轉的節點。只能選固定的單個節點，代理組和 proxy-providers 裡的節點不能作為中轉，請換一個來源訂閱。",
+      "probeHint": "檢測的是經各節點中轉後連到本訂閱目前節點的完整耗時，結果從快到慢排列。",
+      "fastest": "最快",
+      "chip": "經 {{name}} 中轉",
+      "chipFailed": "中轉不可用 · {{name}}",
+      "chipFailedHint": "上次檢測失敗，點擊開啟中轉設定",
+      "rules": {
+        "title": "哪些節點會走中轉",
+        "all": "本訂閱裡的全部節點，都先經中轉節點再連線目標",
+        "ownDialer": "已自帶 dialer-proxy 的節點保持原樣",
+        "builtin": "direct、reject 類型和專用分流注入的節點不加中轉",
+        "providers": "proxy-providers 提供的節點暫不支援，仍按原方式連線",
+        "scope": "只對這個訂閱生效；訂閱更新後自動重新套用，訂閱檔案本身不改"
+      },
+      "errors": {
+        "save": "中轉設定儲存失敗",
+        "probe": "中轉檢測失敗"
+      }
     },
     "more": {
       "global": {

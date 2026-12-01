@@ -177,7 +177,59 @@ pub async fn probe_relay_candidates(
     }
     .unwrap_or_default();
     let exit = exit_node(&routing.configuration, &routing.selected_exit).stringify_err()?;
-    let candidates = read_chains(&profile_uid).await.stringify_err()?;
+    run_probe(generation, exit, &profile_uid, test_url, timeout, on_result).await
+}
+
+/// The node a subscription relay is measured against: the subscription's saved selection when it is a node,
+/// otherwise its first node.
+fn subscription_exit(nodes: &[(SubscriptionExitNode, Mapping)], selected: &[std::string::String]) -> Result<Mapping> {
+    let mut node = selected
+        .iter()
+        .find_map(|name| nodes.iter().find(|(node, _)| &node.name == name))
+        .or_else(|| nodes.first())
+        .map(|(_, node)| node.clone())
+        .context("The subscription has no nodes")?;
+    node.remove("dialer-proxy");
+    Ok(node)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn probe_subscription_relay_candidates(
+    target_profile_uid: std::string::String,
+    profile_uid: std::string::String,
+    test_url: std::string::String,
+    timeout: u32,
+    on_result: Channel<RelayProbeResult>,
+) -> CmdResult {
+    let generation = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
+    let selected: Vec<std::string::String> = {
+        let profiles = Config::profiles().await;
+        let latest = profiles.latest_arc();
+        latest
+            .get_item(&target_profile_uid)
+            .stringify_err()?
+            .selected
+            .iter()
+            .flatten()
+            .filter_map(|choice| choice.now.as_deref().map(str::to_owned))
+            .collect()
+    };
+    let current = current_profile(None).await.stringify_err()?;
+    let nodes = profile_nodes(&target_profile_uid, &current).await.stringify_err()?.0;
+    let exit = subscription_exit(&nodes, &selected).stringify_err()?;
+    run_probe(generation, exit, &profile_uid, test_url, timeout, on_result).await
+}
+
+async fn run_probe(
+    generation: u64,
+    exit: Mapping,
+    profile_uid: &str,
+    test_url: std::string::String,
+    timeout: u32,
+    on_result: Channel<RelayProbeResult>,
+) -> CmdResult {
+    let candidates = read_chains(profile_uid).await.stringify_err()?;
     let chains: Vec<_> = candidates.iter().map(|(_, chain)| chain.clone()).collect();
     let port = std::net::TcpListener::bind("127.0.0.1:0")
         .and_then(|listener| listener.local_addr())
