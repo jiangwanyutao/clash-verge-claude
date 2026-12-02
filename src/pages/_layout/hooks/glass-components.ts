@@ -60,9 +60,55 @@ export const createGlassComponents = (): Components<Theme> => ({
   },
   MuiDialog: {
     styleOverrides: {
+      root: ({ theme }) => ({
+        '& .MuiBackdrop-root:not(.MuiBackdrop-invisible)': {
+          backgroundColor:
+            theme.palette.mode === 'dark'
+              ? 'rgba(0, 0, 0, 0.45)'
+              : 'rgba(15, 23, 42, 0.18)',
+        },
+        '& .MuiButton-contained:not(.Mui-disabled)': {
+          boxShadow: `0 6px 16px -6px ${alpha(theme.palette.primary.main, 0.7)}, inset 0 1px 0 rgba(255, 255, 255, 0.3)`,
+        },
+      }),
       paper: {
         ...overlaySurface,
         borderRadius: glassRadius.window,
+      },
+    },
+  },
+  MuiDialogTitle: {
+    styleOverrides: {
+      root: {
+        padding: '16px 20px 12px',
+        fontSize: 15,
+        fontWeight: 600,
+        lineHeight: 1.5,
+      },
+    },
+  },
+  MuiDialogContent: {
+    styleOverrides: {
+      root: {
+        paddingLeft: 20,
+        paddingRight: 20,
+      },
+    },
+  },
+  MuiDialogActions: {
+    styleOverrides: {
+      root: {
+        padding: '12px 20px',
+        gap: 8,
+        borderTop: `1px solid ${glassVar.hairline}`,
+        '& > :not(style) ~ :not(style)': { marginLeft: 0 },
+        '& .MuiButton-root': {
+          height: 32,
+          padding: '0 12px',
+          fontSize: 12,
+          borderRadius: 8,
+        },
+        '& .MuiButton-contained': { padding: '0 16px' },
       },
     },
   },

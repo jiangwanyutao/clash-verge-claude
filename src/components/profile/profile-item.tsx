@@ -3,6 +3,7 @@ import {
   alpha,
   Box,
   CircularProgress,
+  Divider,
   IconButton,
   keyframes,
   LinearProgress,
@@ -29,11 +30,24 @@ import { GroupsEditorViewer } from '@/components/profile/groups-editor-viewer'
 import { RulesEditorViewer } from '@/components/profile/rules-editor-viewer'
 import {
   AltRouteOutlined,
+  BlocksOutlined,
+  BoxesOutlined,
   CheckBoxOutlineBlankRounded,
   CheckBoxRounded,
+  CheckRounded,
+  CloudDownloadRounded,
+  DeleteRounded,
+  DnsOutlined,
   DragIndicatorRounded,
+  EditRounded,
+  FileCodeOutlined,
+  FilterListOutlined,
+  FolderOpenOutlined,
+  HomeOutlined,
   MoreHorizRounded,
+  QrCodeRounded,
   RefreshRounded,
+  SquareCodeOutlined,
   WarningRounded,
 } from '@/components/shared/lucide-icons'
 import { useEditorDocument } from '@/hooks/use-editor-document'
@@ -485,6 +499,24 @@ const ProfileItemBase = (props: ProfileItemProps) => {
     delete: 'shared.actions.delete',
   } as const
 
+  const menuIcons: Record<string, typeof EditRounded> = {
+    [menuLabels.home]: HomeOutlined,
+    [menuLabels.select]: CheckRounded,
+    [menuLabels.shareQrCode]: QrCodeRounded,
+    [menuLabels.editInfo]: EditRounded,
+    [menuLabels.editFile]: FileCodeOutlined,
+    [menuLabels.editRules]: FilterListOutlined,
+    [menuLabels.editProxies]: DnsOutlined,
+    [menuLabels.editGroups]: BoxesOutlined,
+    [menuLabels.extendConfig]: BlocksOutlined,
+    [menuLabels.extendScript]: SquareCodeOutlined,
+    [menuLabels.relay]: AltRouteOutlined,
+    [menuLabels.openFile]: FolderOpenOutlined,
+    [menuLabels.update]: RefreshRounded,
+    [menuLabels.updateViaProxy]: CloudDownloadRounded,
+    [menuLabels.delete]: DeleteRounded,
+  }
+
   const urlModeMenu: ContextMenuItem[] = [
     ...(hasHome
       ? [
@@ -643,8 +675,8 @@ const ProfileItemBase = (props: ProfileItemProps) => {
   ]
 
   const boxStyle = {
-    height: 26,
     display: 'flex',
+    gap: 1,
     alignItems: 'center',
     justifyContent: 'space-between',
   }
@@ -770,19 +802,20 @@ const ProfileItemBase = (props: ProfileItemProps) => {
               }}
             >
               <DragIndicatorRounded
-                sx={[
-                  { cursor: 'move', marginLeft: '-6px' },
-                  ({ palette: { text } }) => {
-                    return { color: text.primary }
-                  },
-                ]}
+                sx={(theme) => ({
+                  cursor: 'move',
+                  marginLeft: '-4px',
+                  marginRight: '6px',
+                  fontSize: 16,
+                  color: alpha(theme.palette.text.secondary, 0.7),
+                })}
               />
             </Box>
 
             <Typography
               sx={{
                 width: batchMode ? 'calc(100% - 84px)' : 'calc(100% - 64px)',
-                fontSize: '18px',
+                fontSize: '17px',
                 fontWeight: '600',
                 lineHeight: '26px',
               }}
@@ -796,13 +829,25 @@ const ProfileItemBase = (props: ProfileItemProps) => {
           </Box>
 
           <Box
-            sx={{ position: 'absolute', top: -1, right: -5, display: 'flex' }}
+            sx={{
+              position: 'absolute',
+              top: -4,
+              right: -4,
+              display: 'flex',
+              gap: '2px',
+              '& .MuiIconButton-root': {
+                p: '6px',
+                borderRadius: '6px',
+                color: 'text.secondary',
+              },
+              '& .MuiIconButton-root:hover': { color: 'text.primary' },
+              '& svg': { fontSize: 16 },
+            }}
           >
             {hasUrl && (
               <IconButton
                 title={t('shared.actions.refresh')}
                 sx={{
-                  p: '3px',
                   animation: loading ? `1s linear infinite ${round}` : 'none',
                 }}
                 size="small"
@@ -821,7 +866,6 @@ const ProfileItemBase = (props: ProfileItemProps) => {
             )}
             <IconButton
               title={t('profiles.components.menu.more')}
-              sx={{ p: '3px' }}
               size="small"
               color="inherit"
               onClick={(e) => {
@@ -839,11 +883,7 @@ const ProfileItemBase = (props: ProfileItemProps) => {
           {
             <>
               {description ? (
-                <Typography
-                  noWrap
-                  title={description}
-                  sx={{ fontSize: '14px' }}
-                >
+                <Typography noWrap title={description} sx={{ fontSize: 12 }}>
                   {description}
                 </Typography>
               ) : (
@@ -851,6 +891,7 @@ const ProfileItemBase = (props: ProfileItemProps) => {
                   <Typography
                     noWrap
                     title={`${t('shared.labels.from')} ${from}`}
+                    sx={{ fontSize: 12 }}
                   >
                     {from}
                   </Typography>
@@ -873,7 +914,7 @@ const ProfileItemBase = (props: ProfileItemProps) => {
                         : `${t('shared.labels.updateTime')}: ${parseExpire(updated!)}\n${t('profiles.components.profileItem.tooltips.showNext')}`
                     }
                     sx={{
-                      fontSize: 14,
+                      fontSize: 12,
                       textAlign: 'right',
                       cursor: 'pointer',
                       display: 'inline-block',
@@ -921,22 +962,22 @@ const ProfileItemBase = (props: ProfileItemProps) => {
                     : theme.palette.primary.main
                 return {
                   display: 'inline-flex',
+                  alignSelf: 'flex-start',
                   alignItems: 'center',
                   gap: 0.5,
                   maxWidth: '100%',
-                  height: 22,
-                  mt: 0.5,
+                  height: 24,
                   px: 1,
-                  border: `1px solid ${alpha(tone, 0.3)}`,
+                  border: `1px solid ${relayHealth === 0 ? alpha(tone, 0.3) : 'transparent'}`,
                   borderRadius: 999,
                   bgcolor: alpha(tone, 0.1),
                   color: tone,
                   font: 'inherit',
-                  fontSize: 12,
+                  fontSize: 11,
                   fontWeight: 500,
                   cursor: 'pointer',
                   '&:hover': { bgcolor: alpha(tone, 0.16) },
-                  '& svg': { fontSize: 14, flexShrink: 0 },
+                  '& svg': { fontSize: 12, flexShrink: 0 },
                 }
               }}
             >
@@ -957,14 +998,18 @@ const ProfileItemBase = (props: ProfileItemProps) => {
           </Tooltip>
         )}
         {hasExtra ? (
-          <Box sx={{ ...boxStyle, fontSize: 14 }}>
-            <span title={t('shared.labels.usedTotal')}>
+          <Box sx={boxStyle}>
+            <Box
+              component="span"
+              sx={{ color: 'text.primary' }}
+              title={t('shared.labels.usedTotal')}
+            >
               {parseTraffic(upload + download)} / {parseTraffic(total)}
-            </span>
+            </Box>
             <span title={t('shared.labels.expireTime')}>{expire}</span>
           </Box>
         ) : (
-          <Box sx={{ ...boxStyle, fontSize: 12, justifyContent: 'flex-end' }}>
+          <Box sx={{ ...boxStyle, justifyContent: 'flex-end' }}>
             <span title={t('shared.labels.updateTime')}>
               {parseExpire(updated!)}
             </span>
@@ -974,6 +1019,20 @@ const ProfileItemBase = (props: ProfileItemProps) => {
           variant="determinate"
           value={progress}
           style={{ opacity: total > 0 ? 1 : 0 }}
+          sx={(theme) => ({
+            height: 6,
+            borderRadius: 999,
+            bgcolor: 'var(--glass-muted)',
+            '& .MuiLinearProgress-bar': {
+              borderRadius: 999,
+              bgcolor:
+                progress >= 100
+                  ? theme.palette.error.main
+                  : progress > 70
+                    ? theme.palette.warning.main
+                    : theme.palette.primary.main,
+            },
+          })}
         />
       </ProfileBox>
 
@@ -984,35 +1043,48 @@ const ProfileItemBase = (props: ProfileItemProps) => {
         anchorPosition={position}
         anchorReference="anchorPosition"
         transitionDuration={225}
-        slotProps={{ list: { sx: { py: 0.5 } } }}
+        slotProps={{ list: { sx: { p: 0.5, width: 192 } } }}
         onContextMenu={(e) => {
           setAnchorEl(null)
           e.preventDefault()
         }}
       >
-        {(hasUrl ? urlModeMenu : fileModeMenu).map((item) => (
-          <MenuItem
-            key={item.label}
-            onClick={item.handler}
-            disabled={item.disabled}
-            sx={[
-              {
-                minWidth: 120,
-              },
-              (theme) => {
-                return {
-                  color:
-                    item.label === menuLabels.delete
-                      ? theme.palette.error.main
-                      : undefined,
-                }
-              },
-            ]}
-            dense
-          >
-            {t(item.label)}
-          </MenuItem>
-        ))}
+        {(hasUrl ? urlModeMenu : fileModeMenu).flatMap((item) => {
+          const Icon = menuIcons[item.label]
+          const isDelete = item.label === menuLabels.delete
+          const entry = (
+            <MenuItem
+              key={item.label}
+              onClick={item.handler}
+              disabled={item.disabled}
+              sx={(theme) => ({
+                height: 32,
+                minHeight: 32,
+                gap: 1,
+                px: 1.25,
+                borderRadius: '8px',
+                fontSize: 13,
+                color: isDelete ? theme.palette.error.main : undefined,
+                '& svg': {
+                  fontSize: 14,
+                  color: isDelete ? 'inherit' : theme.palette.text.secondary,
+                },
+                '&:hover': isDelete
+                  ? { bgcolor: alpha(theme.palette.error.main, 0.1) }
+                  : undefined,
+              })}
+            >
+              <Icon />
+              {t(item.label)}
+            </MenuItem>
+          )
+          const divider = (key: string) => (
+            <Divider key={key} sx={{ my: 0.5 }} />
+          )
+          return item.label === menuLabels.relay
+            ? [divider('before-relay'), entry, divider('after-relay')]
+            : [entry]
+        })}
       </Menu>
       {fileOpen && (
         <EditorViewer

@@ -8,6 +8,8 @@ import {
   ArrowUp as LucideArrowUp,
   ArrowUpDown as LucideArrowUpDown,
   ArrowUpToLine as LucideArrowUpToLine,
+  Blocks as LucideBlocks,
+  Boxes as LucideBoxes,
   Bug as LucideBug,
   Calendar as LucideCalendar,
   CaseSensitive as LucideCaseSensitive,
@@ -39,9 +41,11 @@ import {
   ExternalLink as LucideExternalLink,
   Eye as LucideEye,
   EyeOff as LucideEyeOff,
+  FileCode as LucideFileCode,
   FileText as LucideFileText,
   Flame as LucideFlame,
   FlaskConical as LucideFlaskConical,
+  FolderOpen as LucideFolderOpen,
   Gauge as LucideGauge,
   Globe as LucideGlobe,
   GripVertical as LucideGripVertical,
@@ -64,6 +68,7 @@ import {
   Pencil as LucidePencil,
   Plus as LucidePlus,
   Puzzle as LucidePuzzle,
+  QrCode as LucideQrCode,
   RefreshCw as LucideRefreshCw,
   Regex as LucideRegex,
   Repeat as LucideRepeat,
@@ -82,6 +87,7 @@ import {
   Signpost as LucideSignpost,
   Square as LucideSquare,
   SquareCheck as LucideSquareCheck,
+  SquareCode as LucideSquareCode,
   SquareMinus as LucideSquareMinus,
   Table2 as LucideTable2,
   Trash as LucideTrash,
@@ -119,6 +125,8 @@ export const ArrowDownward = wrap(LucideArrowDown)
 export const ArrowDownwardRounded = wrap(LucideArrowDown)
 export const ArrowDropDown = wrap(LucideChevronDown)
 export const ArrowUpwardRounded = wrap(LucideArrowUp)
+export const BlocksOutlined = wrap(LucideBlocks)
+export const BoxesOutlined = wrap(LucideBoxes)
 export const BugReportRounded = wrap(LucideBug)
 export const CancelOutlined = wrap(LucideCircleX)
 export const CaseSensitiveRounded = wrap(LucideCaseSensitive)
@@ -162,7 +170,9 @@ export const ExpandMoreRounded = wrap(LucideChevronDown)
 export const ExtensionOutlined = wrap(LucidePuzzle)
 export const FeaturedPlayListRounded = wrap(LucideListChecks)
 export const FilterListOutlined = wrap(LucideListFilter)
+export const FileCodeOutlined = wrap(LucideFileCode)
 export const FilterNone = wrap(LucideCopy)
+export const FolderOpenOutlined = wrap(LucideFolderOpen)
 export const FormatPaintRounded = wrap(LucidePaintbrush)
 export const GitHub = wrapFilled(FaGithub)
 export const HelpOutlineRounded = wrap(LucideCircleQuestionMark)
@@ -197,6 +207,7 @@ export const PauseCircleOutlined = wrap(LucideCirclePause)
 export const PendingOutlined = wrap(LucideCircleEllipsis)
 export const PlayCircleOutlineRounded = wrap(LucideCirclePlay)
 export const PublicOutlined = wrap(LucideEarth)
+export const QrCodeRounded = wrap(LucideQrCode)
 export const RefreshOutlined = wrap(LucideRefreshCw)
 export const RefreshRounded = wrap(LucideRefreshCw)
 export const RegexRounded = wrap(LucideRegex)
@@ -220,6 +231,7 @@ export const SortByAlphaRounded = wrap(LucideArrowDownAZ)
 export const SortRounded = wrap(LucideArrowUpDown)
 export const SpeedOutlined = wrap(LucideGauge)
 export const SpeedRounded = wrap(LucideGauge)
+export const SquareCodeOutlined = wrap(LucideSquareCode)
 export const StorageOutlined = wrap(LucideDatabase)
 export const SwapHorizOutlined = wrap(LucideArrowLeftRight)
 export const SwapVertRounded = wrap(LucideArrowUpDown)

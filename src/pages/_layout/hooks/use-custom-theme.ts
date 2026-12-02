@@ -216,7 +216,8 @@ export const useCustomTheme = () => {
     if (rootEle) {
       const backgroundColor = mode === 'light' ? '#ECECEC' : dt.background_color
       const selectColor = mode === 'light' ? '#f5f5f5' : '#3E3E3E'
-      const scrollColor = mode === 'light' ? '#90939980' : '#555555'
+      const scrollColor =
+        mode === 'light' ? 'rgba(15, 23, 42, 0.2)' : 'rgba(255, 255, 255, 0.16)'
       const dividerColor =
         mode === 'light' ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.06)'
       rootEle.style.setProperty('--divider-color', dividerColor)
@@ -227,18 +228,6 @@ export const useCustomTheme = () => {
       rootEle.style.setProperty(
         '--background-color-alpha',
         alpha(muiTheme.palette.primary.main, 0.1),
-      )
-      rootEle.style.setProperty(
-        '--window-border-color',
-        mode === 'light' ? '#cccccc' : '#1E1E1E',
-      )
-      rootEle.style.setProperty(
-        '--scrollbar-bg',
-        mode === 'light' ? '#f1f1f1' : '#2E303D',
-      )
-      rootEle.style.setProperty(
-        '--scrollbar-thumb',
-        mode === 'light' ? '#c1c1c1' : '#555555',
       )
       rootEle.style.setProperty(
         '--user-background-image',
@@ -301,20 +290,6 @@ export const useCustomTheme = () => {
       }
       const effectiveInjectedCss = scopedCss ?? setting.css_injection ?? ''
       const globalStyles = `
-        /* 修复滚动条样式 */
-        ::-webkit-scrollbar {
-          width: 8px;
-          height: 8px;
-          background-color: var(--scrollbar-bg);
-        }
-        ::-webkit-scrollbar-thumb {
-          background-color: var(--scrollbar-thumb);
-          border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-          background-color: ${mode === 'light' ? '#a1a1a1' : '#666666'};
-        }
-
         /* 背景图处理 */
         body {
           font-family: ${dt.font_family};
@@ -333,36 +308,33 @@ export const useCustomTheme = () => {
           }
         }
 
-        /* 修复可能的白色边框 */
-        .MuiPaper-root {
-          border-color: var(--window-border-color) !important;
-        }
-
         /* 模态框和对话框使用高不透明度玻璃 */
         .MuiDialog-paper {
           background-color: var(--glass-bg-strong) !important;
         }
 
-        /* 移除可能的白色点或线条 */
-        * {
-          outline: none !important;
-          box-shadow: none !important;
+        /* 只在键盘操作时显示焦点框 */
+        :focus {
+          outline: none;
+        }
+        :focus-visible {
+          outline: 2px solid ${alpha(muiTheme.palette.primary.main, 0.6)};
+          outline-offset: 2px;
         }
 
-        /* 玻璃卡片与浮层保留顶部高光和柔和投影，选择器权重高于上面的 * 规则 */
         .MuiCard-root.MuiPaper-root,
         .MuiDialog-paper.MuiPaper-root,
         .MuiMenu-paper.MuiPaper-root,
         .MuiPopover-paper.MuiPaper-root {
-          box-shadow: var(--glass-card-shadow) !important;
+          box-shadow: var(--glass-card-shadow);
         }
 
-        /* 玻璃开关：旋钮投影与轨道内阴影，选择器权重高于上面的 * 规则 */
+        /* 玻璃开关：旋钮投影与轨道内阴影 */
         .MuiSwitch-thumb {
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
         .MuiSwitch-track {
-          box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12) !important;
+          box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
         }
 
         /* 玻璃微动效：卡片入场 stagger 与状态点 pulse */

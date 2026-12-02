@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next'
 
 import { BaseDialog } from '@/components/base'
 import { sortByProbe } from '@/components/proxy/routing-chain'
+import { CheckRounded } from '@/components/shared/lucide-icons'
 import {
   cancelRelayProbe,
   listSubscriptionExitNodes,
@@ -194,7 +195,25 @@ export function ProfileRelayDialog({
   return (
     <BaseDialog
       open
-      title={t('profiles.components.relay.title')}
+      title={
+        <>
+          {t('profiles.components.relay.title')}
+          <Typography
+            component="span"
+            noWrap
+            title={profile.name ?? undefined}
+            sx={{
+              display: 'block',
+              mt: 0.25,
+              fontSize: 12,
+              fontWeight: 400,
+              color: 'text.secondary',
+            }}
+          >
+            {profile.name}
+          </Typography>
+        </>
+      }
       cancelBtn={t('shared.actions.close')}
       disableOk
       loading={busy}
@@ -205,9 +224,6 @@ export function ProfileRelayDialog({
       onCancel={close}
     >
       <Stack spacing={2} sx={{ pt: 1 }}>
-        <Typography variant="body2" color="text.secondary" noWrap>
-          {profile.name}
-        </Typography>
         <Typography variant="body2" color="text.secondary">
           {t('profiles.components.relay.hint')}
         </Typography>
@@ -460,8 +476,17 @@ export function ProfileRelayDialog({
         {error && <Alert severity="error">{error}</Alert>}
         <Button
           variant="contained"
+          startIcon={<CheckRounded />}
           disabled={busy || probing || !selected}
           onClick={() => void choose()}
+          sx={{
+            alignSelf: 'flex-end',
+            height: 32,
+            px: 2,
+            fontSize: 12,
+            borderRadius: '8px',
+            '& svg': { fontSize: 14 },
+          }}
         >
           {t('proxies.routing.relay.use')}
         </Button>

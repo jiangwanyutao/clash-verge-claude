@@ -32,7 +32,7 @@ export const LayoutItem = (props: Props) => {
     <ListItem
       ref={sortable?.ref}
       style={sortable?.style}
-      sx={{ py: 0.5, maxWidth: 250, mx: 'auto', padding: '4px 0px' }}
+      sx={{ maxWidth: 250, mx: 'auto', padding: '1px 0px' }}
     >
       <ListItemButton
         ref={sortable?.handleRef}
@@ -44,16 +44,23 @@ export const LayoutItem = (props: Props) => {
             paddingLeft: 1,
             paddingRight: 1,
             marginRight: 1.25,
+            height: 36,
+            py: 0,
             cursor: 'pointer',
             '& .MuiListItemText-primary': {
-              color: 'text.primary',
+              color: 'text.secondary',
+              fontSize: 14,
               fontWeight: '500',
             },
+            '&:hover .MuiListItemText-primary': { color: 'text.primary' },
           },
           {
             '&.Mui-selected, &.Mui-selected:hover': {
               bgcolor: 'var(--glass-bg-strong)',
               boxShadow: 'var(--glass-card-shadow)',
+            },
+            '&.Mui-selected .MuiListItemText-primary': {
+              color: 'text.primary',
             },
             '&.Mui-selected .MuiListItemIcon-root': { color: 'primary.main' },
           },
@@ -67,8 +74,9 @@ export const LayoutItem = (props: Props) => {
             sx={{
               color: 'text.secondary',
               marginLeft: '6px',
-              minWidth: 32,
+              minWidth: 26,
               cursor: 'inherit',
+              '& svg': { fontSize: 16 },
             }}
           >
             {icon[0]}
