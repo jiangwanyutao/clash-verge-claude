@@ -19,6 +19,19 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.7.1
+
+<details>
+<summary><strong> 🚀 优化改进 </strong></summary>
+
+- 优化玻璃界面：卡片恢复阴影与高光，菜单、对话框边框改为半透明，滚动条轨道透明
+- 优化订阅卡片、右键菜单、对话框与侧边栏的间距和字号，右键菜单新增图标
+- 优化英文与数字字体，改用内置 Geist 字体
+- 优化订阅卡片流量进度条：用量超过 70% 显示橙色，用满显示红色
+- 优化键盘操作：重新显示焦点框
+
+</details>
+
 ## v2.7.0
 
 <details>
