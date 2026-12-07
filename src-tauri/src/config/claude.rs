@@ -5,6 +5,14 @@ use std::{collections::HashSet, fmt};
 
 const GROUP: &str = "Claude-Verge";
 const PREFIX: &str = "Claude-Verge:";
+const SERVICE_GROUPS: [&str; 3] = [GROUP, "Codex-Verge", "Antigravity-Verge"];
+
+/// Names injected by dedicated routing, which subscription-wide rewrites must leave alone.
+pub fn is_dedicated(name: &str) -> bool {
+    SERVICE_GROUPS
+        .iter()
+        .any(|group| name.strip_prefix(group).is_some_and(|rest| rest.starts_with(':')))
+}
 
 #[derive(Default, Clone, Deserialize, Serialize, specta::Type)]
 #[serde(default, deny_unknown_fields)]
@@ -44,9 +52,7 @@ fn name(item: &Mapping) -> Result<&str> {
         "Claude endpoint names must contain 1–120 bytes"
     );
     ensure!(
-        !matches!(name, "DIRECT" | "REJECT" | "GLOBAL" | GROUP | "Codex-Verge")
-            && !name.starts_with(PREFIX)
-            && !name.starts_with("Codex-Verge:"),
+        !matches!(name, "DIRECT" | "REJECT" | "GLOBAL") && !SERVICE_GROUPS.contains(&name) && !is_dedicated(name),
         "Reserved Claude endpoint name"
     );
     Ok(name)
@@ -199,8 +205,7 @@ impl ClaudeRouting {
                 !provider_name.trim().is_empty()
                     && provider_name.len() <= 120
                     && !builtin(provider_name)
-                    && !provider_name.starts_with(PREFIX)
-                    && !provider_name.starts_with("Codex-Verge:"),
+                    && !is_dedicated(provider_name),
                 "Invalid Claude provider name"
             );
             providers.insert(provider_name);
@@ -299,6 +304,16 @@ impl ClaudeRouting {
 
     pub fn apply_codex(&self, config: Mapping) -> Result<Mapping> {
         self.apply_service(config, "Codex-Verge", "Codex-Verge:", codex_rules(), "codex-providers")
+    }
+
+    pub fn apply_antigravity(&self, config: Mapping) -> Result<Mapping> {
+        self.apply_service(
+            config,
+            "Antigravity-Verge",
+            "Antigravity-Verge:",
+            antigravity_rules(),
+            "antigravity-providers",
+        )
     }
 
     fn apply_service(
@@ -521,10 +536,19 @@ fn codex_rules() -> Vec<Value> {
         .collect()
 }
 
+// Hosts the Antigravity CLI contacted in local logs, 2026-12-06. Exact hosts keep other Google traffic on its usual route.
+fn antigravity_rules() -> Vec<Value> {
+    "daily-cloudcode-pa.googleapis.com,aicode.googleapis.com,oauth2.googleapis.com,developers.google.com,play.googleapis.com,www.googleapis.com,lh3.googleusercontent.com"
+        .split(',')
+        .map(|domain| format!("DOMAIN-SUFFIX,{domain},Antigravity-Verge").into())
+        .collect()
+}
+
 pub fn default_service_rules(service: &str) -> Result<Vec<String>> {
     let rules = match service {
         "Claude" => claude_rules(),
         "Codex" => codex_rules(),
+        "Antigravity" => antigravity_rules(),
         _ => bail!("Unknown routing service"),
     };
     Ok(rules
@@ -614,6 +638,32 @@ mod tests {
         codex.enabled = false;
         let unchanged = claude.apply(Mapping::new())?;
         assert_eq!(codex.apply_codex(unchanged.clone())?, unchanged);
+        Ok(())
+    }
+
+    #[test]
+    fn antigravity_uses_its_own_exit_and_rejects_when_the_exit_is_missing() -> Result<()> {
+        let mut antigravity = routing();
+        antigravity.selected_exit = "Static".into();
+        let applied = antigravity.apply_antigravity(Mapping::new())?;
+        assert!(applied["proxy-groups"].as_sequence().unwrap().iter().any(|g| {
+            g["name"].as_str() == Some("Antigravity-Verge")
+                && g["proxies"][0].as_str() == Some("Antigravity-Verge:Static")
+        }));
+        assert_eq!(
+            applied["rules"][0].as_str(),
+            Some("DOMAIN-SUFFIX,daily-cloudcode-pa.googleapis.com,Antigravity-Verge")
+        );
+        antigravity.selected_exit = "missing".into();
+        let rejected = antigravity.apply_antigravity(Mapping::new())?;
+        assert!(
+            rejected["rules"]
+                .as_sequence()
+                .unwrap()
+                .iter()
+                .all(|r| r.as_str().unwrap().ends_with(",REJECT"))
+        );
+        assert!(is_dedicated("Antigravity-Verge:Static") && !is_dedicated("Antigravity-Verge"));
         Ok(())
     }
 

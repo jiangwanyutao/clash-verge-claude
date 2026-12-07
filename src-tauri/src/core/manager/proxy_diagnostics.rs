@@ -7,6 +7,8 @@ pub(crate) fn proxy_failure_summary(message: &str) -> Option<(&'static str, &'st
         "claude"
     } else if message.contains("Codex-Verge") {
         "codex"
+    } else if message.contains("Antigravity-Verge") {
+        "antigravity"
     } else {
         "other-proxy-or-group"
     };

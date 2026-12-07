@@ -1,3 +1,4 @@
+use crate::config::is_dedicated;
 use anyhow::{Context as _, Result, ensure};
 use serde_yaml_ng::{Mapping, Value};
 use std::collections::HashSet;
@@ -56,7 +57,7 @@ pub fn apply(mut config: Mapping, snapshot: &str) -> Result<Mapping> {
     );
     for node in nodes.iter_mut().filter_map(Value::as_mapping_mut) {
         let kind = node.get("type").and_then(Value::as_str).unwrap_or_default();
-        let dedicated = name(node).is_some_and(|n| n.starts_with("Claude-Verge:") || n.starts_with("Codex-Verge:"));
+        let dedicated = name(node).is_some_and(is_dedicated);
         if node.contains_key("dialer-proxy") || matches!(kind, "direct" | "reject") || dedicated {
             continue;
         }

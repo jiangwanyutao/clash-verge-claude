@@ -169,10 +169,10 @@ pub async fn probe_relay_candidates(
     let generation = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
     let routing = {
         let verge = Config::verge().await.latest_arc();
-        if service == "Codex" {
-            verge.codex_routing.clone()
-        } else {
-            verge.claude_routing.clone()
+        match service.as_str() {
+            "Codex" => verge.codex_routing.clone(),
+            "Antigravity" => verge.antigravity_routing.clone(),
+            _ => verge.claude_routing.clone(),
         }
     }
     .unwrap_or_default();

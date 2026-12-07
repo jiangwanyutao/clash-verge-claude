@@ -1,16 +1,17 @@
 import { Box } from '@mui/material'
-import { RiClaudeFill, RiOpenaiFill } from 'react-icons/ri'
 
-import { SERVICE_BRAND_COLOR } from './service-brand-color'
+import type { RoutingService } from '@/components/proxy/routing-services'
+
+import { SERVICE_BRAND_COLOR, SERVICE_BRAND_GLYPH } from './service-brand-color'
 
 export function ServiceBrandIcon({
   service,
   size = 28,
 }: {
-  service: 'Claude' | 'Codex'
+  service: RoutingService
   size?: number
 }) {
-  const Glyph = service === 'Claude' ? RiClaudeFill : RiOpenaiFill
+  const Glyph = SERVICE_BRAND_GLYPH[service]
   return (
     <Box
       sx={{

@@ -9,6 +9,11 @@ import {
   testChain,
 } from '@/components/proxy/routing-chain'
 import { RoutingChainStatus } from '@/components/proxy/routing-chain-status'
+import {
+  ROUTING_KEY,
+  ROUTING_SERVICES,
+  type RoutingService,
+} from '@/components/proxy/routing-services'
 import { NetworkCheckRounded } from '@/components/shared/lucide-icons'
 import { ServiceBrandIcon } from '@/components/shared/service-brand-icon'
 import { useVerge } from '@/hooks/use-verge'
@@ -23,7 +28,7 @@ function RoutingRow({
   testUrl,
   timeout,
 }: {
-  name: 'Claude' | 'Codex'
+  name: RoutingService
   enabled: boolean
   exit: string
   configuration: string
@@ -96,9 +101,8 @@ export function DedicatedRoutingCard() {
       icon={<NetworkCheckRounded />}
       iconColor="info"
     >
-      {(['Claude', 'Codex'] as const).map((name) => {
-        const routing =
-          name === 'Claude' ? verge?.claude_routing : verge?.codex_routing
+      {ROUTING_SERVICES.map((name) => {
+        const routing = verge?.[ROUTING_KEY[name]]
         return (
           <RoutingRow
             // 出口或中转变化时丢弃旧的检测结果

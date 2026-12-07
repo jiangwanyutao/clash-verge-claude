@@ -23,6 +23,7 @@ describe('routingSpeed', () => {
     expect(routingSpeed(before, after, 1500)).toEqual({
       Claude: { up: 200, down: 400 },
       Codex: { up: 40, down: 80 },
+      Antigravity: { up: 0, down: 0 },
     })
   })
 
@@ -38,6 +39,7 @@ describe('routingSpeed', () => {
     expect(routingSpeed(before, after, 1000)).toEqual({
       Claude: { up: 0, down: 0 },
       Codex: { up: 0, down: 0 },
+      Antigravity: { up: 0, down: 0 },
     })
   })
 })

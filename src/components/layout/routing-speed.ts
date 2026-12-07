@@ -1,7 +1,9 @@
-export type RoutingSpeed = Record<
-  'Claude' | 'Codex',
-  { up: number; down: number }
->
+import {
+  ROUTING_SERVICES,
+  type RoutingService,
+} from '@/components/proxy/routing-services'
+
+export type RoutingSpeed = Record<RoutingService, { up: number; down: number }>
 
 export function routingSpeed(
   previous: IConnectionsItem[],
@@ -11,6 +13,7 @@ export function routingSpeed(
   const result: RoutingSpeed = {
     Claude: { up: 0, down: 0 },
     Codex: { up: 0, down: 0 },
+    Antigravity: { up: 0, down: 0 },
   }
   if (elapsedMs <= 0) return result
   const before = new Map(
@@ -19,7 +22,7 @@ export function routingSpeed(
   for (const connection of current) {
     const old = before.get(connection.id)
     if (!old) continue
-    for (const service of ['Claude', 'Codex'] as const) {
+    for (const service of ROUTING_SERVICES) {
       if (
         !connection.chains?.includes(`${service}-Verge`) ||
         !old.chains?.includes(`${service}-Verge`)

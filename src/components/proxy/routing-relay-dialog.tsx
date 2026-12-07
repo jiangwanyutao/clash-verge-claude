@@ -28,6 +28,7 @@ import { showNotice } from '@/services/notice-service'
 
 import { sortByProbe } from './routing-chain'
 import { applyRelay, currentRelay, removeRelay } from './routing-relay'
+import type { RoutingService } from './routing-services'
 
 type Routing = Required<NonNullable<IVergeConfig['claude_routing']>>
 type SubscriptionNode = { name: string; source: string }
@@ -35,7 +36,7 @@ type SubscriptionNode = { name: string; source: string }
 interface Props {
   open: boolean
   onClose: () => void
-  service: 'Claude' | 'Codex'
+  service: RoutingService
   routing: Routing
   exit: string
   save: (next: Routing) => Promise<boolean | undefined>

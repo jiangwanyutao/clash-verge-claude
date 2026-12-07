@@ -2,14 +2,20 @@ import type { BoxProps, SvgIconProps, TypographyProps } from '@mui/material'
 import { Box, Typography } from '@mui/material'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiClaudeFill, RiOpenaiFill } from 'react-icons/ri'
 
+import {
+  ROUTING_KEY,
+  ROUTING_SERVICES,
+} from '@/components/proxy/routing-services'
 import {
   ArrowDownwardRounded,
   ArrowUpwardRounded,
   MemoryRounded,
 } from '@/components/shared/lucide-icons'
-import { SERVICE_BRAND_COLOR } from '@/components/shared/service-brand-color'
+import {
+  SERVICE_BRAND_COLOR,
+  SERVICE_BRAND_GLYPH,
+} from '@/components/shared/service-brand-color'
 import { LightweightTrafficErrorBoundary } from '@/components/shared/traffic-error-boundary'
 import { useConnectionData } from '@/hooks/use-connection-data'
 import { useMemoryData } from '@/hooks/use-memory-data'
@@ -30,8 +36,8 @@ export const LayoutTraffic = () => {
 
   const trafficRef = useRef<TrafficRef>(null)
   const pageVisible = useVisibility()
-  const routingEnabled = !!(
-    verge?.claude_routing?.enabled || verge?.codex_routing?.enabled
+  const routingEnabled = ROUTING_SERVICES.some(
+    (service) => verge?.[ROUTING_KEY[service]]?.enabled,
   )
   const {
     response: { data: connections },
@@ -262,11 +268,9 @@ export const LayoutTraffic = () => {
               gap: 0.5,
             }}
           >
-            {(['Claude', 'Codex'] as const).map((service) => {
-              const routing =
-                service === 'Claude'
-                  ? verge?.claude_routing
-                  : verge?.codex_routing
+            {ROUTING_SERVICES.map((service) => {
+              const routing = verge?.[ROUTING_KEY[service]]
+              const Glyph = SERVICE_BRAND_GLYPH[service]
               const enabled = routing?.enabled
               const speed = enabled && pageVisible ? speeds?.[service] : null
               const format = (value: number) =>
@@ -304,11 +308,7 @@ export const LayoutTraffic = () => {
                         '& svg': { position: 'relative', zIndex: 1 },
                       }}
                     >
-                      {service === 'Claude' ? (
-                        <RiClaudeFill size={14} />
-                      ) : (
-                        <RiOpenaiFill size={14} />
-                      )}
+                      <Glyph size={14} />
                     </Box>
                     <Typography variant="caption" color="text.secondary">
                       {service}

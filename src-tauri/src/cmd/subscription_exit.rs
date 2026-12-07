@@ -1,6 +1,6 @@
 use super::{CmdResult, StringifyErr as _};
 use crate::{
-    config::Config,
+    config::{Config, is_dedicated},
     core::CoreManager,
     utils::{dirs, help},
 };
@@ -49,7 +49,7 @@ fn nodes(config: &Mapping, root: &std::path::Path) -> (Vec<(SubscriptionExitNode
             let Some(name) = node.get("name").and_then(Value::as_str) else {
                 continue;
             };
-            if name.is_empty() || name.starts_with("Claude-Verge:") || name.starts_with("Codex-Verge:") {
+            if name.is_empty() || is_dedicated(name) {
                 continue;
             }
             result.push((
@@ -67,7 +67,7 @@ fn nodes(config: &Mapping, root: &std::path::Path) -> (Vec<(SubscriptionExitNode
             let (Some(name), Some(provider)) = (key.as_str(), provider.as_mapping()) else {
                 continue;
             };
-            if name.starts_with("Claude-Verge:") || name.starts_with("Codex-Verge:") {
+            if is_dedicated(name) {
                 continue;
             }
             if provider.contains_key("override") {

@@ -57,7 +57,10 @@ pub(super) async fn apply_verge_patch_locked(
         patch.enable_proxy_guard != Some(true),
         "Proxy guard is unavailable in the coexistence build"
     );
-    for routing in [&patch.claude_routing, &patch.codex_routing].into_iter().flatten() {
+    for routing in [&patch.claude_routing, &patch.codex_routing, &patch.antigravity_routing]
+        .into_iter()
+        .flatten()
+    {
         routing.validate()?;
         if routing.enabled {
             let clash = Config::clash().await;

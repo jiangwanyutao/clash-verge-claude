@@ -40,6 +40,7 @@ import {
 } from './routing-chain'
 import { RoutingChainStatus } from './routing-chain-status'
 import { RoutingRelayDialog } from './routing-relay-dialog'
+import { ROUTING_KEY, type RoutingService } from './routing-services'
 import {
   currentRoutingDelay,
   routingProtected,
@@ -60,15 +61,14 @@ export function ClaudeRoutingPanel({
   connections = EMPTY_CONNECTIONS,
 }: {
   mode: string
-  service?: 'Claude' | 'Codex'
+  service?: RoutingService
   variant?: 'compact' | 'full'
   connections?: IConnectionsItem[]
 }) {
   const { t } = useTranslation()
   const { verge, patchVerge } = useVerge()
   const theme = useTheme()
-  const current =
-    service === 'Claude' ? verge?.claude_routing : verge?.codex_routing
+  const current = verge?.[ROUTING_KEY[service]]
   const routing: Routing = {
     enabled: current?.enabled ?? false,
     selected_exit: current?.selected_exit ?? '',
@@ -112,11 +112,7 @@ export function ClaudeRoutingPanel({
   const save = useLockFn(async (next: Routing) => {
     setBusy(true)
     try {
-      await patchVerge(
-        service === 'Claude'
-          ? { claude_routing: next }
-          : { codex_routing: next },
-      )
+      await patchVerge({ [ROUTING_KEY[service]]: next })
       return true
     } catch (failure) {
       showNotice.error(failure)

@@ -983,6 +983,11 @@ pub async fn enhance(
     } else {
         config
     };
+    let config = if let Some(routing) = &verge.antigravity_routing {
+        routing.apply_antigravity(config)?
+    } else {
+        config
+    };
     // A DNS page override is the user's explicit choice; otherwise never leak to mainland resolvers.
     let config = if enable_dns_settings {
         config

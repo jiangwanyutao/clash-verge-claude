@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { BasePage } from '@/components/base'
 import { ClaudeRoutingPanel } from '@/components/proxy/claude-routing-panel'
+import { ROUTING_SERVICES } from '@/components/proxy/routing-services'
 import { useConnectionData } from '@/hooks/use-connection-data'
 import { useClashConfigData } from '@/providers/app-data-context'
 
@@ -51,18 +52,15 @@ const RoutingPage = () => {
             },
           }}
         >
-          <ClaudeRoutingPanel
-            mode={mode}
-            service="Claude"
-            variant="full"
-            connections={connections}
-          />
-          <ClaudeRoutingPanel
-            mode={mode}
-            service="Codex"
-            variant="full"
-            connections={connections}
-          />
+          {ROUTING_SERVICES.map((service) => (
+            <ClaudeRoutingPanel
+              key={service}
+              mode={mode}
+              service={service}
+              variant="full"
+              connections={connections}
+            />
+          ))}
         </Box>
       </BasePage>
     </Box>

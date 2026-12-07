@@ -18,11 +18,12 @@ import {
 } from '@/components/shared/lucide-icons'
 
 import { type ChainResult, type ChainStatus, delayOk } from './routing-chain'
+import type { RoutingService } from './routing-services'
 
 type Tone = 'success' | 'error' | 'warning' | 'info' | 'grey'
 
 interface Props {
-  service: 'Claude' | 'Codex'
+  service: RoutingService
   status: ChainStatus
   exit: string
   relay: string | null

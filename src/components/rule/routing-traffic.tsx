@@ -1,6 +1,7 @@
 import { Box, Paper, Stack, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 
+import { ROUTING_SERVICES } from '@/components/proxy/routing-services'
 import { useConnectionData } from '@/hooks/use-connection-data'
 import parseTraffic from '@/utils/parse-traffic'
 
@@ -51,7 +52,7 @@ export function RoutingTraffic({ enabled }: { enabled: boolean }) {
         {t('proxies.routing.traffic.hint')}
       </Typography>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mt: 1 }}>
-        {['Claude', 'Codex'].map((service) => {
+        {ROUTING_SERVICES.map((service) => {
           const total = routingTraffic(connections, `${service}-Verge`)
           return (
             <Box
