@@ -19,6 +19,15 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.8.0
+
+<details>
+<summary><strong> ✨ 新增功能 </strong></summary>
+
+- 新增 Antigravity 专用分流：Antigravity CLI 的请求走单独设置的出口，出口不可用时直接拦截，不换用其他节点
+
+</details>
+
 ## v2.7.1
 
 <details>
