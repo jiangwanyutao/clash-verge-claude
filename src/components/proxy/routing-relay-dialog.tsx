@@ -89,6 +89,8 @@ export function RoutingRelayDialog({
   }
 
   const run = useLockFn(async (action: () => Promise<void>) => {
+    // A running check must not keep reporting after the user has decided.
+    stopProbe()
     setBusy(true)
     setError('')
     try {
@@ -109,7 +111,6 @@ export function RoutingRelayDialog({
 
   const loadNodes = (uid: string | null) =>
     run(async () => {
-      stopProbe()
       const list = await listSubscriptionExitNodes(uid)
       setNodes(list.nodes)
       setProfileUid(list.profile_uid)
@@ -227,7 +228,7 @@ export function RoutingRelayDialog({
               >
                 <Button
                   variant="outlined"
-                  disabled={busy || probing}
+                  disabled={busy}
                   onClick={() => void resync(relay)}
                 >
                   {t('proxies.routing.relay.resync')}
@@ -235,7 +236,7 @@ export function RoutingRelayDialog({
                 <Button
                   variant="outlined"
                   color="warning"
-                  disabled={busy || probing}
+                  disabled={busy}
                   onClick={() => void chooseDirect()}
                 >
                   {t('proxies.routing.relay.useDirect')}
@@ -247,7 +248,7 @@ export function RoutingRelayDialog({
                 control={
                   <Switch
                     checked={routing.relay_subscription}
-                    disabled={busy || probing}
+                    disabled={busy}
                     onChange={(_, relay_subscription) =>
                       void run(async () => {
                         await save({ ...routing, relay_subscription })
@@ -276,7 +277,7 @@ export function RoutingRelayDialog({
                 size="small"
                 label={t('proxies.routing.exitsDialog.subscription')}
                 value={profileUid}
-                disabled={busy || probing}
+                disabled={busy}
                 onChange={(event) => void loadNodes(event.target.value)}
                 sx={{ flex: 1, minWidth: 0 }}
               >
@@ -366,7 +367,7 @@ export function RoutingRelayDialog({
             )}
             <Button
               variant="contained"
-              disabled={busy || probing || !selected}
+              disabled={busy || !selected}
               onClick={() => void chooseRelay()}
             >
               {t('proxies.routing.relay.use')}
