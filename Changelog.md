@@ -19,6 +19,29 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.9.0
+
+<details>
+<summary><strong> 🐞 修复问题 </strong></summary>
+
+- 修复 Windows 以管理员身份运行时无法开启 TUN 模式
+
+</details>
+
+<details>
+<summary><strong> ✨ 新增功能 </strong></summary>
+
+- 新增 Claude Route 系统服务：安装后无需管理员身份即可开启 TUN 模式，与原版 Clash Verge 服务互不影响
+
+</details>
+
+<details>
+<summary><strong> 🚀 优化改进 </strong></summary>
+
+- 优化专用分流「中转」：一键检测进行中也能选择节点并保存
+
+</details>
+
 ## v2.8.0
 
 <details>
