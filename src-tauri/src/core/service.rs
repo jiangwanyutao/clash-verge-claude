@@ -470,9 +470,7 @@ where
     let mut source_file = std::fs::File::open(source)
         .with_context(|| format!("failed to open development Service core source {}", source.display()))?;
 
-    let staging_directory = home
-        .join("Applications/.clash-verge-rev-dev")
-        .join(staging_directory_name);
+    let staging_directory = home.join("Applications/.claude-route-dev").join(staging_directory_name);
     std::fs::create_dir_all(&staging_directory).with_context(|| {
         format!(
             "failed to create development Service core staging directory {}",
@@ -558,7 +556,10 @@ fn service_core_path(clash_core: &str, bin_ext: &str) -> Result<PathBuf> {
                 "failed to locate the current executable while resolving Service core {clash_core:?}: {error}"
             )
         })?
-        .with_file_name(format!("{clash_core}{bin_ext}"));
+        .with_file_name(format!(
+            "{}{bin_ext}",
+            clash_core.replacen("verge-mihomo", "claude-mihomo", 1)
+        ));
 
     #[cfg(all(target_os = "macos", feature = "verge-dev"))]
     {
@@ -580,6 +581,15 @@ fn escape_osascript_double_quoted_string(value: &str) -> String {
 #[cfg(target_os = "macos")]
 fn shell_single_quote(value: &str) -> String {
     format!("'{}'", value.replace('\'', r"'\''"))
+}
+
+/// Executable name of one of Claude Route's bundled service tools, e.g. `-install`.
+fn service_tool_name(suffix: &str) -> String {
+    format!(
+        "{}{suffix}{}",
+        clash_verge_service_ipc::SERVICE_BINARY,
+        std::env::consts::EXE_SUFFIX
+    )
 }
 
 fn packaged_service_tool_path(file_name: &str, packaged_path: impl FnOnce() -> Result<PathBuf>) -> Result<PathBuf> {
@@ -610,9 +620,8 @@ fn uninstall_service() -> Result<()> {
     use runas::Command as RunasCommand;
     use std::os::windows::process::CommandExt as _;
 
-    let uninstall_path = packaged_service_tool_path("clash-verge-service-uninstall.exe", || {
-        Ok(dirs::service_path()?.with_file_name("clash-verge-service-uninstall.exe"))
-    })?;
+    let name = service_tool_name("-uninstall");
+    let uninstall_path = packaged_service_tool_path(&name, || Ok(dirs::service_path()?.with_file_name(&name)))?;
 
     if !uninstall_path.exists() {
         bail!(format!("uninstaller not found: {uninstall_path:?}"));
@@ -639,8 +648,9 @@ fn uninstall_service() -> Result<()> {
 fn uninstall_service() -> Result<()> {
     logging!(info, Type::Service, "uninstall service");
 
-    let uninstall_path = packaged_service_tool_path("clash-verge-service-uninstall", || {
-        Ok(tauri::utils::platform::current_exe()?.with_file_name("clash-verge-service-uninstall"))
+    let name = service_tool_name("-uninstall");
+    let uninstall_path = packaged_service_tool_path(&name, || {
+        Ok(tauri::utils::platform::current_exe()?.with_file_name(&name))
     })?;
 
     if !uninstall_path.exists() {
@@ -698,9 +708,8 @@ fn linux_running_as_root() -> bool {
 fn uninstall_service() -> Result<()> {
     logging!(info, Type::Service, "uninstall service");
 
-    let uninstall_path = packaged_service_tool_path("clash-verge-service-uninstall", || {
-        Ok(dirs::service_path()?.with_file_name("clash-verge-service-uninstall"))
-    })?;
+    let name = service_tool_name("-uninstall");
+    let uninstall_path = packaged_service_tool_path(&name, || Ok(dirs::service_path()?.with_file_name(&name)))?;
 
     if !uninstall_path.exists() {
         bail!(format!("uninstaller not found: {uninstall_path:?}"));
@@ -736,7 +745,11 @@ fn install_service() -> Result<()> {
     let cores = crate::config::IVerge::VALID_CLASH_CORES
         .iter()
         .map(|core| {
-            let name = format!("{core}{}", std::env::consts::EXE_SUFFIX);
+            let name = format!(
+                "{}{}",
+                core.replacen("verge-mihomo", "claude-mihomo", 1),
+                std::env::consts::EXE_SUFFIX
+            );
             clash_verge_service_ipc::management::CoreSource {
                 path: executable.with_file_name(&name),
                 name,
@@ -747,7 +760,7 @@ fn install_service() -> Result<()> {
 }
 
 fn invoke_service_install(cores: &[clash_verge_service_ipc::management::CoreSource], core_only: bool) -> Result<()> {
-    let name = format!("clash-verge-service-install{}", std::env::consts::EXE_SUFFIX);
+    let name = service_tool_name("-install");
     let installer = packaged_service_tool_path(&name, || {
         #[cfg(target_os = "linux")]
         let executable = tauri::utils::platform::current_exe()?;
@@ -790,13 +803,31 @@ fn force_reinstall_service() -> Result<()> {
 /// asks for it. The digest pins the exact bytes being attested: it rides the elevated process's
 /// command line, which no other local account can alter, so a file swapped on disk after this
 /// hash was computed is refused by the installer instead of published.
-pub fn stage_approved_core(_core_path: &Path) -> Result<()> {
-    anyhow::bail!("Privileged service core staging is disabled in Claude Verge")
+pub fn stage_approved_core(core_path: &Path) -> Result<()> {
+    tokio::task::block_in_place(|| {
+        invoke_service_install(
+            &[clash_verge_service_ipc::management::CoreSource {
+                name: core_path
+                    .file_name()
+                    .context("core has no filename")?
+                    .to_string_lossy()
+                    .into_owned(),
+                path: core_path.to_path_buf(),
+            }],
+            true,
+        )
+    })
 }
 
 /// Dispatches a privileged platform operation on a blocking thread.
-pub(crate) fn run_privileged_service_action(_action: PendingAction) -> Result<()> {
-    anyhow::bail!("Privileged service management is disabled in Claude Verge")
+pub(crate) fn run_privileged_service_action(action: PendingAction) -> Result<()> {
+    let (operation, label): (fn() -> Result<()>, &'static str) = match action {
+        PendingAction::Install => (install_service, "install service"),
+        PendingAction::Uninstall => (uninstall_service, "uninstall service"),
+        PendingAction::Reinstall => (reinstall_service, "reinstall service"),
+        PendingAction::ForceReinstall => (force_reinstall_service, "force reinstall service"),
+    };
+    tokio::task::block_in_place(operation).with_context(|| format!("{label} failed"))
 }
 
 /// Builds the same runtime bundle description for both service start and staging.
@@ -1935,8 +1966,12 @@ impl ServiceManager {
         RUN_STATE.withdraw_sidecar_allowance()
     }
 
-    pub fn detect_startup_status(&self) {
-        RUN_STATE.accept_sidecar();
+    pub async fn detect_startup_status(&self) {
+        if cfg!(feature = "dev-sidecar") {
+            RUN_STATE.accept_sidecar();
+            return;
+        }
+        RUN_STATE.observe_current_health().await;
     }
 
     fn set_status(&self, status: ServiceStatus) {
@@ -1961,9 +1996,9 @@ impl ServiceManager {
         self.run_operation(async { self.confirm_ready().await }).await
     }
 
-    pub fn handle_service_status(&self, status: ServiceStatus) -> Result<()> {
-        let _ = status;
-        anyhow::bail!("Service management is disabled in the isolated Claude Verge build")
+    pub async fn handle_service_status(&self, status: ServiceStatus) -> Result<()> {
+        // Box the large operation future once instead of carrying it in every calling command.
+        self.run_operation(Box::pin(self.apply_service_status(status))).await
     }
 
     async fn apply_service_status(&self, status: ServiceStatus) -> Result<()> {
@@ -2157,12 +2192,12 @@ mod tests {
     }
 
     fn staging_directory(home: &Path) -> PathBuf {
-        home.join("Applications/.clash-verge-rev-dev/service-core")
+        home.join("Applications/.claude-route-dev/service-core")
     }
 
     #[cfg(unix)]
     fn service_tools_staging_directory(home: &Path) -> PathBuf {
-        home.join("Applications/.clash-verge-rev-dev/service-tools")
+        home.join("Applications/.claude-route-dev/service-tools")
     }
 
     #[cfg(unix)]
@@ -2209,7 +2244,7 @@ mod tests {
 
         assert_eq!(
             selected,
-            home.join("Applications/.clash-verge-rev-dev/service-core/verge-mihomo")
+            home.join("Applications/.claude-route-dev/service-core/verge-mihomo")
         );
         assert_eq!(std::fs::read(&selected)?, b"development core");
         let metadata = std::fs::symlink_metadata(&selected)?;
@@ -2249,7 +2284,7 @@ mod tests {
         let selected = service_core_path_for(&source, Some(&home), true)?;
         assert_eq!(
             selected,
-            home.join("Applications/.clash-verge-rev-dev/service-core/verge-mihomo")
+            home.join("Applications/.claude-route-dev/service-core/verge-mihomo")
         );
 
         std::fs::write(&source, b"second core")?;
@@ -2306,7 +2341,7 @@ mod tests {
         let home = root.path().join("home");
         let source = root.path().join("verge-mihomo");
         std::fs::write(&source, b"selected core")?;
-        let final_path = home.join("Applications/.clash-verge-rev-dev/service-core/verge-mihomo");
+        let final_path = home.join("Applications/.claude-route-dev/service-core/verge-mihomo");
         std::fs::create_dir_all(final_path.parent().unwrap_or_else(|| Path::new(".")))?;
         let symlink_target = root.path().join("must-not-change");
         std::fs::write(&symlink_target, b"target bytes")?;

@@ -59,7 +59,8 @@
       "restarting": "تم تثبيت الخدمة. جارٍ إعادة تشغيل النواة من خلالها…",
       "applying": "جارٍ تطبيق تغيير وكيل النظام…",
       "tunTitle": "يحتاج وضع TUN إلى خدمة النظام",
-      "tunMessage": "يحتاج وضع TUN إلى خدمة نظام Clash Verge للتحكم في حركة الشبكة. بعد التثبيت سيتم تشغيل وضع TUN تلقائيًا."
+      "tunMessage": "يحتاج وضع TUN إلى خدمة نظام Claude Route للتحكم في حركة الشبكة. بعد التثبيت سيتم تشغيل وضع TUN تلقائيًا.",
+      "tunAlternative": "Alternatively, skip the service: quit Claude Route, right-click it, choose \"Run as administrator\", then turn on TUN mode."
     }
   },
   "feedback": {

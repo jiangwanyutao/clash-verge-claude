@@ -344,7 +344,6 @@ impl IVerge {
                 Ok(mut config) => {
                     can_migrate = true;
                     // Imported preferences cannot enable unsupported coexistence features.
-                    config.enable_tun_mode = Some(false);
                     config.enable_proxy_guard = Some(false);
                     if let Some(start_page) = config.start_page.clone()
                         && start_page == "/home"

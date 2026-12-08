@@ -33,7 +33,8 @@
       "tooltips": {
         "systemProxy": "Modifica la configuración del proxy del sistema operativo. Si no se puede habilitar, puede modificar manualmente la configuración del proxy del sistema operativo.",
         "tunMode": "El modo TUN (interfaz virtual) gestiona todo el tráfico del sistema. No es necesario habilitar el proxy del sistema cuando está activado.",
-        "tunUnavailable": "El modo TUN requiere el modo de servicio o el modo de administrador"
+        "tunUnavailable": "El modo TUN requiere el servicio de Claude Route o ejecutar Claude Route como administrador",
+        "tunNeedsService": "El modo TUN requiere el servicio de Claude Route"
       },
       "actions": {
         "installService": "Instalar servicio",

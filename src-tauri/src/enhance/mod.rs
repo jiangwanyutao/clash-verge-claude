@@ -1155,6 +1155,20 @@ mod use_tun_tests {
         assert_eq!(tun_of(&result).get(Value::from("stack")), Some(&Value::from("gvisor")));
     }
 
+    #[test]
+    fn adapter_defaults_to_claude_route_unless_the_user_named_one() {
+        let named = mapping(&[("tun", Value::Mapping(mapping(&[("device", Value::from("Custom"))])))]);
+        assert_eq!(
+            tun_of(&use_tun(named, true)).get(Value::from("device")),
+            Some(&Value::from("Custom"))
+        );
+        let device = tun_of(&use_tun(Mapping::new(), true))
+            .get(Value::from("device"))
+            .and_then(Value::as_str)
+            .map(str::to_owned);
+        assert!(device.is_some_and(|name| name != "Mihomo" && name != "utun1024"));
+    }
+
     #[tokio::test]
     async fn enabling_tun_sets_up_fake_ip_dns() {
         let result = use_tun(Mapping::new(), true);

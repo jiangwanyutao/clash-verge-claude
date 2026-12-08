@@ -48,6 +48,10 @@ pub fn use_tun(mut config: Mapping, enable: bool) -> Mapping {
         revise!(config, "dns", dns_val);
     }
 
+    // Keeps Claude Route's adapter apart from Clash Verge Rev's when both run TUN.
+    if !tun_val.contains_key(Value::from("device")) {
+        revise!(tun_val, "device", crate::constants::tun::DEFAULT_DEVICE);
+    }
     revise!(tun_val, "enable", enable);
     revise!(config, "tun", tun_val);
 

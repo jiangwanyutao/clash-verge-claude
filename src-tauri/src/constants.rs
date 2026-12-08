@@ -63,6 +63,12 @@ pub mod files {
 pub mod tun {
     pub const DEFAULT_STACK: &str = "mips";
 
+    /// Adapter name used when the user has not chosen one; Clash Verge Rev uses `Mihomo` / `utun1024`.
+    #[cfg(target_os = "macos")]
+    pub const DEFAULT_DEVICE: &str = "utun1025";
+    #[cfg(not(target_os = "macos"))]
+    pub const DEFAULT_DEVICE: &str = "ClaudeRoute";
+
     pub const DNS_HIJACK: &[&str] = &["any:53"];
 
     /// Saved dialog fields; `enable` belongs to the verge switch.

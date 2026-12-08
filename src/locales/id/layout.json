@@ -59,7 +59,8 @@
       "restarting": "Layanan terpasang. Memulai ulang core melaluinya…",
       "applying": "Menerapkan perubahan proxy sistem Anda…",
       "tunTitle": "Mode TUN memerlukan layanan sistem",
-      "tunMessage": "Mode TUN memerlukan layanan sistem Clash Verge untuk mengambil alih lalu lintas jaringan. Setelah terpasang, mode TUN akan diaktifkan untuk Anda."
+      "tunMessage": "Mode TUN memerlukan layanan sistem Claude Route untuk mengambil alih lalu lintas jaringan. Setelah terpasang, mode TUN akan diaktifkan untuk Anda.",
+      "tunAlternative": "Alternatively, skip the service: quit Claude Route, right-click it, choose \"Run as administrator\", then turn on TUN mode."
     }
   },
   "feedback": {

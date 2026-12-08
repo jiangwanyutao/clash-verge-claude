@@ -260,6 +260,7 @@ export interface TranslationResources {
           restarting: string
           serviceReadyMessage: string
           title: string
+          tunAlternative: string
           tunMessage: string
           tunTitle: string
         }
@@ -1612,6 +1613,7 @@ export interface TranslationResources {
           tooltips: {
             systemProxy: string
             tunMode: string
+            tunNeedsService: string
             tunUnavailable: string
           }
         }

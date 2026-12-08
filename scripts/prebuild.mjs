@@ -509,11 +509,7 @@ const resolvePlugin = async () => {
 
 // Service executable permissions
 const resolveServicePermission = async () => {
-  const serviceExecutables = [
-    'clash-verge-service*',
-    'clash-verge-service-install*',
-    'clash-verge-service-uninstall*',
-  ]
+  const serviceExecutables = SERVICE_BINARIES.map((name) => `${name}*`)
   const hashCache = await loadHashCache()
   let hasChanges = false
 
@@ -543,6 +539,52 @@ const resolveServicePermission = async () => {
   }
 }
 
+// Claude Route's own service, built from the vendored crate so its names never match Clash Verge Rev's
+const SERVICE_BINARIES = [
+  'claude-route-service',
+  'claude-route-service-install',
+  'claude-route-service-uninstall',
+]
+
+async function resolveServiceBundle() {
+  const manifest = path.join(
+    cwd,
+    'crates',
+    'claude-route-service',
+    'Cargo.toml',
+  )
+  const targetDirectory = path.join(cwd, 'target', 'bundled-service')
+  execFileSync(
+    'cargo',
+    [
+      'build',
+      '--manifest-path',
+      manifest,
+      '--target-dir',
+      targetDirectory,
+      '--target',
+      SIDECAR_HOST,
+      '--release',
+      '--features',
+      'standalone,client',
+      '--bins',
+    ],
+    { stdio: 'inherit' },
+  )
+  await fsp.mkdir(SERVICE_DIR, { recursive: true })
+  const ext = platform === 'win32' ? '.exe' : ''
+  const suffix = platform === 'linux' ? `-${SIDECAR_HOST}` : ''
+  for (const name of SERVICE_BINARIES) {
+    const targetPath = path.join(SERVICE_DIR, `${name}${suffix}${ext}`)
+    await fsp.copyFile(
+      path.join(targetDirectory, SIDECAR_HOST, 'release', `${name}${ext}`),
+      targetPath,
+    )
+    if (platform !== 'win32') await fsp.chmod(targetPath, 0o755)
+    await updateHashCache(targetPath)
+    log_success(`Bundled service file: ${targetPath}`)
+  }
+}
 
 const resolveMmdb = () =>
   resolveResource({
@@ -595,7 +637,7 @@ const tasks = [
     retry: 5,
   },
   { name: 'plugin', func: resolvePlugin, retry: 5, winOnly: true },
-
+  { name: 'service', func: resolveServiceBundle, retry: 1 },
   { name: 'mmdb', func: resolveMmdb, retry: 5 },
   { name: 'asn_mmdb', func: resolveASNMmdb, retry: 5 },
   { name: 'geosite', func: resolveGeosite, retry: 5 },

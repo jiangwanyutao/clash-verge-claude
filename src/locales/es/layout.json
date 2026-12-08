@@ -59,7 +59,8 @@
       "restarting": "Servicio instalado. Reiniciando el núcleo a través de él…",
       "applying": "Aplicando tu cambio de proxy del sistema…",
       "tunTitle": "El modo TUN necesita el servicio del sistema",
-      "tunMessage": "El modo TUN necesita el servicio del sistema de Clash Verge para gestionar el tráfico de red. Una vez instalado, se activará el modo TUN por ti."
+      "tunMessage": "El modo TUN necesita el servicio del sistema de Claude Route para gestionar el tráfico de red. Una vez instalado, se activará el modo TUN por ti.",
+      "tunAlternative": "También puedes prescindir del servicio: cierra Claude Route, haz clic derecho, elige \"Ejecutar como administrador\" y activa el modo TUN."
     }
   },
   "feedback": {

@@ -202,6 +202,13 @@ export const SysproxyPrivilegeDialog = () => {
           {t('layout.components.sysproxyPrivilege.alternative')}
         </Typography>
       )}
+      {!loading &&
+        reason === 'tunNeedsService' &&
+        getSystem() === 'windows' && (
+          <Typography variant="body2" color="text.secondary">
+            {t('layout.components.sysproxyPrivilege.tunAlternative')}
+          </Typography>
+        )}
     </BaseDialog>
   )
 }

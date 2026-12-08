@@ -33,7 +33,8 @@
       "tooltips": {
         "systemProxy": "Ändern Sie die Proxy-Einstellungen des Betriebssystems. Wenn die Aktivierung fehlschlägt, können Sie die Proxy-Einstellungen des Betriebssystems manuell ändern.",
         "tunMode": "Der TUN-Modus (Virtual Network Interface) übernimmt den gesamten Systemverkehr. Wenn dieser Modus aktiviert ist, muss der Systemproxy nicht geöffnet werden.",
-        "tunUnavailable": "TUN-Modus erfordert Service-Modus oder Administrator-Modus"
+        "tunUnavailable": "Der TUN-Modus erfordert den Claude-Route-Dienst oder Claude Route mit Administratorrechten",
+        "tunNeedsService": "Der TUN-Modus erfordert den Claude-Route-Dienst"
       },
       "actions": {
         "installService": "Service installieren",

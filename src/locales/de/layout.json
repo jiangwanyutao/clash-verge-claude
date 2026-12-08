@@ -59,7 +59,8 @@
       "restarting": "Dienst installiert. Der Kern wird darüber neu gestartet…",
       "applying": "Ihre Systemproxy-Änderung wird angewendet…",
       "tunTitle": "Der TUN-Modus benötigt den Systemdienst",
-      "tunMessage": "Der TUN-Modus benötigt den Clash-Verge-Systemdienst, um den Netzwerkverkehr zu übernehmen. Nach der Installation wird der TUN-Modus für Sie eingeschaltet."
+      "tunMessage": "Der TUN-Modus benötigt den Claude-Route-Systemdienst, um den Netzwerkverkehr zu übernehmen. Nach der Installation wird der TUN-Modus für Sie eingeschaltet.",
+      "tunAlternative": "Alternativ ohne Dienst: Claude Route beenden, mit Rechtsklick „Als Administrator ausführen“ wählen und dann den TUN-Modus einschalten."
     }
   },
   "feedback": {

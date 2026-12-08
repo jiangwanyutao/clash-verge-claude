@@ -19,6 +19,7 @@ import { useSystemState } from '@/hooks/use-system-state'
 import { useVerge } from '@/hooks/use-verge'
 import { showNotice } from '@/services/notice-service'
 import { requestService } from '@/services/service-request'
+import getSystem from '@/utils/get-system'
 
 interface ProxySwitchProps {
   label?: string
@@ -155,6 +156,12 @@ const ProxyControlSwitches = ({
     await toggleSystemProxy(value)
   }
 
+  // Only Windows can carry TUN without the service, by running Claude Route elevated.
+  const tunUnavailableHint =
+    getSystem() === 'windows'
+      ? 'settings.sections.proxyControl.tooltips.tunUnavailable'
+      : 'settings.sections.proxyControl.tooltips.tunNeedsService'
+
   const handleTunToggle = async (value: boolean) => {
     if (value && !isTunModeAvailable) {
       requestService({
@@ -206,9 +213,7 @@ const ProxyControlSwitches = ({
             <>
               {!isTunModeAvailable && (
                 <TooltipIcon
-                  title={t(
-                    'settings.sections.proxyControl.tooltips.tunUnavailable',
-                  )}
+                  title={t(tunUnavailableHint)}
                   icon={WarningRounded}
                   sx={{ color: 'warning.main', ml: 1 }}
                 />

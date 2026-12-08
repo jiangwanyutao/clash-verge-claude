@@ -59,7 +59,8 @@
       "restarting": "服務已安裝，正在透過服務重新啟動核心……",
       "applying": "正在重新套用系統代理……",
       "tunTitle": "TUN 模式需要系統服務",
-      "tunMessage": "TUN 模式需要 Clash Verge 系統服務才能接管網路流量。安裝完成後會自動為你開啟 TUN 模式。"
+      "tunMessage": "TUN 模式需要 Claude Route 系統服務才能接管網路流量。安裝完成後會自動為你開啟 TUN 模式。",
+      "tunAlternative": "也可以不安裝服務：結束程式後右鍵 Claude Route，選擇「以系統管理員身分執行」，再開啟 TUN 模式。"
     }
   },
   "feedback": {

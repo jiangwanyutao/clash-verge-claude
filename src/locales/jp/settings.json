@@ -33,7 +33,8 @@
       "tooltips": {
         "systemProxy": "オペレーティングシステムのプロキシ設定を変更します。有効にできない場合は、手動でオペレーティングシステムのプロキシ設定を変更してください。",
         "tunMode": "TUN（仮想ネットワークカード）モードはシステムのすべてのトラフィックを制御します。有効にすると、システムプロキシを開く必要はありません。",
-        "tunUnavailable": "TUNモードはサービスモードまたは管理者モードが必要です"
+        "tunUnavailable": "TUN モードには Claude Route サービス、または管理者として実行した Claude Route が必要です",
+        "tunNeedsService": "TUN モードには Claude Route サービスが必要です"
       },
       "actions": {
         "installService": "サービスをインストール",

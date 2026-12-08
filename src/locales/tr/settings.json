@@ -33,7 +33,8 @@
       "tooltips": {
         "systemProxy": "İşletim sisteminin vekil ayarlarını değiştirmek için etkinleştirin. Etkinleştirme başarısız olursa, işletim sisteminin proxy ayarlarını manuel olarak değiştirin",
         "tunMode": "Tun (Sanal Ağ Kartı) modu: Tüm sistem trafiğini yakalar, etkinleştirildiğinde sistem vekil'ini etkinleştirmeye gerek yoktur.",
-        "tunUnavailable": "TUN, Hizmet Modu veya Yönetici Modu gerektirir"
+        "tunUnavailable": "TUN modu, Claude Route hizmetini veya yönetici olarak çalışan Claude Route'u gerektirir",
+        "tunNeedsService": "TUN modu, Claude Route hizmetini gerektirir"
       },
       "actions": {
         "installService": "Hizmeti Kur",

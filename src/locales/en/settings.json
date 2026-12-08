@@ -33,7 +33,8 @@
       "tooltips": {
         "systemProxy": "Enable to modify the operating system's proxy settings. If enabling fails, modify the operating system's proxy settings manually",
         "tunMode": "Tun (Virtual NIC) mode: Captures all system traffic, when enabled, there is no need to enable system proxy.",
-        "tunUnavailable": "TUN requires Service Mode or Admin Mode"
+        "tunUnavailable": "TUN mode needs the Claude Route service, or Claude Route running as administrator",
+        "tunNeedsService": "TUN mode needs the Claude Route service"
       },
       "actions": {
         "installService": "Install Service",

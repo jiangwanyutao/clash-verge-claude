@@ -6,17 +6,12 @@ import { fileURLToPath } from 'node:url'
 export const developmentServiceDirectoryEnvironment =
   'CLASH_VERGE_DEV_SERVICE_DIR'
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const serviceRepository = resolve(
-  repositoryRoot,
-  '..',
-  'clash-verge-service-ipc',
-)
+const serviceRepository = join(repositoryRoot, 'crates', 'claude-route-service')
 const serviceManifest = join(serviceRepository, 'Cargo.toml')
 export const developmentServiceWatchPaths = [
   'src',
   'resources',
   'Cargo.toml',
-  'Cargo.lock',
 ].map((name) => join(serviceRepository, name))
 
 function run(command, args, options = {}) {
@@ -56,7 +51,7 @@ export async function prepareDevelopmentService() {
       serviceManifest,
       '--target-dir',
       process.env.CARGO_TARGET_DIR ||
-        join(serviceRepository, 'target', 'development'),
+        join(repositoryRoot, 'target', 'development-service'),
       '--features',
       'standalone,client,development-channel',
       '--bins',
@@ -78,9 +73,9 @@ export async function prepareDevelopmentService() {
     }
   }
   const executables = [
-    'clash-verge-service',
-    'clash-verge-service-install',
-    'clash-verge-service-uninstall',
+    'claude-route-service',
+    'claude-route-service-install',
+    'claude-route-service-uninstall',
     'service-integration-driver',
   ].map((name) => {
     const executable = artifacts.get(name)
@@ -107,14 +102,14 @@ export async function ensureDevelopmentService({
   const extension = platform === 'win32' ? '.exe' : ''
   const installer = join(
     serviceDirectory,
-    `clash-verge-service-install${extension}`,
+    `claude-route-service-install${extension}`,
   )
   const host = execFileSync('rustc', ['-vV'], { encoding: 'utf8' }).match(
     /^host: (.+)$/m,
   )?.[1]
   if (!host) throw new Error('rustc did not report its host target')
   const args = ['--prepare-install', '--ensure']
-  for (const name of ['verge-mihomo', 'verge-mihomo-alpha']) {
+  for (const name of ['claude-mihomo', 'claude-mihomo-alpha']) {
     args.push(
       '--core',
       `${name}${extension}`,

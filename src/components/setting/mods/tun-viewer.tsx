@@ -30,6 +30,8 @@ import { DnsModeSwitch } from './dns-mode-switch'
 import { StackModeSwitch } from './stack-mode-switch'
 
 const OS = getSystem()
+// Matches the backend default; Clash Verge Rev uses Mihomo / utun1024.
+const DEFAULT_DEVICE = OS === 'macos' ? 'utun1025' : 'ClaudeRoute'
 
 const splitRouteExcludeAddress = (value: string) =>
   value
@@ -45,7 +47,7 @@ export function TunViewer({ ref }: { ref?: Ref<DialogRef> }) {
   const [open, setOpen] = useState(false)
   const [values, setValues] = useState({
     stack: 'mips',
-    device: OS === 'macos' ? 'utun1024' : 'Mihomo',
+    device: DEFAULT_DEVICE,
     autoRoute: true,
     routeExcludeAddress: '',
     autoRedirect: false,
@@ -76,7 +78,7 @@ export function TunViewer({ ref }: { ref?: Ref<DialogRef> }) {
         OS === 'linux' ? (nextAutoRoute ? rawAutoRedirect : false) : false
       setValues({
         stack: clash?.tun.stack ?? 'mips',
-        device: clash?.tun.device ?? (OS === 'macos' ? 'utun1024' : 'Mihomo'),
+        device: clash?.tun.device ?? DEFAULT_DEVICE,
         autoRoute: nextAutoRoute,
         routeExcludeAddress: (clash?.tun['route-exclude-address'] ?? []).join(
           ',',
@@ -105,12 +107,7 @@ export function TunViewer({ ref }: { ref?: Ref<DialogRef> }) {
 
       const tun: IConfigData['tun'] = {
         stack: values.stack,
-        device:
-          values.device === ''
-            ? OS === 'macos'
-              ? 'utun1024'
-              : 'Mihomo'
-            : values.device,
+        device: values.device === '' ? DEFAULT_DEVICE : values.device,
         'auto-route': values.autoRoute,
         'route-exclude-address': routeExcludeAddress,
         ...(OS === 'linux'
@@ -157,7 +154,7 @@ export function TunViewer({ ref }: { ref?: Ref<DialogRef> }) {
             onClick={async () => {
               const tun: IConfigData['tun'] = {
                 stack: 'mips',
-                device: OS === 'macos' ? 'utun1024' : 'Mihomo',
+                device: DEFAULT_DEVICE,
                 'auto-route': true,
                 ...(OS === 'linux'
                   ? {
@@ -173,7 +170,7 @@ export function TunViewer({ ref }: { ref?: Ref<DialogRef> }) {
               }
               setValues({
                 stack: 'mips',
-                device: OS === 'macos' ? 'utun1024' : 'Mihomo',
+                device: DEFAULT_DEVICE,
                 autoRoute: true,
                 routeExcludeAddress: '',
                 autoRedirect: false,
@@ -247,7 +244,7 @@ export function TunViewer({ ref }: { ref?: Ref<DialogRef> }) {
             spellCheck="false"
             sx={{ width: 250 }}
             value={values.device}
-            placeholder="Mihomo"
+            placeholder={DEFAULT_DEVICE}
             onChange={(e) =>
               setValues((v) => ({ ...v, device: e.target.value }))
             }

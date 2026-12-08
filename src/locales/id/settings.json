@@ -33,7 +33,8 @@
       "tooltips": {
         "systemProxy": "Aktifkan untuk mengubah pengaturan proksi sistem operasi. Jika pengaktifan gagal, ubah pengaturan proksi sistem operasi secara manual",
         "tunMode": "Mode Tun (NIC Virtual): Menangkap semua lalu lintas sistem, saat diaktifkan, tidak perlu mengaktifkan proksi sistem.",
-        "tunUnavailable": "TUN requires Service Mode or Admin Mode"
+        "tunUnavailable": "TUN mode needs the Claude Route service, or Claude Route running as administrator",
+        "tunNeedsService": "TUN mode needs the Claude Route service"
       },
       "actions": {
         "installService": "Instal Layanan",

@@ -59,7 +59,8 @@
       "restarting": "Service installed. Restarting the core through it…",
       "applying": "Applying your system proxy change…",
       "tunTitle": "TUN mode needs the system service",
-      "tunMessage": "TUN mode needs the Clash Verge system service to take over network traffic. Once it is installed, TUN mode will be turned on for you."
+      "tunMessage": "TUN mode needs the Claude Route system service to take over network traffic. Once it is installed, TUN mode will be turned on for you.",
+      "tunAlternative": "Alternatively, skip the service: quit Claude Route, right-click it, choose \"Run as administrator\", then turn on TUN mode."
     }
   },
   "feedback": {

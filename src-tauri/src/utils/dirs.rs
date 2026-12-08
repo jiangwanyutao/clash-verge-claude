@@ -114,16 +114,14 @@ pub fn update_interval_migrated_path() -> Result<PathBuf> {
     Ok(app_home_dir()?.join(UPDATE_INTERVAL_MIGRATED))
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 pub fn service_path() -> Result<PathBuf> {
     let res_dir = app_resources_dir()?;
-    Ok(res_dir.join("clash-verge-service"))
-}
-
-#[cfg(windows)]
-pub fn service_path() -> Result<PathBuf> {
-    let res_dir = app_resources_dir()?;
-    Ok(res_dir.join("clash-verge-service.exe"))
+    Ok(res_dir.join(format!(
+        "{}{}",
+        clash_verge_service_ipc::SERVICE_BINARY,
+        std::env::consts::EXE_SUFFIX
+    )))
 }
 
 pub fn sidecar_log_dir() -> Result<PathBuf> {

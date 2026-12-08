@@ -59,7 +59,8 @@
       "restarting": "Хезмәт урнаштырылды. Үзәк аның аша яңадан җибәрелә…",
       "applying": "Система прокси үзгәреше кулланыла…",
       "tunTitle": "TUN режимына система хезмәте кирәк",
-      "tunMessage": "TUN режимына челтәр трафигын үз өстенә алу өчен Clash Verge система хезмәте кирәк. Урнаштырылгач, TUN режимы сезнең өчен кабызылачак."
+      "tunMessage": "TUN режимына челтәр трафигын үз өстенә алу өчен Claude Route система хезмәте кирәк. Урнаштырылгач, TUN режимы сезнең өчен кабызылачак.",
+      "tunAlternative": "Alternatively, skip the service: quit Claude Route, right-click it, choose \"Run as administrator\", then turn on TUN mode."
     }
   },
   "feedback": {
