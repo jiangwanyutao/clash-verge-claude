@@ -286,12 +286,17 @@ export const LayoutTraffic = () => {
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
-                    flexWrap: 'wrap',
-                    columnGap: 0.25,
+                    columnGap: 0.5,
                   }}
                 >
+                  {/* Speeds keep their width; only the name gives way in a narrow sidebar. */}
                   <Box
-                    sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 0.75,
+                      minWidth: 0,
+                    }}
                   >
                     {/* 品牌图标兼作状态灯：启用为品牌色带呼吸光晕，未启用为灰色 */}
                     <Box
@@ -310,7 +315,7 @@ export const LayoutTraffic = () => {
                     >
                       <Glyph size={14} />
                     </Box>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" color="text.secondary" noWrap>
                       {service}
                     </Typography>
                   </Box>
@@ -321,6 +326,7 @@ export const LayoutTraffic = () => {
                       data-numeric
                       sx={{
                         ml: 'auto',
+                        flexShrink: 0,
                         display: 'flex',
                         alignItems: 'center',
                         gap: 0.25,
@@ -346,7 +352,7 @@ export const LayoutTraffic = () => {
                       color={
                         service === 'Claude' ? 'warning.main' : 'text.secondary'
                       }
-                      sx={{ ml: 'auto' }}
+                      sx={{ ml: 'auto', flexShrink: 0, whiteSpace: 'nowrap' }}
                     >
                       {service === 'Claude'
                         ? t('layout.components.traffic.routingBlocked')
