@@ -21,6 +21,61 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.10.0
+
+- **合并上游 Clash Verge Rev v2.6.0 的修复与新功能**
+
+<details>
+<summary><strong> 🐞 修复问题 </strong></summary>
+
+- 修复开启 TUN 模式后实际未生效，流量仍未经过虚拟网卡
+- 修复订阅的规则、代理组、节点编辑器快速连续操作时条目可能重复或错位
+- 修复订阅切换期间离开页面后，最后选择的订阅可能未生效
+- 修复订阅响应过大导致内存占用过高，限制单次下载为 4 MiB
+- 修复服务端文件名无效时导入的订阅名称为空
+- 修复订阅中未加引号的 REALITY `short-id` 被误读为数字，导致订阅无法启用
+- 修复窗口较窄时，首页「当前节点」卡片中过长的节点名把延迟标签挤出卡片
+- 修复断开链式代理时清空已选节点，导致再次连接需要重新选择
+- 修复「连接」页表格排序时表头换行、标题位置跳动
+- 修复「TUN 设置」未手动保存时，界面显示的默认 MTU 1500 未生效
+- 修复使用本地代理认证时首页 IP 信息显示直连地址或报错
+
+**🖥️ Windows**
+
+- 修复 Windows 普通用户因权限不足无法开启「开机自启」
+
+**🍎 macOS**
+
+- 修复 macOS TUN 模式下原有 DNS 被清除、关闭后 DNS 未恢复
+- 修复 macOS 断网时误报代理已回退直连，恢复联网后自动重试系统代理
+
+**🐧 Linux**
+
+- 修复 Linux OpenRC 环境下服务安装失败
+- 修复 Linux 左键点击托盘图标时无法唤回主窗口
+
+</details>
+
+<details>
+<summary><strong> ✨ 新增功能 </strong></summary>
+
+- 新增设置页搜索，可直接定位到具体设置项
+- 新增首页「Clash 信息」卡片的重启内核按钮
+- 新增连接页面按网络协议（TCP/UDP）筛选连接
+- 新增从连接详情设置域名、进程或源／目标 IP 规则
+- 新增越南语界面
+
+</details>
+
+<details>
+<summary><strong> 🚀 优化改进 </strong></summary>
+
+- 优化连接、规则和日志筛选：切换页面后保留过滤条件
+- 优化延迟测试：节点超时后自动重测一次再显示结果，减少网络波动造成的误报
+- 优化首页「当前节点」卡片：按规则指向的代理组逐级显示和切换实际生效的节点
+
+</details>
+
 ## v2.9.1
 
 <details>
