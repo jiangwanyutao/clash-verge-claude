@@ -1,18 +1,22 @@
 import { IconButton } from '@mui/material'
 import { useLockFn } from 'ahooks'
-import { memo, useCallback } from 'react'
+import { memo, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { closeConnection } from 'tauri-plugin-mihomo-api'
 
 import { CloseRounded } from '@/components/shared/lucide-icons'
 
 import { RelativeTime } from './connection-relative-time'
-import type { ConnectionRowView } from './connection-row-view'
+import {
+  createConnectionRowView,
+  type ConnectionRowView,
+} from './connection-row-view'
+import type { ConnectionRuleKind } from './connection-rule'
 
 interface Props {
   row: ConnectionRowView
   closed: boolean
-  onShowDetail: (id: string) => void
+  onShowDetail: (id: string, preferredKind?: ConnectionRuleKind) => void
 }
 
 const tagStyle = {
@@ -71,7 +75,7 @@ const actionStyle = {
   transform: 'translateY(-50%)',
 } as const
 
-export const ConnectionRowItem = memo(
+const ConnectionRowItem = memo(
   function ConnectionRowItem({ row, closed, onShowDetail }: Props) {
     const { t } = useTranslation()
     const onDelete = useLockFn(async () => closeConnection(row.id))
@@ -88,7 +92,17 @@ export const ConnectionRowItem = memo(
           <div style={tagsStyle}>
             <span style={tagStyle}>{row.network}</span>
             <span style={tagStyle}>{row.type}</span>
-            {row.process && <span style={tagStyle}>{row.process}</span>}
+            {row.process && (
+              <span
+                style={tagStyle}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  onShowDetail(row.id, 'process')
+                }}
+              >
+                {row.process}
+              </span>
+            )}
             {row.chains && <span style={tagStyle}>{row.chains}</span>}
             <span style={tagStyle}>
               <RelativeTime start={row.time} />
@@ -120,3 +134,11 @@ export const ConnectionRowItem = memo(
     prev.closed === next.closed &&
     prev.onShowDetail === next.onShowDetail,
 )
+
+export const VisibleConnectionRowItem = memo(function VisibleConnectionRowItem({
+  connection,
+  ...props
+}: Omit<Props, 'row'> & { connection: IConnectionsItem }) {
+  const row = useMemo(() => createConnectionRowView(connection), [connection])
+  return <ConnectionRowItem row={row} {...props} />
+})

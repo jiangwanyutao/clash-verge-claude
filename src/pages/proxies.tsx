@@ -1,34 +1,35 @@
 import { Box, Button, ButtonGroup, Tooltip, Typography } from '@mui/material'
 import { useLockFn } from 'ahooks'
-import { useCallback, useEffect, useReducer, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { BaseDialog, BasePage, TooltipIcon } from '@/components/base'
+import {
+  BaseDialog,
+  BaseEmpty,
+  BaseLoading,
+  BasePage,
+  TooltipIcon,
+} from '@/components/base'
 import { ProviderButton } from '@/components/proxy/provider-button'
+import {
+  parseChainConfigItems,
+  type ProxyChainItem,
+} from '@/components/proxy/proxy-chain-model'
 import { ProxyGroups } from '@/components/proxy/proxy-groups'
 import {
   LanOutlined,
   LanRounded,
   WarningRounded,
 } from '@/components/shared/lucide-icons'
-import {
-  useAppRefreshers,
-  useClashConfigData,
-} from '@/providers/app-data-context'
+import { CLASH_MODES } from '@/hooks/clash-mode'
+import { useClashModeController } from '@/hooks/use-clash-mode-controller'
 import {
   getRuntimeProxyChainConfig,
-  patchClashMode,
   updateProxyChainConfigInRuntime,
 } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'
 import { debugLog } from '@/utils/debug'
-
-const MODES = ['rule', 'global', 'direct'] as const
-type Mode = (typeof MODES)[number]
-const MODE_SET = new Set<string>(MODES)
-const isMode = (value: unknown): value is Mode =>
-  typeof value === 'string' && MODE_SET.has(value)
 
 const ProxyPage = () => {
   const { t } = useTranslation()
@@ -44,37 +45,16 @@ const ProxyPage = () => {
   })
   const [chainConfirmOpen, setChainConfirmOpen] = useState(false)
 
-  const [chainConfigData, dispatchChainConfigData] = useReducer(
-    (_: string | null, action: string | null) => action,
-    null as string | null,
-  )
+  const [chainConfigItems, setChainConfigItems] = useState<
+    ProxyChainItem[] | null
+  >(null)
 
-  const { clashConfig } = useClashConfigData()
-  const { refreshClashConfig } = useAppRefreshers()
-
-  const updateChainConfigData = useCallback((value: string | null) => {
-    dispatchChainConfigData(value)
-  }, [])
-
-  const normalizedMode = clashConfig?.mode?.toLowerCase()
-  const curMode = isMode(normalizedMode) ? normalizedMode : undefined
+  const { currentMode, isPending, onChangeMode } = useClashModeController()
   const chainWarning = t('proxies.page.chain.warning')
-
-  const onChangeMode = useLockFn(async (mode: Mode) => {
-    try {
-      // patchClashMode 在后端 PATCH 失败时会 reject，需提示用户而非静默失败
-      await mutate(() => patchClashMode(mode), {
-        id: 'patch-clash-mode',
-        errorNotice: false,
-      })
-      await refreshClashConfig()
-    } catch (error) {
-      showNotice.error(error)
-    }
-  })
 
   const applyChainMode = (enabled: boolean) => {
     setIsChainMode(enabled)
+    if (!enabled) setChainConfigItems(null)
     localStorage.setItem('proxy-chain-mode-enabled', enabled.toString())
   }
 
@@ -103,10 +83,7 @@ const ProxyPage = () => {
 
   // 当开启链式代理模式时，获取配置数据
   useEffect(() => {
-    if (!isChainMode) {
-      updateChainConfigData(null)
-      return
-    }
+    if (!isChainMode) return
 
     let cancelled = false
 
@@ -117,19 +94,21 @@ const ProxyPage = () => {
         if (!exitNode) {
           console.error('No proxy chain exit node found in localStorage')
           if (!cancelled) {
-            updateChainConfigData('')
+            setChainConfigItems([])
           }
           return
         }
 
         const configData = await getRuntimeProxyChainConfig(exitNode)
         if (!cancelled) {
-          updateChainConfigData(configData || '')
+          setChainConfigItems(
+            configData ? parseChainConfigItems(configData) : [],
+          )
         }
       } catch (error) {
         console.error('Failed to get runtime proxy chain config:', error)
         if (!cancelled) {
-          updateChainConfigData('')
+          setChainConfigItems([])
         }
       }
     }
@@ -139,13 +118,7 @@ const ProxyPage = () => {
     return () => {
       cancelled = true
     }
-  }, [isChainMode, updateChainConfigData])
-
-  useEffect(() => {
-    if (normalizedMode && !isMode(normalizedMode)) {
-      onChangeMode('rule').catch(() => {})
-    }
-  }, [normalizedMode, onChangeMode])
+  }, [isChainMode])
 
   return (
     <Box
@@ -195,10 +168,10 @@ const ProxyPage = () => {
 
             <Tooltip title={t('home.components.clashMode.ruleOnly')}>
               <ButtonGroup size="small">
-                {MODES.map((mode) => (
+                {CLASH_MODES.map((mode) => (
                   <Button
                     key={mode}
-                    variant={mode === curMode ? 'contained' : 'outlined'}
+                    variant={mode === currentMode ? 'contained' : 'outlined'}
                     // Global and Direct bypass rules, so the backend rejects them
                     disabled={mode !== 'rule'}
                     onClick={() => onChangeMode(mode)}
@@ -229,12 +202,18 @@ const ProxyPage = () => {
         }
       >
         <Box sx={{ flex: 1, minHeight: 0 }}>
-          <ProxyGroups
-            mode={curMode ?? 'rule'}
-            isChainMode={isChainMode}
-            chainConfigData={chainConfigData}
-            onExitChainMode={onExitChainMode}
-          />
+          {currentMode ? (
+            <ProxyGroups
+              mode={currentMode}
+              isChainMode={isChainMode}
+              chainConfigItems={chainConfigItems}
+              onExitChainMode={onExitChainMode}
+            />
+          ) : isPending ? (
+            <BaseLoading />
+          ) : (
+            <BaseEmpty textKey="home.components.clashMode.errors.communication" />
+          )}
         </Box>
         <BaseDialog
           open={chainConfirmOpen}

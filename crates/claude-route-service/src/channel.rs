@@ -9,7 +9,6 @@ pub struct ChannelIdentity {
 }
 
 // Claude Route installs beside Clash Verge Rev, so no name, path, pipe or lock may match upstream's.
-#[cfg(not(feature = "development-channel"))]
 pub const CHANNEL_IDENTITY: ChannelIdentity = ChannelIdentity {
     id: "claude-route",
     service_slug: "claude-route-service",
@@ -19,23 +18,13 @@ pub const CHANNEL_IDENTITY: ChannelIdentity = ChannelIdentity {
     macos_service_id: "io.github.jiangwanyutao.claude-verge.service",
 };
 
-#[cfg(feature = "development-channel")]
-pub const CHANNEL_IDENTITY: ChannelIdentity = ChannelIdentity {
-    id: "claude-route-dev",
-    service_slug: "claude-route-service-dev",
-    windows_service_name: "claude_route_service_dev",
-    service_display_name: "Claude Route Development Service",
-    macos_app_bundle_id: "io.github.jiangwanyutao.claude-verge.dev",
-    macos_service_id: "io.github.jiangwanyutao.claude-verge.dev.service",
-};
-
 pub const SERVICE_SLUG: &str = CHANNEL_IDENTITY.service_slug;
 pub const WINDOWS_SERVICE_NAME: &str = CHANNEL_IDENTITY.windows_service_name;
 pub const SERVICE_DISPLAY_NAME: &str = CHANNEL_IDENTITY.service_display_name;
 pub const MACOS_APP_BUNDLE_ID: &str = CHANNEL_IDENTITY.macos_app_bundle_id;
 pub const MACOS_SERVICE_ID: &str = CHANNEL_IDENTITY.macos_service_id;
 
-/// File stem shared by the service executable of both channels.
+/// File stem of the service executable and of its installer helpers.
 pub const SERVICE_BINARY: &str = "claude-route-service";
 /// Cores the service will run; Claude Route bundles Mihomo under these stems.
 pub const CORE_NAMES: [&str; 2] = ["claude-mihomo", "claude-mihomo-alpha"];

@@ -1,0 +1,5 @@
+# Vendored upstream service code keeps its own structure, so it is exempt from
+# the crates/ nesting threshold; the remaining values repeat the workspace defaults.
+avoid-breaking-exported-api = true
+allow-unwrap-in-tests = true
+cognitive-complexity-threshold = 25

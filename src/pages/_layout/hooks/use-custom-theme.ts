@@ -16,6 +16,7 @@ import {
   glassTokens,
 } from '@/pages/_theme'
 import { useSetThemeMode, useThemeMode } from '@/services/states'
+import getSystem from '@/utils/get-system'
 
 import { createGlassComponents } from './glass-components'
 
@@ -146,6 +147,12 @@ export const useCustomTheme = () => {
     } else if (mode) {
       appWindow.setTheme(mode as TauriOsTheme).catch((err) => {
         console.error(`Failed to set window theme to ${mode}:`, err)
+      })
+    }
+    if (getSystem() === 'macos' && mode) {
+      const background = mode === 'light' ? defaultTheme : defaultDarkTheme
+      appWindow.setBackgroundColor(background.background_color).catch((err) => {
+        console.error('Failed to set window background:', err)
       })
     }
   }, [mode, appWindow, theme_mode])

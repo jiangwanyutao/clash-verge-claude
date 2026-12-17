@@ -1,24 +1,23 @@
 use anyhow::Result;
-use nanoid::nanoid;
-use scopeguard::defer;
 use serde::Serialize;
-use smartstring::alias::String;
 use std::{
-    borrow::Cow,
     fmt,
     hash::{DefaultHasher, Hash as _, Hasher as _},
-    path::Path,
+    mem::DropGuard,
     sync::LazyLock,
     sync::atomic::{AtomicBool, Ordering},
 };
+use tauri::Manager as _;
 use tauri_plugin_shell::ShellExt as _;
 use tokio::fs;
+use tristr::alias::String;
 
 use crate::config::Config;
 use crate::core::handle;
 use crate::singleton;
 use crate::utils::{dirs, help};
 use clash_verge_logging::{Type, logging};
+use clash_verge_profile_script::MainDeclaration;
 
 const SYNTAX_CHECK_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
 
@@ -29,12 +28,13 @@ async fn validation_fingerprint(yaml: &str) -> u64 {
     let mut hasher = DefaultHasher::new();
     yaml.hash(&mut hasher);
     core.as_str().hash(&mut hasher);
-    let binary = std::env::current_exe()
-        .into_iter()
-        .map(|exe| exe.with_file_name(format!("{}{}", core.as_str(), std::env::consts::EXE_SUFFIX)));
+    let binary = handle::Handle::app_handle()
+        .path()
+        .resolve_external_bin(core.as_str())
+        .into_iter();
     // The test run reads geo databases from the app dir; a geo update must revalidate.
     let geo = dirs::app_home_dir().into_iter().flat_map(|dir| {
-        super::runtime_bundle::GEO_ASSETS
+        clash_verge_runtime_bundle::GEO_ASSETS
             .iter()
             .map(move |asset| dir.join(asset))
     });
@@ -117,14 +117,8 @@ impl fmt::Display for ValidationSkipReason {
 #[serde(tag = "status", rename_all = "camelCase")]
 pub enum ValidationOutcome {
     Valid,
-    Invalid {
-        kind: ValidationErrorKind,
-        #[specta(type = std::string::String)]
-        message: String,
-    },
-    Skipped {
-        reason: ValidationSkipReason,
-    },
+    Invalid { kind: ValidationErrorKind, message: String },
+    Skipped { reason: ValidationSkipReason },
     Busy,
 }
 
@@ -264,22 +258,8 @@ impl CoreConfigValidator {
         };
 
         logging!(debug, Type::Validate, "验证脚本文件: {}", path);
-        let has_main =
-            content.contains("function main") || content.contains("const main") || content.contains("let main");
-
-        // Boa parsing is pure CPU; keep it off the async worker, with a timeout.
-        let syntax = crate::process::AsyncHandler::spawn_blocking(move || {
-            use boa_engine::{Context, Source};
-
-            let mut context = Context::default();
-            let _ = context.eval(Source::from_bytes(
-                "var console = Object.freeze({log(...data){},info(...data){},error(...data){},debug(...data){}});",
-            ));
-            context
-                .eval(Source::from_bytes(&content))
-                .map(|_| ())
-                .map_err(|err| err.to_string())
-        });
+        let syntax =
+            crate::process::AsyncHandler::spawn_blocking(move || clash_verge_profile_script::validate(&content));
         let result = match tokio::time::timeout(SYNTAX_CHECK_TIMEOUT, syntax).await {
             Ok(Ok(evaluated)) => evaluated,
             Ok(Err(join_err)) => Err(format!("syntax check task failed: {join_err}")),
@@ -287,10 +267,10 @@ impl CoreConfigValidator {
         };
 
         match result {
-            Ok(()) => {
+            Ok(main) => {
                 logging!(debug, Type::Validate, "脚本语法验证通过: {}", path);
 
-                if !has_main {
+                if main == MainDeclaration::Missing {
                     let error_msg = "Script must contain a main function";
                     logging!(warn, Type::Validate, "脚本缺少main函数: {}", path);
                     return Ok(ValidationOutcome::invalid_from_message(error_msg));
@@ -332,7 +312,7 @@ impl CoreConfigValidator {
             Ok(result) => result,
             Err(err) => {
                 logging!(warn, Type::Validate, "无法确定文件类型: {}, 错误: {}", config_path, err);
-                return Self::validate_profile_yaml_outcome(config_path).await;
+                return Self::validate_config_internal_outcome(config_path).await;
             }
         };
 
@@ -347,33 +327,7 @@ impl CoreConfigValidator {
         }
 
         logging!(info, Type::Validate, "使用Clash内核验证配置文件: {}", config_path);
-        Self::validate_profile_yaml_outcome(config_path).await
-    }
-
-    /// The user file is saved as written, so the core checks a copy carrying the tolerated short-ids.
-    async fn validate_profile_yaml_outcome(config_path: &str) -> Result<ValidationOutcome> {
-        let Some(tolerant) = Self::short_id_tolerant_text(config_path).await else {
-            return Self::validate_config_internal_outcome(config_path).await;
-        };
-        let Ok(app_dir) = dirs::app_home_dir() else {
-            return Self::validate_config_internal_outcome(config_path).await;
-        };
-        let check_path = app_dir.join(format!("short-id-check-{}.yaml", nanoid!()));
-        defer! {
-            let _ = std::fs::remove_file(&check_path);
-        }
-        if help::save_yaml_str(&check_path, &tolerant).await.is_err() {
-            return Self::validate_config_internal_outcome(config_path).await;
-        }
-        Self::validate_config_internal_outcome(dirs::path_to_str(&check_path)?).await
-    }
-
-    async fn short_id_tolerant_text(config_path: &str) -> Option<std::string::String> {
-        let yaml = fs::read_to_string(config_path).await.ok()?;
-        match help::short_id_tolerant(&yaml, Path::new(config_path)) {
-            Ok((Cow::Owned(tolerant), _)) => Some(tolerant),
-            _ => None,
-        }
+        Self::validate_config_internal_outcome(config_path).await
     }
 
     async fn validate_config_internal_outcome(config_path: &str) -> Result<ValidationOutcome> {
@@ -453,9 +407,9 @@ impl CoreConfigValidator {
             logging!(info, Type::Validate, "验证已在进行中，跳过新的验证请求");
             return Ok(ValidationOutcome::Busy);
         }
-        defer! {
+        let _validation = DropGuard::new((), |()| {
             self.finish();
-        }
+        });
         logging!(info, Type::Validate, "生成临时配置文件用于验证");
 
         // The test run reads the app dir, which never sees updates made by a service core.
@@ -467,7 +421,7 @@ impl CoreConfigValidator {
         }
 
         let check_path = dirs::app_home_dir()?.join(crate::constants::files::CHECK_CONFIG);
-        help::save_yaml_str(&check_path, yaml).await?;
+        help::save_yaml_str(&check_path, yaml, None).await?;
         let outcome = Self::validate_config_internal_outcome(dirs::path_to_str(&check_path)?).await?;
         if outcome.is_valid() {
             *LAST_VALIDATED.lock() = Some(fingerprint);
@@ -481,8 +435,7 @@ fn has_ext<P: AsRef<std::path::Path>>(path: P, ext: &str) -> bool {
     path.as_ref()
         .extension()
         .and_then(|s| s.to_str())
-        .map(|s| s.eq_ignore_ascii_case(ext))
-        .unwrap_or(false)
+        .is_some_and(|s| s.eq_ignore_ascii_case(ext))
 }
 
 fn contains_any_keyword<'a>(buf: &'a [u8], keywords: &'a [&str]) -> bool {

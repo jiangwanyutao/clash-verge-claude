@@ -75,8 +75,9 @@ mod tests {
     fn strings(dns: &Mapping, key: &str) -> Vec<String> {
         dns.get(key)
             .and_then(Value::as_sequence)
-            .map(|items| items.iter().filter_map(|v| v.as_str().map(str::to_owned)).collect())
-            .unwrap_or_default()
+            .map_or_else(Vec::new, |items| {
+                items.iter().filter_map(|v| v.as_str().map(str::to_owned)).collect()
+            })
     }
 
     #[test]

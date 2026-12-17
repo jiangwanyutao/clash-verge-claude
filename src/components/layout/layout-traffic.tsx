@@ -1,6 +1,7 @@
 import type { BoxProps, SvgIconProps, TypographyProps } from '@mui/material'
 import { Box, Typography } from '@mui/material'
 import { useEffect, useRef, useState } from 'react'
+import { ErrorBoundary } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -10,13 +11,13 @@ import {
 import {
   ArrowDownwardRounded,
   ArrowUpwardRounded,
+  ErrorOutlineRounded,
   MemoryRounded,
 } from '@/components/shared/lucide-icons'
 import {
   SERVICE_BRAND_COLOR,
   SERVICE_BRAND_GLYPH,
 } from '@/components/shared/service-brand-color'
-import { LightweightTrafficErrorBoundary } from '@/components/shared/traffic-error-boundary'
 import { useConnectionData } from '@/hooks/use-connection-data'
 import { useMemoryData } from '@/hooks/use-memory-data'
 import { useTrafficData } from '@/hooks/use-traffic-data'
@@ -26,6 +27,30 @@ import parseTraffic from '@/utils/parse-traffic'
 
 import { routingSpeed, type RoutingSpeed } from './routing-speed'
 import { TrafficGraph, type TrafficRef } from './traffic-graph'
+
+const unavailableSx = {
+  p: 1,
+  minHeight: 60,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  bgcolor: 'error.light',
+  borderRadius: 1,
+  color: 'error.contrastText',
+}
+
+const TrafficUnavailableFallback = () => {
+  const { t } = useTranslation()
+
+  return (
+    <Box sx={unavailableSx}>
+      <ErrorOutlineRounded sx={{ mr: 1, fontSize: 20 }} />
+      <Typography variant="caption">
+        {t('shared.feedback.errors.trafficUnavailable')}
+      </Typography>
+    </Box>
+  )
+}
 
 export const LayoutTraffic = () => {
   const { t } = useTranslation()
@@ -143,7 +168,12 @@ export const LayoutTraffic = () => {
   }
 
   return (
-    <LightweightTrafficErrorBoundary>
+    <ErrorBoundary
+      FallbackComponent={TrafficUnavailableFallback}
+      onError={(error, errorInfo) =>
+        console.error('[LayoutTraffic]', error, errorInfo)
+      }
+    >
       <Box
         className="glass-stagger"
         sx={{
@@ -365,6 +395,6 @@ export const LayoutTraffic = () => {
           </Box>
         </Box>
       </Box>
-    </LightweightTrafficErrorBoundary>
+    </ErrorBoundary>
   )
 }

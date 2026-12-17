@@ -1,8 +1,5 @@
 import { getName, getVersion } from '@tauri-apps/api/app'
 import { fetch } from '@tauri-apps/plugin-http'
-import { asyncRetry } from 'foxts/async-retry'
-import { extractErrorMessage } from 'foxts/extract-error-message'
-import { once } from 'foxts/once'
 import i18n from 'i18next'
 import { getBaseConfig } from 'tauri-plugin-mihomo-api'
 
@@ -10,15 +7,42 @@ import { debugLog } from '@/utils/debug'
 
 import { getRuntimeConfig } from './cmds'
 
-const getUserAgentPromise = once(async () => {
-  try {
-    const [name, version] = await Promise.all([getName(), getVersion()])
-    return `${name}/${version}`
-  } catch (error) {
-    console.debug('Failed to build User-Agent, fallback to default', error)
-    return 'clash-verge-rev'
+let userAgentPromise: Promise<string> | null = null
+const getUserAgentPromise = () =>
+  (userAgentPromise ??= Promise.all([getName(), getVersion()])
+    .then(([name, version]) => `${name}/${version}`)
+    .catch((error) => {
+      console.debug('Failed to build User-Agent, fallback to default', error)
+      return 'clash-verge-rev'
+    }))
+
+const extractErrorMessage = (error: unknown): string | null =>
+  error instanceof Error ? `${error.name}: ${error.message}`.trim() : null
+
+const retryWithBackoff = async <T>(
+  fn: (bail: (error: unknown) => never) => Promise<T>,
+  retries: number,
+): Promise<T> => {
+  let bailed = false
+  const bail = (error: unknown): never => {
+    bailed = true
+    throw error
   }
-})
+
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn(bail)
+    } catch (error) {
+      if (bailed || attempt >= retries) throw error
+
+      const delay = Math.min(
+        Math.round((Math.random() + 1) * 1000 * 2 ** attempt),
+        4000,
+      )
+      await new Promise((resolve) => setTimeout(resolve, delay))
+    }
+  }
+}
 // Get current IP and geolocation information （refactored IP detection with service-specific mappings）
 interface IpInfo {
   ip: string
@@ -38,7 +62,6 @@ interface IpInfo {
 interface ServiceConfig {
   url: string
   mapping: (data: any) => IpInfo
-  timeout?: number // 保留timeout字段（如有需要）
 }
 
 // 可用的IP检测服务列表及字段映射
@@ -250,21 +273,21 @@ export const getIpInfo = async (): Promise<
   for (const service of shuffledServices) {
     debugLog(`尝试IP检测服务: ${service.url}`)
 
-    const timeoutController = new AbortController()
-    const timeoutId = setTimeout(() => {
-      timeoutController.abort()
-    }, service.timeout || serviceTimeout)
-
     try {
-      return await asyncRetry(
-        async (bail) => {
-          console.debug('Fetching IP information:', service.url)
+      return await retryWithBackoff(async (bail) => {
+        console.debug('Fetching IP information:', service.url)
 
+        const timeoutController = new AbortController()
+        const timeoutId = setTimeout(() => {
+          timeoutController.abort()
+        }, serviceTimeout)
+
+        try {
           const response = await fetch(service.url, {
             method: 'GET',
             proxy,
-            signal: timeoutController.signal, // AbortSignal.timeout(service.timeout || serviceTimeout),
-            connectTimeout: service.timeout || serviceTimeout,
+            signal: timeoutController.signal,
+            connectTimeout: serviceTimeout,
             headers: {
               'User-Agent': userAgent,
             },
@@ -294,19 +317,13 @@ export const getIpInfo = async (): Promise<
           } else {
             return bail(new Error(`无效的响应格式 from ${service.url}`))
           }
-        },
-        {
-          retries: maxRetries,
-          minTimeout: 1000,
-          maxTimeout: 4000,
-          randomize: true,
-        },
-      )
+        } finally {
+          clearTimeout(timeoutId)
+        }
+      }, maxRetries)
     } catch (error) {
       debugLog(`IP检测服务失败: ${service.url}`, error)
       lastError = error
-    } finally {
-      clearTimeout(timeoutId)
     }
   }
 

@@ -1,12 +1,11 @@
 import { Box, Button, ButtonGroup, IconButton } from '@mui/material'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
   BaseEmpty,
   BasePage,
   BaseSearchBox,
-  type SearchState,
   VirtualList,
   type VirtualListHandle,
 } from '@/components/base'
@@ -18,6 +17,8 @@ import {
 } from '@/components/shared/lucide-icons'
 import { useClashLog } from '@/hooks/use-clash-log'
 import { useLogData } from '@/hooks/use-log-data'
+import { usePageSearch } from '@/hooks/use-page-search'
+import { useVisibility } from '@/hooks/use-visibility'
 
 const LOG_LEVELS: { value: LogFilter; key: string }[] = [
   { value: 'all', key: 'shared.filters.logLevels.all' },
@@ -29,55 +30,53 @@ const LOG_LEVELS: { value: LogFilter; key: string }[] = [
 
 const LogPage = () => {
   const { t } = useTranslation()
+  const pageVisible = useVisibility()
   const [clashLog, setClashLog] = useClashLog()
   const enableLog = clashLog.enable
   const logState = clashLog.logFilter
   const logOrder = clashLog.logOrder ?? 'asc'
   const isDescending = logOrder === 'desc'
 
-  const [match, setMatch] = useState(() => (_: string) => true)
-  const [searchState, setSearchState] = useState<SearchState>()
+  const { searchState, match, onSearch } = usePageSearch('logs')
   const {
     response: { data: logData },
     refreshGetClashLog,
-  } = useLogData()
+  } = useLogData({ enabled: pageVisible })
 
   const filterLogs = useMemo(() => {
     if (!logData || logData.length === 0) {
       return []
     }
 
-    // Server-side filtering handles level filtering via query parameters
-    // We only need to apply search filtering here
+    const hasSearch = searchState.text.length > 0
+    if (!hasSearch && logState === 'all') return logData
+
     return logData.filter((data) => {
-      // 构建完整的搜索文本，包含时间、类型和内容
+      if (logState !== 'all' && !data.type.includes(logState)) return false
+      if (!hasSearch) return true
+
       const searchText =
         `${data.time || ''} ${data.type} ${data.payload}`.toLowerCase()
-
-      const matchesSearch = match(searchText)
-
-      return (
-        (logState == 'all' ? true : data.type.includes(logState)) &&
-        matchesSearch
-      )
+      return match(searchText)
     })
-  }, [logData, logState, match])
-
-  const filteredLogs = useMemo(
-    () => (isDescending ? [...filterLogs].reverse() : filterLogs),
-    [filterLogs, isDescending],
-  )
+  }, [logData, logState, match, searchState.text])
 
   const scrollRef = useRef({ isNearBottom: true })
   const virtuosoRef = useRef<VirtualListHandle>(null)
 
+  const handleScroll = useCallback((event: Event) => {
+    const element = event.currentTarget as HTMLDivElement
+    scrollRef.current.isNearBottom =
+      element.scrollHeight - element.scrollTop - element.clientHeight <= 20
+  }, [])
+
   useEffect(() => {
     if (!isDescending && scrollRef.current.isNearBottom) {
-      virtuosoRef.current?.scrollToIndex(filteredLogs.length - 1, {
+      virtuosoRef.current?.scrollToIndex(filterLogs.length - 1, {
         behavior: 'smooth',
       })
     }
-  }, [isDescending, filteredLogs.length])
+  }, [isDescending, filterLogs.length])
 
   const handleLogLevelChange = (newLevel: LogFilter) => {
     setClashLog((pre) => ({ ...pre!, logFilter: newLevel }))
@@ -192,29 +191,24 @@ const LogPage = () => {
           }}
         >
           <BaseSearchBox
-            onSearch={(matcher, state) => {
-              setMatch(() => matcher)
-              setSearchState(state)
-            }}
+            defaultValue={searchState.text}
+            {...searchState}
+            onSearch={onSearch}
           />
         </Box>
 
-        {filteredLogs.length > 0 ? (
+        {filterLogs.length > 0 ? (
           <VirtualList
             ref={virtuosoRef}
-            count={filteredLogs.length}
+            count={filterLogs.length}
             estimateSize={50}
             renderItem={(i) => (
-              <LogItem value={filteredLogs[i]} searchState={searchState} />
+              <LogItem
+                value={filterLogs[isDescending ? filterLogs.length - 1 - i : i]}
+                searchState={searchState}
+              />
             )}
-            onScroll={(event) => {
-              const element = event.currentTarget as HTMLDivElement
-              scrollRef.current.isNearBottom =
-                element.scrollHeight -
-                  element.scrollTop -
-                  element.clientHeight <=
-                20
-            }}
+            onScroll={handleScroll}
             style={{
               flex: 1,
               background: 'var(--glass-bg)',

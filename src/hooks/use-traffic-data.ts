@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { MihomoWebSocket, Traffic } from 'tauri-plugin-mihomo-api'
+import { MihomoWebSocket, type Traffic } from 'tauri-plugin-mihomo-api'
 
 import {
   getTrafficConnected,
@@ -43,37 +43,21 @@ export const useTrafficData = (options?: { enabled?: boolean }) => {
   const {
     graphData: { appendData },
   } = useTrafficMonitorEnhanced({ subscribe: false, enabled })
-  const { response, refresh } = useMihomoWsSubscription<ITrafficItem>({
-    storageKey: 'mihomo_traffic_date',
-    buildSubscriptKey: (date) => (enabled ? `getClashTraffic-${date}` : null),
+  const { response, refresh } = useMihomoWsSubscription<ITrafficItem, Traffic>({
+    subscriptionKey: enabled ? 'getClashTraffic' : null,
     fallbackData: FALLBACK_TRAFFIC,
     connect: () => MihomoWebSocket.connect_traffic(),
     throttleMs: 200,
-    setupHandlers: ({ next, scheduleReconnect }) => ({
+    setupHandlers: ({ next }) => ({
       handleMessage: (data) => {
-        if (data.startsWith('Websocket error')) {
+        if (!isTrafficSample(data)) {
           setTrafficConnected(false)
-          next(data, FALLBACK_TRAFFIC)
-          void scheduleReconnect()
           return
         }
-
-        try {
-          const parsed = JSON.parse(data) as Traffic
-          if (!isTrafficSample(parsed)) {
-            setTrafficConnected(false)
-            return
-          }
-          setTrafficConnected(true)
-          if (shouldSkipDuplicateTraffic(parsed)) {
-            return
-          }
-          appendData(parsed)
-          next(null, parsed)
-        } catch (error) {
-          setTrafficConnected(false)
-          next(error, FALLBACK_TRAFFIC)
-        }
+        setTrafficConnected(true)
+        if (shouldSkipDuplicateTraffic(data)) return
+        appendData(data)
+        next(data)
       },
     }),
   })

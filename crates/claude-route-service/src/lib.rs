@@ -42,28 +42,12 @@ pub use core::{CoreWatchdogTestConfig, set_core_watchdog_config_for_tests};
 #[cfg(feature = "client")]
 pub use client::*;
 
-#[cfg(all(target_os = "macos", not(feature = "test"), not(feature = "development-channel")))]
+#[cfg(all(target_os = "macos", not(feature = "test")))]
 pub static IPC_PATH: &str = "/var/run/claude-route-service/service.sock";
-#[cfg(all(target_os = "macos", not(feature = "test"), feature = "development-channel"))]
-pub static IPC_PATH: &str = "/var/run/claude-route-service-dev/service.sock";
-#[cfg(all(
-    unix,
-    not(target_os = "macos"),
-    not(feature = "test"),
-    not(feature = "development-channel")
-))]
+#[cfg(all(unix, not(target_os = "macos"), not(feature = "test")))]
 pub static IPC_PATH: &str = "/run/claude-route-service/service.sock";
-#[cfg(all(
-    unix,
-    not(target_os = "macos"),
-    not(feature = "test"),
-    feature = "development-channel"
-))]
-pub static IPC_PATH: &str = "/run/claude-route-service-dev/service.sock";
-#[cfg(all(windows, not(feature = "test"), not(feature = "development-channel")))]
+#[cfg(all(windows, not(feature = "test")))]
 pub static IPC_PATH: &str = r"\\.\pipe\claude-route-service";
-#[cfg(all(windows, not(feature = "test"), feature = "development-channel"))]
-pub static IPC_PATH: &str = r"\\.\pipe\claude-route-service-dev";
 
 #[cfg(all(feature = "test", unix))]
 pub static IPC_PATH: &str = "/tmp/claude-route-service-ipc-test/service.sock";

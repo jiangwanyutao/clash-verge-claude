@@ -1,5 +1,5 @@
 import { Box, Typography, useTheme } from '@mui/material'
-import React, { forwardRef, ReactNode } from 'react'
+import { forwardRef, ReactNode } from 'react'
 
 // 首页三列时卡片约 200px，此宽度以下收紧卡内留白与控件
 export const NARROW_CARD = '@container home-card (max-width: 260px)'

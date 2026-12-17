@@ -52,15 +52,12 @@ impl RunStateEnv for RealEnv {
                     .replacen("verge-mihomo", "claude-mihomo", 1),
                 std::env::consts::EXE_SUFFIX
             );
-            let status = clash_verge_service_ipc::inspect_installation(&[clash_verge_service_ipc::CoreRequirement {
-                name: name.clone(),
-                sha256: None,
-            }])
-            .await?;
+            let requirements = [clash_verge_service_ipc::CoreRequirement { name, sha256: None }];
+            let status = clash_verge_service_ipc::inspect_installation(&requirements).await?;
             status
                 .cores
                 .into_iter()
-                .find(|core| core.name == name)
+                .find(|core| core.name == requirements[0].name)
                 .map(|core| core.availability)
         } else {
             None
@@ -100,9 +97,7 @@ impl RunStateEnv for RealEnv {
 
     fn publish(&self, state: &RunState) {
         // Reconciliation must run before the app handle exists and must not block this transition.
-        crate::process::AsyncHandler::spawn(|| async {
-            crate::feat::reconcile_tun_availability().await;
-        });
+        crate::feat::request_tun_reconciliation();
 
         let Some(app_handle) = crate::APP_HANDLE.get() else {
             return;

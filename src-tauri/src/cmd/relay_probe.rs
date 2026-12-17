@@ -39,8 +39,7 @@ fn exit_node(configuration: &str, exit: &str) -> Result<Mapping> {
         document
             .get(key)
             .and_then(Value::as_sequence)
-            .map(|items| items.iter().filter_map(Value::as_mapping).collect::<Vec<_>>())
-            .unwrap_or_default()
+            .map_or_else(Vec::new, |items| items.iter().filter_map(Value::as_mapping).collect())
     };
     let (proxies, groups) = (list("proxies"), list("proxy-groups"));
     let named = |items: &[&Mapping], name: &str| {
