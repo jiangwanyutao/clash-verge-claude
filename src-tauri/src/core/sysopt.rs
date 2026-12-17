@@ -53,11 +53,27 @@ fn owns_proxy_target(expected: &(Sysproxy, Autoproxy), current: &(Sysproxy, Auto
     }
 }
 
-/// The proxy this app applied was replaced or cleared by another app, e.g. the original
-/// Clash Verge resetting the OS proxy on exit.
-fn proxy_taken_over(expected: &(Sysproxy, Autoproxy), current: &(Sysproxy, Autoproxy)) -> bool {
+/// How the proxy this app applied stopped being the OS proxy.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ProxyLoss {
+    /// Nothing is set any more, e.g. Clash Verge Rev clearing the OS proxy when it starts with
+    /// its own switch off, or on exit.
+    Cleared,
+    /// Another app now points the OS proxy elsewhere.
+    Replaced,
+}
+
+fn proxy_loss(expected: &(Sysproxy, Autoproxy), current: &(Sysproxy, Autoproxy)) -> Option<ProxyLoss> {
     let (sys, auto) = expected;
-    (sys.enable || auto.enable) && !owns_proxy_target(expected, current)
+    if !(sys.enable || auto.enable) || owns_proxy_target(expected, current) {
+        return None;
+    }
+    let (current_sys, current_auto) = current;
+    Some(if current_sys.enable || current_auto.enable {
+        ProxyLoss::Replaced
+    } else {
+        ProxyLoss::Cleared
+    })
 }
 
 /// Authoritative OS state after a failed proxy write.
@@ -434,11 +450,11 @@ impl Sysopt {
         let _ = self.update_lock.lock().await;
     }
 
-    /// Whether another app replaced or cleared the proxy this app applied.
-    pub(crate) async fn taken_over_by_another_app(&self) -> bool {
+    /// Whether, and how, another app replaced or cleared the proxy this app applied.
+    pub(crate) async fn proxy_lost(&self) -> Option<ProxyLoss> {
         // A write in flight is not a takeover.
         let Ok(_lock) = self.update_lock.try_lock() else {
-            return false;
+            return None;
         };
         let expected = self.inner_proxy.read().clone();
         let current = tokio::task::spawn_blocking(|| {
@@ -446,7 +462,10 @@ impl Sysopt {
         })
         .await;
         // Failed reads are never evidence of a takeover.
-        matches!(current, Ok(Ok(current)) if proxy_taken_over(&expected, &current))
+        match current {
+            Ok(Ok(current)) => proxy_loss(&expected, &current),
+            _ => None,
+        }
     }
 
     /// init the sysproxy
@@ -622,7 +641,8 @@ impl Sysopt {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn a_cleared_or_replaced_proxy_counts_as_taken_over_only_after_this_app_applied_it() {
+    fn a_cleared_proxy_is_told_apart_from_one_replaced_by_another_client() {
+        use super::{ProxyLoss, proxy_loss};
         let mut ours = (sysproxy::Sysproxy::default(), sysproxy::Autoproxy::default());
         ours.0.host = "127.0.0.1".into();
         ours.0.port = 17897;
@@ -633,12 +653,12 @@ mod tests {
         original.0.port = 7897;
 
         // Nothing applied yet: another client's proxy is not a takeover.
-        assert!(!super::proxy_taken_over(&ours, &original));
+        assert_eq!(proxy_loss(&ours, &original), None);
 
         ours.0.enable = true;
-        assert!(super::proxy_taken_over(&ours, &cleared));
-        assert!(super::proxy_taken_over(&ours, &original));
-        assert!(!super::proxy_taken_over(&ours, &ours.clone()));
+        assert_eq!(proxy_loss(&ours, &cleared), Some(ProxyLoss::Cleared));
+        assert_eq!(proxy_loss(&ours, &original), Some(ProxyLoss::Replaced));
+        assert_eq!(proxy_loss(&ours, &ours.clone()), None);
     }
 
     #[test]

@@ -5,7 +5,7 @@ use crate::{
         handle,
         notification::{self, FailedOperation},
         proxy_control,
-        sysopt::Sysopt,
+        sysopt::{ProxyLoss, Sysopt},
     },
     process::AsyncHandler,
     utils::{
@@ -59,19 +59,36 @@ pub async fn toggle_system_proxy() -> Option<bool> {
 
 const TAKEOVER_POLL: std::time::Duration = std::time::Duration::from_secs(10);
 
-/// Windows does not signal proxy changes, so poll. Detection only turns this app's switch off
-/// through the ownership-checked reset; it never re-applies, so it cannot fight another app.
+/// Windows does not signal proxy changes, so poll. A cleared proxy is applied again, since no
+/// other app holds it; a proxy another app replaced only turns this app's switch off, through the
+/// ownership-checked reset, so the two apps never fight over it.
 pub fn watch_system_proxy_takeover() {
     AsyncHandler::spawn(|| async {
         loop {
             tokio::time::sleep(TAKEOVER_POLL).await;
-            if !Sysopt::global().taken_over_by_another_app().await {
-                continue;
+            match Sysopt::global().proxy_lost().await {
+                None => continue,
+                Some(ProxyLoss::Cleared) => {
+                    logging!(
+                        info,
+                        Type::ProxyMode,
+                        "another app cleared the system proxy; applying this app's proxy again"
+                    );
+                    if let Err(err) = proxy_control::apply().await {
+                        logging!(
+                            error,
+                            Type::ProxyMode,
+                            "failed to apply the cleared system proxy again: {err:#}"
+                        );
+                    }
+                    continue;
+                }
+                Some(ProxyLoss::Replaced) => {}
             }
             logging!(
                 warn,
                 Type::ProxyMode,
-                "another app changed or cleared the system proxy; turning this app's switch off"
+                "another app replaced the system proxy; turning this app's switch off"
             );
             notify_event(NotificationEvent::SystemProxyTakenOver).await;
             let patch = IVerge {
