@@ -19,6 +19,16 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.9.1
+
+<details>
+<summary><strong> 🐞 修复问题 </strong></summary>
+
+- 修复打开原版 Clash Verge 后，Claude Route 的系统代理被误判为被抢占而自动关闭
+- 修复左下角专用分流网速达到 MB/s 时换行显示
+
+</details>
+
 ## v2.9.0
 
 <details>
