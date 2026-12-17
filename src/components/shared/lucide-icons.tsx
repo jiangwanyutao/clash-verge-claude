@@ -10,7 +10,6 @@ import {
   ArrowUpToLine as LucideArrowUpToLine,
   Blocks as LucideBlocks,
   Boxes as LucideBoxes,
-  Bug as LucideBug,
   Calendar as LucideCalendar,
   CaseSensitive as LucideCaseSensitive,
   Check as LucideCheck,
@@ -127,7 +126,6 @@ export const ArrowDropDown = wrap(LucideChevronDown)
 export const ArrowUpwardRounded = wrap(LucideArrowUp)
 export const BlocksOutlined = wrap(LucideBlocks)
 export const BoxesOutlined = wrap(LucideBoxes)
-export const BugReportRounded = wrap(LucideBug)
 export const CancelOutlined = wrap(LucideCircleX)
 export const CaseSensitiveRounded = wrap(LucideCaseSensitive)
 export const CheckBoxOutlineBlankRounded = wrap(LucideSquare)
