@@ -21,6 +21,15 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.10.1
+
+<details>
+<summary><strong> 🚀 优化改进 </strong></summary>
+
+- 优化 Claude 默认分流规则：补充 Sentry、Persona 验证、Google 地图和 Anthropic IPv6 网段
+
+</details>
+
 ## v2.10.0
 
 - **合并上游 Clash Verge Rev v2.6.0 的修复与新功能**

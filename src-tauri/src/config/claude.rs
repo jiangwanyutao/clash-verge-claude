@@ -561,17 +561,22 @@ pub fn default_service_rules(service: &str) -> Result<Vec<String>> {
         .collect())
 }
 
-// CleanIP Claude rules, reviewed 2026-11-25. This is a versioned snapshot, not a remote executable script.
+// CleanIP Claude rules, reviewed 2026-12-17. This is a versioned snapshot, not a remote executable script.
 fn claude_rules() -> Vec<Value> {
-    let domains = "claude.ai,anthropic.com,claude.com,claudeusercontent.com,claude.app,claudemcpcontent.com,clau.de,intercom.io,intercomcdn.com,intercomassets.com,intercom-messenger.com,us5.datadoghq.com,browser-intake-us5-datadoghq.com,r.stripe.com,us.sentry.io,siftscience.com,fcmtoken.googleapis.com,claudemcpclient.com,servd-anthropic-website.b-cdn.net,anthropic.auth0.com,anthropic-com.ghost.io,anthropic.com.cdn.cloudflare.net,claude.dev,claude.site,claudeacademy.com,claude.new,ant.dev,anthropic.team,antspace.dev,chatbotclaude.com,claudepages.dev,claudestudio.com,hcaptcha.com,challenges.cloudflare.com,withpersona.com,yoti.com,statsigapi.net,usefathom.com";
+    let domains = "claude.ai,anthropic.com,claude.com,claudeusercontent.com,claude.app,claudemcpcontent.com,clau.de,intercom.io,intercomcdn.com,intercomassets.com,intercom-messenger.com,us5.datadoghq.com,browser-intake-us5-datadoghq.com,r.stripe.com,sentry.io,siftscience.com,fcmtoken.googleapis.com,claudemcpclient.com,servd-anthropic-website.b-cdn.net,anthropic.auth0.com,anthropic-com.ghost.io,anthropic.com.cdn.cloudflare.net,claude.dev,claude.site,claudeacademy.com,claude.new,ant.dev,anthropic.team,antspace.dev,chatbotclaude.com,claudepages.dev,claudestudio.com,hcaptcha.com,challenges.cloudflare.com,withpersona.com,frompersona.com";
+    let more_domains = "yoti.com,statsigapi.net,usefathom.com";
+    let domain_rule = |domain: &str| format!("DOMAIN-SUFFIX,{domain},{GROUP}").into();
     domains
         .split(',')
-        .map(|domain| format!("DOMAIN-SUFFIX,{domain},{GROUP}").into())
+        .map(domain_rule)
+        .chain([format!("DOMAIN,maps.googleapis.com,{GROUP}").into()])
+        .chain(more_domains.split(',').map(domain_rule))
         .chain(
             ["34.8.0.0/16", "160.79.104.0/21", "153.61.208.0/20", "153.61.224.0/22"]
                 .into_iter()
                 .map(|cidr| format!("IP-CIDR,{cidr},{GROUP},no-resolve").into()),
         )
+        .chain([format!("IP-CIDR6,2607:6bc0::/32,{GROUP},no-resolve").into()])
         .collect()
 }
 
@@ -599,6 +604,9 @@ mod tests {
             Some("DOMAIN-SUFFIX,claude.ai,REJECT")
         );
         assert!(default_service_rules("Claude")?.contains(&"DOMAIN-SUFFIX,claude.ai".to_string()));
+        // Defaults are shown in the editor; saving them unchanged must pass custom-rule validation.
+        let defaults = default_service_rules("Claude")?;
+        assert_eq!(custom_rules(&defaults, GROUP)?, claude_rules());
         Ok(())
     }
 
@@ -679,14 +687,14 @@ mod tests {
         settings.enabled = false;
         let blocked = settings.apply(original.clone())?;
         let rules = blocked["rules"].as_sequence().unwrap();
-        assert_eq!(rules.len(), 44);
+        assert_eq!(rules.len(), 47);
         assert!(
-            rules[..42].iter().all(
+            rules[..45].iter().all(
                 |r| r.as_str().unwrap().ends_with(",REJECT") || r.as_str().unwrap().ends_with(",REJECT,no-resolve")
             )
         );
         assert_eq!(rules[0].as_str(), Some("DOMAIN-SUFFIX,claude.ai,REJECT"));
-        assert_eq!(rules[42].as_str(), Some("DOMAIN-SUFFIX,intranet.test,DIRECT"));
+        assert_eq!(rules[45].as_str(), Some("DOMAIN-SUFFIX,intranet.test,DIRECT"));
         assert!(blocked.get("proxy-groups").is_none());
         assert!(
             ClaudeRouting::default().apply(Mapping::new())?["rules"][0].as_str()
@@ -695,9 +703,9 @@ mod tests {
         settings.enabled = true;
         let generated = settings.apply(original)?;
         let rules = generated["rules"].as_sequence().unwrap();
-        assert_eq!(rules.len(), 44);
+        assert_eq!(rules.len(), 47);
         assert_eq!(rules[0].as_str(), Some("DOMAIN-SUFFIX,claude.ai,Claude-Verge"));
-        assert_eq!(rules[42].as_str(), Some("DOMAIN-SUFFIX,intranet.test,DIRECT"));
+        assert_eq!(rules[45].as_str(), Some("DOMAIN-SUFFIX,intranet.test,DIRECT"));
         assert_eq!(
             generated["proxy-groups"][0]["proxies"][0].as_str(),
             Some("Claude-Verge:US")
