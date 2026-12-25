@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Claude Route · 首页当前节点卡片（小窗口）设计稿</title>
+<style>
+  :root {
+    --fg: 15 23 42; --sub: 71 85 105; --primary: 37 99 235;
+    --ok: 22 163 74; --warn: 217 119 6; --bad: 220 38 38;
+    --win: rgba(246, 248, 252, .52); --glass: rgba(255, 255, 255, .52); --glass-strong: rgba(255, 255, 255, .86);
+    --edge: rgba(255, 255, 255, .7); --hair: rgba(15, 23, 42, .08); --muted: rgba(15, 23, 42, .05);
+    --shine: rgba(255, 255, 255, .85);
+    /* 卡片内的 backdrop-filter 不会再模糊一次下层内容，菜单需要接近不透明才能保证文字可读 */
+    --menu-bg: rgba(250, 251, 254, .97);
+    --r-window: 16px; --r-card: 14px; --r-control: 10px;
+    --font: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  }
+  :root.dark {
+    --fg: 241 245 249; --sub: 148 163 184; --primary: 96 150 255;
+    --ok: 52 211 153; --warn: 251 191 36; --bad: 248 113 113;
+    --win: rgba(14, 17, 24, .62); --glass: rgba(30, 34, 44, .5); --glass-strong: rgba(40, 46, 60, .94);
+    --edge: rgba(255, 255, 255, .1); --hair: rgba(255, 255, 255, .08); --muted: rgba(255, 255, 255, .05);
+    --shine: rgba(255, 255, 255, .12);
+    --menu-bg: rgba(32, 37, 49, .97);
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: light; }
+  :root.dark { color-scheme: dark; }
+  body {
+    margin: 0; min-height: 100vh; padding: 32px 24px 64px;
+    font-family: var(--font); color: rgb(var(--fg));
+    background:
+      radial-gradient(1200px 700px at 12% 8%, #b9c9e8 0%, transparent 60%),
+      radial-gradient(900px 600px at 88% 30%, #d9c6e6 0%, transparent 60%),
+      radial-gradient(900px 700px at 40% 100%, #a9d2d6 0%, transparent 60%),
+      #9fb0cf;
+  }
+  :root.dark body {
+    background:
+      radial-gradient(1200px 700px at 12% 8%, #1d2a44 0%, transparent 60%),
+      radial-gradient(900px 600px at 88% 30%, #2c2140 0%, transparent 60%),
+      radial-gradient(900px 700px at 40% 100%, #12323a 0%, transparent 60%),
+      #0b0f18;
+  }
+  ::selection { background: rgb(var(--primary) / .22); }
+
+  .doc { max-width: 1400px; margin: 0 auto; }
+  .doc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+  .doc-head h1 { margin: 0 0 6px; font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
+  .doc-head p { margin: 0; max-width: 72ch; font-size: 13.5px; line-height: 1.65; color: rgb(var(--fg) / .78); }
+  .theme-btn {
+    flex-shrink: 0; height: 34px; padding: 0 14px; border-radius: var(--r-control);
+    border: 1px solid var(--edge); background: var(--glass-strong); color: rgb(var(--fg));
+    font: inherit; font-size: 13px; cursor: pointer; box-shadow: inset 0 1px 0 var(--shine);
+  }
+  .theme-btn:focus-visible, .sel:focus-visible, .opt:focus-visible { outline: 2px solid rgb(var(--primary)); outline-offset: 2px; }
+
+  .scene { margin-bottom: 44px; }
+  .scene-title { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; }
+  .scene-title h2 { margin: 0; font-size: 15px; font-weight: 650; }
+  .scene-title span { font-size: 12.5px; color: rgb(var(--fg) / .7); }
+  .scene-row { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+
+  /* 模拟的应用窗口 */
+  .window {
+    position: relative; overflow: visible; border-radius: var(--r-window);
+    background: var(--win); border: 1px solid var(--edge);
+    backdrop-filter: blur(36px) saturate(170%); -webkit-backdrop-filter: blur(36px) saturate(170%);
+    box-shadow: 0 40px 90px -30px rgba(10, 20, 45, .5), inset 0 1px 0 var(--shine);
+  }
+  .titlebar { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 12px; color: rgb(var(--sub)); }
+  .dot { width: 11px; height: 11px; border-radius: 99px; }
+  .shell { display: flex; min-height: 0; }
+  .rail { width: 60px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0 16px; }
+  .rail.wide { width: 200px; align-items: stretch; padding: 4px 10px 16px; }
+  .rail-item { height: 36px; border-radius: var(--r-control); display: flex; align-items: center; justify-content: center; gap: 10px; color: rgb(var(--sub)); font-size: 13px; }
+  .rail.wide .rail-item { justify-content: flex-start; padding: 0 10px; }
+  .rail-item.on { background: var(--glass-strong); color: rgb(var(--fg)); box-shadow: 0 1px 2px rgba(15,23,42,.08), inset 0 1px 0 var(--shine); }
+  .rail-item.on svg { color: rgb(var(--primary)); }
+  .rail-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .rail:not(.wide) .rail-item { width: 40px; }
+  .rail:not(.wide) .rail-item span { display: none; }
+
+  .content {
+    flex: 1; min-width: 0; min-height: 690px; padding: 16px; border-top-left-radius: var(--r-window);
+    border-left: 1px solid var(--hair); border-top: 1px solid var(--hair);
+    container: home-grid / inline-size;
+  }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+  .cell { grid-column: span 12; min-width: 0; }
+  /* 卡片的 backdrop-filter 会各自形成层叠上下文，节点卡片要压在后面的卡片之上，展开的菜单才不被遮住 */
+  .cell.proxy { position: relative; z-index: 2; }
+  /* 节点卡片：内容区不到 1100px 时独占一行；更宽时才回到三张卡片并排 */
+  @container home-grid (min-width: 540px) { .cell.small { grid-column: span 6; } }
+  @container home-grid (min-width: 1100px) { .cell.proxy, .cell.small { grid-column: span 4; } }
+
+  .card {
+    border-radius: var(--r-card); padding: 14px 16px 16px;
+    background: var(--glass); border: 1px solid var(--edge);
+    backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%);
+    box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.22), inset 0 1px 0 var(--shine);
+    container: proxy-card / inline-size;
+  }
+  .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .card-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: rgb(var(--primary) / .12); color: rgb(var(--primary)); flex-shrink: 0; }
+  .card-icon svg { width: 17px; height: 17px; }
+  .card-title { font-size: 14.5px; font-weight: 650; flex: 1; min-width: 0; }
+  .ghost-btn {
+    height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--hair);
+    background: transparent; color: rgb(var(--fg)); font: inherit; font-size: 12.5px;
+    display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap;
+  }
+  .ghost-btn svg { width: 15px; height: 15px; }
+  .icon-btn { width: 30px; padding: 0; justify-content: center; }
+
+  /* 当前节点：名称最多两行，不再单行截断 */
+  .now {
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin-bottom: 16px;
+    border-radius: var(--r-control); background: rgb(var(--primary) / .06); border: 1px solid rgb(var(--primary) / .14);
+  }
+  .now-main { flex: 1; min-width: 0; }
+  .now-name {
+    font-size: 15px; font-weight: 600; line-height: 1.35;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+  }
+  .now-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: rgb(var(--sub)); }
+  .chip { height: 20px; padding: 0 8px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 11.5px; border: 1px solid var(--hair); color: rgb(var(--fg) / .8); }
+  .delay { font-variant-numeric: tabular-nums; font-weight: 600; flex-shrink: 0; height: 22px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 12px; }
+  .delay.ok { color: rgb(var(--ok)); background: rgb(var(--ok) / .12); }
+  .delay.warn { color: rgb(var(--warn)); background: rgb(var(--warn) / .14); }
+  .delay.bad { color: rgb(var(--bad)); background: rgb(var(--bad) / .12); }
+  .delay.none { color: rgb(var(--sub)); background: var(--muted); }
+
+  /* 层级下拉框：卡片宽度不到 460px 时一律上下排列，不再挤在同一行 */
+  .levels { display: flex; flex-direction: column; gap: 12px; }
+  .level-row { display: flex; flex-direction: column; gap: 12px; }
+  @container proxy-card (min-width: 460px) { .level-row { flex-direction: row; } .level-row > * { flex: 1; min-width: 0; } }
+
+  .field { position: relative; }
+  .field-label { display: block; margin: 0 0 5px 2px; font-size: 12px; line-height: 16px; color: rgb(var(--sub)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sel {
+    width: 100%; min-height: 44px; padding: 9px 10px 8px 14px; border-radius: var(--r-control);
+    border: 1px solid rgb(var(--fg) / .2); background: var(--glass-strong); color: rgb(var(--fg));
+    font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 8px;
+    box-shadow: inset 0 1px 0 var(--shine);
+  }
+  .sel:hover { border-color: rgb(var(--fg) / .45); }
+  .sel[aria-expanded="true"] { border-color: rgb(var(--primary)); box-shadow: 0 0 0 1px rgb(var(--primary)), inset 0 1px 0 var(--shine); }
+  .sel-value {
+    flex: 1; min-width: 0; font-size: 14px; line-height: 1.35;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+  }
+  .sel-aside { flex-shrink: 0; font-size: 12px; color: rgb(var(--sub)); font-variant-numeric: tabular-nums; }
+  .sel svg { width: 18px; height: 18px; flex-shrink: 0; color: rgb(var(--sub)); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+  .sel[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+  /* 展开的选项列表：宽度不跟随按钮，至少 340px，最多到窗口内容区右边缘 */
+  .menu {
+    position: absolute; top: calc(100% + 6px); left: 0; z-index: 20;
+    width: max(100%, 340px); max-width: var(--menu-max, 520px); max-height: 336px; overflow: auto;
+    padding: 6px; border-radius: 12px; background: var(--menu-bg); border: 1px solid var(--edge);
+    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 18px 40px -16px rgba(10, 20, 45, .45), 0 2px 6px rgba(10,20,45,.08), inset 0 1px 0 var(--shine);
+    transform-origin: top left; animation: menu-in .18s cubic-bezier(.2,.8,.2,1);
+  }
+  .menu[hidden] { display: none; }
+  .menu.align-end { left: auto; right: 0; transform-origin: top right; }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .menu { animation: none; } .sel svg { transition: none; } }
+  .menu::-webkit-scrollbar { width: 8px; }
+  .menu::-webkit-scrollbar-thumb { background: var(--hair); border-radius: 8px; }
+
+  .opt {
+    width: 100%; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+    padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: rgb(var(--fg));
+    font: inherit; text-align: left; cursor: pointer;
+  }
+  .opt:hover { background: var(--muted); }
+  .opt[aria-selected="true"] { background: rgb(var(--primary) / .1); }
+  .opt-check { width: 16px; height: 16px; color: rgb(var(--primary)); visibility: hidden; }
+  .opt[aria-selected="true"] .opt-check { visibility: visible; }
+  .opt-name { font-size: 13.5px; line-height: 1.38; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .opt-sub { display: block; margin-top: 2px; font-size: 11.5px; color: rgb(var(--sub)); }
+  .opt-end { display: flex; align-items: center; gap: 8px; }
+  .opt-sep { height: 1px; margin: 6px 8px; background: var(--hair); }
+  .opt-group { padding: 6px 10px 4px; font-size: 11.5px; color: rgb(var(--sub)); }
+
+  .stub-line { height: 10px; border-radius: 6px; background: var(--muted); margin-top: 10px; }
+  .seg { display: flex; padding: 3px; gap: 3px; border-radius: var(--r-control); background: var(--muted); }
+  .seg span { flex: 1; height: 30px; display: grid; place-items: center; border-radius: 8px; font-size: 12.5px; color: rgb(var(--sub)); }
+  .seg span.on { background: var(--glass-strong); color: rgb(var(--fg)); box-shadow: 0 1px 3px rgba(15,23,42,.12), inset 0 1px 0 var(--shine); }
+
+  /* 现状对照：按钮宽度、单行截断、菜单与按钮同宽 */
+  .legacy .sel { min-height: 40px; height: 40px; }
+  .legacy .sel-value { display: block; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: unset; }
+  .legacy .now-name { display: block; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: unset; }
+  .legacy .level-row { flex-direction: row !important; }
+  .legacy .level-row > * { flex: 1; min-width: 0; }
+  .legacy .menu { width: 100%; }
+  .legacy .opt-name { display: block; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: unset; }
+  .legacy .cell.proxy { grid-column: span 4; }
+  .legacy .cell.small { grid-column: span 4; }
+
+  .notes { margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .note { border-radius: var(--r-card); padding: 14px 16px; background: var(--glass); border: 1px solid var(--edge); font-size: 13px; line-height: 1.65; box-shadow: inset 0 1px 0 var(--shine); }
+  .note h3 { margin: 0 0 6px; font-size: 13.5px; font-weight: 650; }
+  .note p { margin: 0; color: rgb(var(--fg) / .82); }
+  .note code { font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--muted); }
+</style>
+</head>
+<body>
+<div class="doc">
+  <header class="doc-head">
+    <div>
+      <h1>首页「当前节点」卡片 · 小窗口设计稿</h1>
+      <p>小窗口时节点名称看不全，原因有三处：节点卡片在内容区 620px 以上只占三分之一宽；层级超过两级时前面的下拉框挤在同一行；展开的选项列表宽度等于按钮宽度，名称只能单行截断。下面三个场景里的卡片是同一份样式，只是窗口宽度不同；点下拉框可以展开选项列表，按 Esc 收起。</p>
+    </div>
+    <button class="theme-btn" id="theme" type="button">切换深色</button>
+  </header>
+
+  <section class="scene">
+    <div class="scene-title"><h2>现状 · 小窗口 900px</h2><span>侧栏收起，三张卡片并排，节点卡片只有约 250px 宽</span></div>
+    <div class="scene-row legacy">
+      <div class="window" style="width:900px">
+        <div class="titlebar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span style="margin-left:8px">首页</span></div>
+        <div class="shell">
+          <nav class="rail" data-rail></nav>
+          <main class="content"><div class="grid" data-home data-open="leaf" data-legacy></div></main>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene">
+    <div class="scene-title"><h2>新方案 · 小窗口 760px</h2><span>节点卡片独占一行，下拉框上下排列，名称最多两行；选项列表展开后至少 340px 宽</span></div>
+    <div class="scene-row">
+      <div class="window" style="width:760px">
+        <div class="titlebar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span style="margin-left:8px">首页</span></div>
+        <div class="shell">
+          <nav class="rail" data-rail></nav>
+          <main class="content"><div class="grid" data-home data-open="leaf"></div></main>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene">
+    <div class="scene-title"><h2>新方案 · 更窄的小窗口 480px</h2><span>卡片只有约 380px 宽时，选项列表按内容区宽度收窄，名称换行显示</span></div>
+    <div class="scene-row">
+      <div class="window" style="width:480px">
+        <div class="titlebar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span style="margin-left:8px">首页</span></div>
+        <div class="shell">
+          <nav class="rail" data-rail></nav>
+          <main class="content"><div class="grid" data-home data-open="group"></div></main>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene">
+    <div class="scene-title"><h2>新方案 · 宽窗口 1400px</h2><span>内容区超过 1100px 才回到三张卡片并排，此时节点卡片约 370px 宽</span></div>
+    <div class="scene-row">
+      <div class="window" style="width:1400px">
+        <div class="titlebar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span style="margin-left:8px">首页</span></div>
+        <div class="shell">
+          <nav class="rail wide" data-rail></nav>
+          <main class="content" style="min-height:800px"><div class="grid" data-home data-open="leaf"></div></main>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes" aria-label="改动说明">
+    <div class="note"><h3>卡片宽度</h3><p><code>home.tsx</code> 的 <code>renderCard</code>：节点卡片在内容区 1100px 以下占满 12 列，模式和网络两张卡片在 540px 以上各占 6 列；1100px 以上三张卡片各占 4 列。</p></div>
+    <div class="note"><h3>收起状态</h3><p><code>levelRows</code> 改成按卡片宽度决定：卡片不到 460px 时每级下拉框各占一行。下拉框最小高度 44px，名称最多两行，当前节点标题同样最多两行，鼠标悬停显示完整名称。</p></div>
+    <div class="note"><h3>展开列表</h3><p><code>proxyMenuModifiers</code> 里的 <code>menuSize</code>：宽度取按钮宽度和 340px 中较大的一个，再限制在窗口宽度减去两侧 12px 以内；右侧放不下时向左对齐按钮右边缘。选项名称最多两行，类型和延迟放在右侧，延迟数字等宽。</p></div>
+  </section>
+</div>
+
+<script>
+const ICON = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  route: '<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  right: '<path d="m9 6 6 6-6 6"/>',
+  check: '<path d="m5 12 4.5 4.5L19 7"/>',
+  bolt: '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>',
+  mode: '<path d="M4 6h16M4 12h10M4 18h6"/>',
+  wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>',
+}
+const svg = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`
+
+const NAV = [['home', '首页'], ['globe', '代理'], ['file', '订阅'], ['link', '连接'], ['route', '规则'], ['gear', '设置']]
+document.querySelectorAll('[data-rail]').forEach((rail) => {
+  rail.innerHTML = NAV.map(([i, t], idx) => `<div class="rail-item${idx === 0 ? ' on' : ''}">${svg(i)}<span>${t}</span></div>`).join('')
+})
+
+const GROUPS = [
+  { name: '🚀 节点选择', aside: '4 条规则' },
+  { name: '🤖 AI 服务', aside: '138 条规则' },
+  { name: '💻 开发服务', aside: '24 条规则' },
+  { name: '🎯 全球直连', aside: '52 条规则' },
+  { name: '🐟 漏网之鱼', aside: '兜底' },
+]
+const MIDDLE = [
+  { name: '⚡ 马来西亚-智能切换', type: 'Fallback', delay: 182 },
+  { name: '🏠 美国住宅', type: 'Selector', delay: 236 },
+  { name: '🌐 美国静态ISP-洛杉矶', type: 'Fallback', delay: 214 },
+  { name: '🌐 日本静态ISP-东京', type: 'Fallback', delay: 96 },
+  { name: '🌐 南非静态ISP-约堡', type: 'Fallback', delay: 401 },
+  { name: 'DIRECT', type: 'Direct', delay: null },
+]
+const LEAF = [
+  { name: '⚡ 美国住宅-CF自动优选', type: 'URLTest', delay: 228 },
+  { name: '美国住宅-CF优选1(iCook)', type: 'VLESS', delay: 241 },
+  { name: '美国住宅-CF优选2(Time)', type: 'VLESS', delay: 252 },
+  { name: '美国住宅-CF优选3(Shopify)', type: 'VLESS', delay: 228 },
+  { name: '美国住宅-CF优选4(WTO)', type: 'VLESS', delay: 312 },
+  { name: '美国住宅-CF优选5(162段)', type: 'VLESS', delay: 0 },
+  { name: 'Relay·香港307 中继 IDC → 美国住宅-CDN直连', type: 'VLESS', delay: 389 },
+  { name: '🏠 美国住宅-TCP443专线（Verizon 加州 Moreno Valley 住宅宽带）', type: 'VLESS', delay: 236 },
+]
+const delayClass = (d) => (d == null ? 'none' : d === 0 ? 'bad' : d < 250 ? 'ok' : d < 400 ? 'warn' : 'bad')
+const delayText = (d) => (d == null ? '—' : d === 0 ? '超时' : `${d} ms`)
+
+const field = (id, label, value, aside, options, selected) => `
+  <div class="field" data-field="${id}">
+    <span class="field-label">${label}</span>
+    <button class="sel" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" title="${value}">
+      <span class="sel-value">${value}</span>${aside ? `<span class="sel-aside">${aside}</span>` : ''}${svg('down')}
+    </button>
+    <div class="menu" role="listbox" hidden>${options(selected)}</div>
+  </div>`
+
+const groupOptions = (sel) => GROUPS.map((g) => `
+  <button class="opt" type="button" role="option" aria-selected="${g.name === sel}">
+    <svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON.check}</svg>
+    <span class="opt-name">${g.name}</span><span class="opt-end"><span class="sel-aside">${g.aside}</span></span>
+  </button>`).join('')
+
+const nodeOptions = (list) => (sel) => list.map((n) => `
+  <button class="opt" type="button" role="option" aria-selected="${n.name === sel}" title="${n.name}">
+    <svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON.check}</svg>
+    <span><span class="opt-name">${n.name}</span><span class="opt-sub">${n.type}</span></span>
+    <span class="opt-end"><span class="delay ${delayClass(n.delay)}">${delayText(n.delay)}</span></span>
+  </button>`).join('')
+
+const proxyCard = () => {
+  const leaf = LEAF[7]
+  return `
+  <article class="card" aria-label="当前节点">
+    <div class="card-head">
+      <span class="card-icon">${svg('bolt')}</span>
+      <span class="card-title">当前节点</span>
+      <button class="ghost-btn icon-btn" type="button" aria-label="检测延迟">${svg('wifi')}</button>
+      <button class="ghost-btn" type="button">代理${svg('right')}</button>
+    </div>
+    <div class="now">
+      <div class="now-main">
+        <div class="now-name" title="${leaf.name}">${leaf.name}</div>
+        <div class="now-meta"><span>${leaf.type}</span><span class="chip">UDP</span><span class="chip">XUDP</span></div>
+      </div>
+      <span class="delay ok">${leaf.delay} ms</span>
+    </div>
+    <div class="levels">
+      <div class="level-row">
+        ${field('group', '规则出口', '🤖 AI 服务', '138 条规则', groupOptions, '🤖 AI 服务')}
+        ${field('mid', '🤖 AI 服务', '🏠 美国住宅', '', nodeOptions(MIDDLE), '🏠 美国住宅')}
+      </div>
+      <div class="level-row">
+        ${field('leaf', '🏠 美国住宅', leaf.name, '', nodeOptions(LEAF), leaf.name)}
+      </div>
+    </div>
+  </article>`
+}
+
+const smallCard = (title, icon, body) => `
+  <article class="card" aria-label="${title}">
+    <div class="card-head"><span class="card-icon">${svg(icon)}</span><span class="card-title">${title}</span></div>
+    ${body}
+  </article>`
+const modeCard = () => smallCard('代理模式', 'mode', '<div class="seg"><span class="on">规则</span><span>全局</span><span>直连</span></div><div class="stub-line" style="width:80%"></div>')
+const netCard = () => smallCard('网络设置', 'globe', '<div class="stub-line" style="width:90%;margin-top:4px"></div><div class="stub-line" style="width:70%"></div><div class="stub-line" style="width:60%"></div>')
+
+document.querySelectorAll('[data-home]').forEach((grid) => {
+  grid.innerHTML = `<div class="cell proxy">${proxyCard()}</div><div class="cell small">${modeCard()}</div><div class="cell small">${netCard()}</div>`
+})
+
+// 让菜单宽度不超出窗口内容区，右侧放不下时改为右对齐
+const placeMenu = (fieldEl) => {
+  const menu = fieldEl.querySelector('.menu')
+  const content = fieldEl.closest('.content').getBoundingClientRect()
+  const anchor = fieldEl.getBoundingClientRect()
+  const margin = 12
+  const maxWidth = content.width - margin * 2
+  menu.style.setProperty('--menu-max', `${Math.min(520, maxWidth)}px`)
+  if (fieldEl.closest('.legacy')) return
+  menu.classList.remove('align-end')
+  menu.style.left = ''
+  const width = Math.min(Math.max(anchor.width, 340), maxWidth)
+  if (anchor.left + width > content.right - margin) {
+    const shift = anchor.left + width - (content.right - margin)
+    menu.style.left = `${-Math.min(shift, anchor.left - content.left - margin)}px`
+  }
+}
+
+const closeAll = (except) => document.querySelectorAll('.field').forEach((f) => {
+  if (f === except) return
+  f.querySelector('.menu').hidden = true
+  f.querySelector('.sel').setAttribute('aria-expanded', 'false')
+})
+const toggle = (f, open) => {
+  closeAll(f)
+  const menu = f.querySelector('.menu')
+  const btn = f.querySelector('.sel')
+  menu.hidden = !open
+  btn.setAttribute('aria-expanded', String(open))
+  if (open) {
+    placeMenu(f)
+    menu.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const sel = e.target.closest('.sel')
+  if (sel) { const f = sel.closest('.field'); toggle(f, f.querySelector('.menu').hidden); return }
+  const opt = e.target.closest('.opt')
+  if (opt) {
+    const f = opt.closest('.field')
+    f.querySelectorAll('.opt').forEach((o) => o.setAttribute('aria-selected', String(o === opt)))
+    const name = opt.querySelector('.opt-name').textContent
+    f.querySelector('.sel-value').textContent = name
+    f.querySelector('.sel').title = name
+    toggle(f, false)
+    return
+  }
+  if (!e.target.closest('.menu')) closeAll()
+})
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll() })
+
+// 每个场景默认展开一个下拉框，方便直接看到选项列表
+document.querySelectorAll('[data-home]').forEach((grid) => {
+  const f = grid.querySelector(`[data-field="${grid.dataset.open}"]`)
+  if (f) toggle(f, true)
+})
+// closeAll 会关掉其他场景的菜单，这里逐个重新打开
+const reopen = () => document.querySelectorAll('[data-home]').forEach((grid) => {
+  const f = grid.querySelector(`[data-field="${grid.dataset.open}"]`)
+  if (!f) return
+  f.querySelector('.menu').hidden = false
+  f.querySelector('.sel').setAttribute('aria-expanded', 'true')
+  placeMenu(f)
+})
+reopen()
+
+document.getElementById('theme').addEventListener('click', (e) => {
+  const dark = document.documentElement.classList.toggle('dark')
+  e.currentTarget.textContent = dark ? '切换浅色' : '切换深色'
+})
+</script>
+</body>
+</html>

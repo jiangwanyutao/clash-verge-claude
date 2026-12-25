@@ -271,22 +271,39 @@ const HomePage = () => {
   }, [])
 
   const renderCard = useCallback(
-    (cardKey: string, component: React.ReactNode, size: number = 6) => {
+    (
+      cardKey: string,
+      component: React.ReactNode,
+      size: number = 6,
+      spanBelowWide?: 6 | 12,
+    ) => {
       if (!homeCards[cardKey]) return null
 
       // 按内容区宽度而非窗口宽度分列，侧栏展开时窗口断点会误判可用空间
+      // spanBelowWide：内容区不到 1100px 时改用这个列数，节点卡片借此在小窗口独占一行
       return (
         <Box
           key={cardKey}
           sx={{
             gridColumn: 'span 12',
             minWidth: 0,
-            [`@container ${HOME_GRID} (min-width: 540px)`]: {
-              gridColumn: `span ${size >= 8 ? 12 : 6}`,
-            },
-            [`@container ${HOME_GRID} (min-width: 620px)`]: {
-              gridColumn: `span ${size}`,
-            },
+            ...(spanBelowWide
+              ? {
+                  [`@container ${HOME_GRID} (min-width: 540px)`]: {
+                    gridColumn: `span ${spanBelowWide}`,
+                  },
+                  [`@container ${HOME_GRID} (min-width: 1100px)`]: {
+                    gridColumn: `span ${size}`,
+                  },
+                }
+              : {
+                  [`@container ${HOME_GRID} (min-width: 540px)`]: {
+                    gridColumn: `span ${size >= 8 ? 12 : 6}`,
+                  },
+                  [`@container ${HOME_GRID} (min-width: 620px)`]: {
+                    gridColumn: `span ${size}`,
+                  },
+                }),
           }}
         >
           {component}
@@ -298,9 +315,9 @@ const HomePage = () => {
 
   const criticalCards = useMemo(
     () => [
-      renderCard('proxy', <CurrentProxyCard />, 4),
-      renderCard('mode', <ClashModeEnhancedCard />, 4),
-      renderCard('network', <NetworkSettingsCard />, 4),
+      renderCard('proxy', <CurrentProxyCard />, 4, 12),
+      renderCard('mode', <ClashModeEnhancedCard />, 4, 6),
+      renderCard('network', <NetworkSettingsCard />, 4, 6),
     ],
     [renderCard],
   )

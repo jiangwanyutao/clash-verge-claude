@@ -78,6 +78,20 @@ const AUTO_CHECK_DEFAULT_INTERVAL_MINUTES = 5
 const AUTO_CHECK_INITIAL_DELAY_MS = 100
 const PROXY_MENU_MAX_HEIGHT = 500
 const PROXY_MENU_VIEWPORT_MARGIN = 8
+// 小窗口里按钮很窄，菜单至少这么宽才能读全节点名
+const PROXY_MENU_MIN_WIDTH = 340
+const PROXY_MENU_SIDE_MARGIN = 12
+// 卡片窄于这个宽度时，同一行的几级下拉框改为上下排列
+const WIDE_ENOUGH_FOR_SIDE_BY_SIDE = '@container home-card (min-width: 460px)'
+
+// 节点名最多两行，超出部分省略
+const TWO_LINE_CLAMP = {
+  display: '-webkit-box',
+  WebkitBoxOrient: 'vertical',
+  WebkitLineClamp: 2,
+  overflow: 'hidden',
+  overflowWrap: 'anywhere',
+} as const
 
 const proxyMenuModifiers: PopperProps['modifiers'] = [
   {
@@ -87,12 +101,17 @@ const proxyMenuModifiers: PopperProps['modifiers'] = [
     fn: ({ state }) => {
       const popper = state.elements.popper
       const anchor = state.elements.reference.getBoundingClientRect()
-      const viewportHeight = popper.ownerDocument.documentElement.clientHeight
+      const { clientHeight: viewportHeight, clientWidth: viewportWidth } =
+        popper.ownerDocument.documentElement
       // Use the larger side before flip runs so sizing cannot alternate with placement.
       const availableHeight =
         Math.max(anchor.top, viewportHeight - anchor.bottom) -
         PROXY_MENU_VIEWPORT_MARGIN
-      popper.style.width = `${anchor.width}px`
+      const width = Math.min(
+        Math.max(anchor.width, PROXY_MENU_MIN_WIDTH),
+        viewportWidth - PROXY_MENU_SIDE_MARGIN * 2,
+      )
+      popper.style.width = `${width}px`
       popper.style.setProperty(
         '--proxy-menu-max-height',
         `${Math.max(0, Math.min(PROXY_MENU_MAX_HEIGHT, availableHeight))}px`,
@@ -100,6 +119,11 @@ const proxyMenuModifiers: PopperProps['modifiers'] = [
       state.rects.popper.width = popper.offsetWidth
       state.rects.popper.height = popper.offsetHeight
     },
+  },
+  {
+    // 菜单比按钮宽时，右侧放不下就整体左移，两侧各留出边距
+    name: 'preventOverflow',
+    options: { padding: PROXY_MENU_SIDE_MARGIN },
   },
   {
     name: 'showMenu',
@@ -372,7 +396,8 @@ const PersistentSelect = ({
             }}
             sx={{
               width: '100%',
-              height: 40,
+              minHeight: 44,
+              py: 0.75,
               px: 1.75,
               borderRadius: 'inherit',
               justifyContent: 'space-between',
@@ -516,9 +541,14 @@ const ProxyMenuOption = memo(function ProxyMenuOption({
           📌
         </span>
       )}
-      <Typography noWrap sx={{ flex: 1, mr: 1 }}>
-        {option.name}
-      </Typography>
+      <Box sx={{ flex: 1, minWidth: 0, mr: 1 }}>
+        <Typography title={option.name} sx={TWO_LINE_CLAMP}>
+          {option.name}
+        </Typography>
+        <Typography variant="caption" color="text.secondary">
+          {memberDetails(option.member)?.type}
+        </Typography>
+      </Box>
       {!option.disabled && (
         <Chip
           size="small"
@@ -590,11 +620,14 @@ const PersistentProxySelect = ({
             alignItems: 'center',
           }}
         >
-          <Typography noWrap>{selectedName}</Typography>
+          <Typography title={selectedName} sx={{ ...TWO_LINE_CLAMP, mr: 1 }}>
+            {selectedName}
+          </Typography>
           <Chip
             size="small"
             label={delayManager.formatDelay(selectedDelay)}
             color={convertDelayColor(selectedDelay)}
+            sx={{ flexShrink: 0 }}
           />
           {fixedProxyInUsed && (
             <span
@@ -825,7 +858,7 @@ export const CurrentProxyCard = () => {
     }
     return selectedGroup ? resolveChain(proxyView, selectedGroup) : []
   }, [isDirectMode, proxyView, selectedGroup])
-  // A chain deeper than two groups shares one row above the node list so the card stays three rows tall.
+  // A chain deeper than two groups shares one row above the node list on wide cards; narrow cards stack them.
   const levelRows =
     levels.length > 2
       ? [levels.slice(0, -1), levels.slice(-1)]
@@ -1099,9 +1132,8 @@ export const CurrentProxyCard = () => {
             <Box sx={{ minWidth: 0, flex: 1 }}>
               <Typography
                 variant="body1"
-                noWrap
                 title={currentProxy?.name}
-                sx={{ fontWeight: 'medium' }}
+                sx={{ ...TWO_LINE_CLAMP, fontWeight: 'medium' }}
               >
                 {currentProxy?.name ??
                   t('home.components.currentProxy.labels.noActiveNode')}
@@ -1169,7 +1201,10 @@ export const CurrentProxyCard = () => {
               )}
               displayValue={
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Typography noWrap sx={{ minWidth: 0, flex: 1 }}>
+                  <Typography
+                    title={selectedGroupName}
+                    sx={{ ...TWO_LINE_CLAMP, minWidth: 0, flex: 1 }}
+                  >
                     {selectedGroupName}
                   </Typography>
                   {!!selectedEntry?.ruleCount && (
@@ -1201,7 +1236,9 @@ export const CurrentProxyCard = () => {
                       sx={{ gap: 1 }}
                     >
                       <Box sx={{ minWidth: 0, flex: 1 }}>
-                        <Typography noWrap>{group.name}</Typography>
+                        <Typography title={group.name} sx={TWO_LINE_CLAMP}>
+                          {group.name}
+                        </Typography>
                         {activeName && (
                           <Typography
                             noWrap
@@ -1227,7 +1264,18 @@ export const CurrentProxyCard = () => {
               }
             />
             {levelRows.map((row) => (
-              <Box key={row[0].group.name} sx={{ display: 'flex', gap: 1 }}>
+              <Box
+                key={row[0].group.name}
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 1.5,
+                  [WIDE_ENOUGH_FOR_SIDE_BY_SIDE]: {
+                    flexDirection: 'row',
+                    gap: 1,
+                  },
+                }}
+              >
                 {row.map((level) => (
                   <Box key={level.group.name} sx={{ minWidth: 0, flex: 1 }}>
                     <PersistentProxySelect

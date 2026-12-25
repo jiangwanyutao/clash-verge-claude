@@ -536,9 +536,10 @@ fn codex_rules() -> Vec<Value> {
         .collect()
 }
 
-// Hosts the Antigravity CLI contacted in local logs, 2026-12-06. Exact hosts keep other Google traffic on its usual route.
+// Hosts the Antigravity CLI contacted in local logs, 2026-12-24. Sign-in hosts share the exit so login and API calls
+// come from one location; exact hosts keep other Google traffic on its usual route.
 fn antigravity_rules() -> Vec<Value> {
-    "daily-cloudcode-pa.googleapis.com,aicode.googleapis.com,oauth2.googleapis.com,developers.google.com,play.googleapis.com,www.googleapis.com,lh3.googleusercontent.com"
+    "daily-cloudcode-pa.googleapis.com,aicode.googleapis.com,oauth2.googleapis.com,developers.google.com,play.googleapis.com,www.googleapis.com,lh3.googleusercontent.com,accounts.google.com,oauthaccountmanager.googleapis.com"
         .split(',')
         .map(|domain| format!("DOMAIN-SUFFIX,{domain},Antigravity-Verge").into())
         .collect()
@@ -661,6 +662,14 @@ mod tests {
         assert_eq!(
             applied["rules"][0].as_str(),
             Some("DOMAIN-SUFFIX,daily-cloudcode-pa.googleapis.com,Antigravity-Verge")
+        );
+        // Login must leave from the same exit as the API calls it authorizes.
+        assert!(
+            applied["rules"]
+                .as_sequence()
+                .unwrap()
+                .iter()
+                .any(|r| { r.as_str() == Some("DOMAIN-SUFFIX,accounts.google.com,Antigravity-Verge") })
         );
         antigravity.selected_exit = "missing".into();
         let rejected = antigravity.apply_antigravity(Mapping::new())?;

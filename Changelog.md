@@ -21,6 +21,22 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.10.2
+
+<details>
+<summary><strong> 🐞 修复问题 </strong></summary>
+
+- 修复小窗口下首页「当前节点」卡片的节点名称显示不全，展开的节点列表过窄
+
+</details>
+
+<details>
+<summary><strong> 🚀 优化改进 </strong></summary>
+
+- 优化 Antigravity 专用分流：Google 账号登录与 Antigravity 接口走同一出口
+
+</details>
+
 ## v2.10.1
 
 <details>
