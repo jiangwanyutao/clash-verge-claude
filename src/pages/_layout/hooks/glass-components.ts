@@ -1,4 +1,4 @@
-import { alpha, Components, Theme } from '@mui/material'
+import { Components, Theme } from '@mui/material'
 import { createElement } from 'react'
 
 import {
@@ -8,30 +8,33 @@ import {
   InfoOutlined,
   WarningRounded,
 } from '@/components/shared/lucide-icons'
-import { glassBlur, glassRadius } from '@/pages/_theme'
 
 const alertIcon = (Icon: typeof InfoOutlined) =>
   createElement(Icon, { fontSize: 'inherit' })
 
-const glassVar = {
-  glass: 'var(--glass-bg)',
-  glassStrong: 'var(--glass-bg-strong)',
-  edge: 'var(--glass-edge)',
-  hairline: 'var(--glass-hairline)',
-  muted: 'var(--glass-muted)',
-  cardShadow: 'var(--glass-card-shadow)',
+const fcVar = {
+  card: 'var(--fc-card)',
+  block: 'var(--fc-block)',
+  blockHover: 'var(--fc-block-hover)',
+  inset: 'var(--fc-inset)',
+  line: 'var(--fc-line)',
+  fg: 'var(--fc-fg)',
+  sub: 'var(--fc-sub)',
+  primary: 'var(--fc-primary)',
+  primarySoft: 'var(--fc-primary-soft)',
+  primaryFg: 'var(--fc-primary-fg)',
+  cardShadow: 'var(--fc-card-shadow)',
+  popperShadow: 'var(--fc-popper-shadow)',
+  modalDim: 'var(--fc-modal-dim)',
 }
 
-const overlaySurface = {
-  backgroundColor: glassVar.glassStrong,
+const popperSurface = {
+  backgroundColor: fcVar.card,
   backgroundImage: 'none',
-  border: `1px solid ${glassVar.edge}`,
-  backdropFilter: glassBlur.overlay,
-  WebkitBackdropFilter: glassBlur.overlay,
+  border: `0.5px solid ${fcVar.line}`,
+  boxShadow: fcVar.popperShadow,
 }
 
-// Backdrop blur is limited to overlays and cards; plain Papers stay
-// translucent only, because long lists of them make blur too expensive.
 export const createGlassComponents = (): Components<Theme> => ({
   MuiPaper: {
     styleOverrides: {
@@ -39,59 +42,57 @@ export const createGlassComponents = (): Components<Theme> => ({
         backgroundImage: 'none',
       },
       outlined: {
-        backgroundColor: glassVar.glass,
-        borderColor: glassVar.edge,
+        backgroundColor: fcVar.card,
+        borderColor: fcVar.line,
       },
       rounded: {
-        borderRadius: glassRadius.card,
+        borderRadius: 22,
       },
     },
   },
   MuiCard: {
     styleOverrides: {
       root: {
-        backgroundColor: glassVar.glass,
-        border: `1px solid ${glassVar.edge}`,
-        borderRadius: glassRadius.card,
-        backdropFilter: glassBlur.card,
-        WebkitBackdropFilter: glassBlur.card,
+        backgroundColor: fcVar.card,
+        border: 'none',
+        borderRadius: 22,
+        boxShadow: fcVar.cardShadow,
       },
     },
   },
   MuiDialog: {
     styleOverrides: {
-      root: ({ theme }) => ({
+      root: {
         '& .MuiBackdrop-root:not(.MuiBackdrop-invisible)': {
-          backgroundColor:
-            theme.palette.mode === 'dark'
-              ? 'rgba(0, 0, 0, 0.45)'
-              : 'rgba(15, 23, 42, 0.18)',
+          backgroundColor: fcVar.modalDim,
+          backdropFilter: 'blur(6px)',
+          WebkitBackdropFilter: 'blur(6px)',
         },
-        '& .MuiButton-contained:not(.Mui-disabled)': {
-          boxShadow: `0 6px 16px -6px ${alpha(theme.palette.primary.main, 0.7)}, inset 0 1px 0 rgba(255, 255, 255, 0.3)`,
-        },
-      }),
+      },
       paper: {
-        ...overlaySurface,
-        borderRadius: glassRadius.window,
+        backgroundColor: fcVar.card,
+        backgroundImage: 'none',
+        border: `0.5px solid ${fcVar.line}`,
+        borderRadius: 24,
+        boxShadow: '0 28px 68px -14px rgba(0, 0, 0, 0.36)',
       },
     },
   },
   MuiDialogTitle: {
     styleOverrides: {
       root: {
-        padding: '16px 20px 12px',
+        padding: '15px 20px',
         fontSize: 15,
-        fontWeight: 600,
-        lineHeight: 1.5,
+        fontWeight: 700,
+        lineHeight: 1.4,
+        borderBottom: `0.5px solid ${fcVar.line}`,
       },
     },
   },
   MuiDialogContent: {
     styleOverrides: {
       root: {
-        paddingLeft: 20,
-        paddingRight: 20,
+        padding: '16px 20px',
       },
     },
   },
@@ -100,38 +101,65 @@ export const createGlassComponents = (): Components<Theme> => ({
       root: {
         padding: '12px 20px',
         gap: 8,
-        borderTop: `1px solid ${glassVar.hairline}`,
+        borderTop: `0.5px solid ${fcVar.line}`,
         '& > :not(style) ~ :not(style)': { marginLeft: 0 },
         '& .MuiButton-root': {
-          height: 32,
-          padding: '0 12px',
+          height: 30,
+          padding: '0 14px',
           fontSize: 12,
-          borderRadius: 8,
+          fontWeight: 600,
+          borderRadius: 999,
         },
-        '& .MuiButton-contained': { padding: '0 16px' },
       },
     },
   },
   MuiMenu: {
     styleOverrides: {
       paper: {
-        ...overlaySurface,
-        borderRadius: glassRadius.control + 2,
+        ...popperSurface,
+        borderRadius: 16,
+        marginTop: 4,
+      },
+      list: {
+        padding: 6,
+      },
+    },
+  },
+  MuiMenuItem: {
+    styleOverrides: {
+      root: {
+        borderRadius: 11,
+        fontSize: 12.5,
+        fontWeight: 500,
+        padding: '7px 10px',
+        marginBottom: 2,
+        '&:last-of-type': { marginBottom: 0 },
+        '&:hover': {
+          backgroundColor: fcVar.block,
+        },
+        '&.Mui-selected': {
+          backgroundColor: fcVar.primarySoft,
+          fontWeight: 600,
+          '&:hover': {
+            backgroundColor: fcVar.primarySoft,
+          },
+        },
       },
     },
   },
   MuiPopover: {
     styleOverrides: {
       paper: {
-        ...overlaySurface,
-        borderRadius: glassRadius.control + 2,
+        ...popperSurface,
+        borderRadius: 16,
       },
     },
   },
   MuiDrawer: {
     styleOverrides: {
       paper: {
-        ...overlaySurface,
+        backgroundColor: fcVar.card,
+        backgroundImage: 'none',
         borderRadius: 0,
       },
     },
@@ -139,14 +167,25 @@ export const createGlassComponents = (): Components<Theme> => ({
   MuiTooltip: {
     styleOverrides: {
       tooltip: ({ theme }) => ({
-        ...overlaySurface,
-        color: theme.palette.text.primary,
-        borderRadius: 8,
-        fontSize: 12,
+        backgroundColor:
+          theme.palette.mode === 'dark'
+            ? 'rgba(245, 242, 237, 0.94)'
+            : 'rgba(20, 24, 33, 0.92)',
+        color: theme.palette.mode === 'dark' ? '#17120c' : '#ffffff',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+        borderRadius: 10,
+        fontSize: 11.5,
+        fontWeight: 500,
+        padding: '5px 10px',
+        boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.28)',
       }),
-      arrow: {
-        color: glassVar.glassStrong,
-      },
+      arrow: ({ theme }) => ({
+        color:
+          theme.palette.mode === 'dark'
+            ? 'rgba(245, 242, 237, 0.94)'
+            : 'rgba(20, 24, 33, 0.92)',
+      }),
     },
   },
   MuiButton: {
@@ -155,62 +194,105 @@ export const createGlassComponents = (): Components<Theme> => ({
     },
     styleOverrides: {
       root: {
-        borderRadius: glassRadius.control,
+        borderRadius: 999,
         textTransform: 'none',
-        fontWeight: 500,
+        fontWeight: 600,
+        fontSize: 12,
+        transition:
+          'background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out',
+      },
+      sizeSmall: {
+        height: 28,
+        padding: '0 12px',
+        fontSize: 12,
+      },
+      contained: {
+        backgroundColor: fcVar.primary,
+        color: fcVar.primaryFg,
+        '&:hover': {
+          backgroundColor: fcVar.primary,
+          filter: 'brightness(0.95)',
+        },
       },
       outlined: {
-        borderColor: glassVar.hairline,
-        backgroundColor: glassVar.muted,
+        border: 'none',
+        backgroundColor: fcVar.block,
+        color: fcVar.fg,
+        '&:hover': {
+          border: 'none',
+          backgroundColor: fcVar.blockHover,
+        },
+      },
+    },
+  },
+  MuiButtonGroup: {
+    styleOverrides: {
+      root: {
+        borderRadius: 999,
+        backgroundColor: fcVar.block,
+        padding: 2,
+        gap: 2,
+        boxShadow: 'none',
+      },
+      grouped: {
+        border: 'none !important',
+        borderRadius: '999px !important',
+        minWidth: 'auto',
       },
     },
   },
   MuiIconButton: {
     styleOverrides: {
       root: {
-        borderRadius: glassRadius.control,
+        borderRadius: 10,
+        transition: 'background-color 140ms ease-out, color 140ms ease-out',
+        '&:hover': {
+          backgroundColor: fcVar.block,
+        },
       },
-      sizeMedium: { fontSize: '1.25rem' },
+      sizeMedium: { fontSize: '1.15rem' },
     },
   },
   MuiChip: {
     styleOverrides: {
       root: {
         borderRadius: 999,
-        fontWeight: 500,
+        fontWeight: 600,
+        fontSize: 11,
+        height: 24,
       },
       outlined: {
-        borderColor: glassVar.hairline,
-        backgroundColor: glassVar.muted,
+        borderColor: fcVar.line,
+        backgroundColor: fcVar.block,
       },
     },
   },
   MuiListItemButton: {
     styleOverrides: {
-      root: ({ theme }) => ({
-        borderRadius: glassRadius.control,
+      root: {
+        borderRadius: 11,
         '&.Mui-selected': {
-          backgroundColor: alpha(theme.palette.primary.main, 0.14),
+          backgroundColor: fcVar.primarySoft,
         },
         '&.Mui-selected:hover': {
-          backgroundColor: alpha(theme.palette.primary.main, 0.2),
+          backgroundColor: fcVar.primarySoft,
         },
-      }),
+      },
     },
   },
   MuiSwitch: {
     styleOverrides: {
       root: ({ theme }) => ({
         width: 36,
-        height: 21,
+        height: 20,
         padding: 0,
         '& .MuiSwitch-switchBase': {
-          padding: 2,
-          color: '#fff',
-          transition: 'transform .2s cubic-bezier(.3,.7,.4,1.3)',
+          padding: 3,
+          color: '#ffffff',
+          transition: 'transform 170ms cubic-bezier(0.16, 1, 0.3, 1)',
           '&.Mui-checked': {
-            transform: 'translateX(15px)',
-            color: '#fff',
+            transform: 'translateX(16px)',
+            color: '#ffffff',
             '& + .MuiSwitch-track': {
               backgroundColor: theme.palette.primary.main,
               opacity: 1,
@@ -219,55 +301,158 @@ export const createGlassComponents = (): Components<Theme> => ({
           '&.Mui-disabled': {
             color: theme.palette.mode === 'dark' ? '#8b93a3' : '#e6e8ee',
             '& + .MuiSwitch-track': {
-              opacity: 0.4,
+              opacity: 0.42,
             },
           },
         },
         '& .MuiSwitch-thumb': {
-          width: 17,
-          height: 17,
+          width: 14,
+          height: 14,
         },
         '& .MuiSwitch-track': {
           borderRadius: 999,
-          backgroundColor: 'rgba(120, 130, 150, 0.3)',
+          backgroundColor: fcVar.inset,
           opacity: 1,
-          transition: 'background .2s',
+          transition: 'background-color 170ms ease-out',
         },
       }),
+    },
+  },
+  MuiInputLabel: {
+    styleOverrides: {
+      root: {
+        fontSize: 12.5,
+        lineHeight: '1.4375em',
+        color: fcVar.sub,
+      },
+      outlined: {
+        transform: 'translate(14px, 16.5px) scale(1)',
+        '&.MuiInputLabel-sizeSmall': {
+          transform: 'translate(14px, 8.5px) scale(1)',
+        },
+        '&.MuiInputLabel-shrink': {
+          transform: 'translate(14px, -7px) scale(0.85)',
+        },
+      },
     },
   },
   MuiOutlinedInput: {
     styleOverrides: {
       root: {
-        borderRadius: glassRadius.control,
-        backgroundColor: glassVar.muted,
+        borderRadius: 12,
+        backgroundColor: fcVar.block,
+        fontSize: 12.5,
+        lineHeight: '1.4375em',
+        '& .MuiOutlinedInput-notchedOutline': {
+          borderColor: fcVar.line,
+          '& legend': {
+            fontSize: '0.85em',
+          },
+        },
+        '&:hover .MuiOutlinedInput-notchedOutline': {
+          borderColor: fcVar.line,
+        },
+        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+          borderColor: fcVar.primary,
+          borderWidth: 1.5,
+        },
       },
-      notchedOutline: {
-        borderColor: glassVar.hairline,
+      input: {
+        '&.MuiOutlinedInput-inputSizeSmall': {
+          padding: '8.5px 14px',
+        },
       },
     },
   },
   MuiDivider: {
     styleOverrides: {
       root: {
-        borderColor: glassVar.hairline,
+        borderColor: fcVar.line,
       },
     },
   },
-  // 统一图标三档尺寸：导航与按钮 20px，卡片标题与小按钮 18px，行内由调用方指定 16px 以下
   MuiSvgIcon: {
     styleOverrides: {
-      fontSizeMedium: { fontSize: '1.25rem' },
-      fontSizeSmall: { fontSize: '1.125rem' },
+      fontSizeMedium: { fontSize: '1.15rem' },
+      fontSizeSmall: { fontSize: '1rem' },
     },
   },
-  // MUI 内置的实心图标换成同一套 lucide 线条图标
   MuiSelect: {
-    defaultProps: { IconComponent: ExpandMoreRounded },
+    defaultProps: {
+      IconComponent: ExpandMoreRounded,
+      native: false,
+      MenuProps: {
+        slotProps: {
+          paper: {
+            sx: {
+              borderRadius: '16px',
+              bgcolor: 'var(--fc-card)',
+              boxShadow: 'var(--fc-popper-shadow)',
+              border: '0.5px solid var(--fc-line)',
+              mt: 0.5,
+            },
+          },
+        },
+      },
+    },
+    styleOverrides: {
+      select: {
+        display: 'flex',
+        alignItems: 'center',
+        fontSize: 12.5,
+        fontWeight: 600,
+        lineHeight: '1.4375em',
+        minHeight: '1.4375em',
+      },
+      icon: {
+        right: 8,
+        top: '50%',
+        transform: 'translateY(-50%)',
+        color: fcVar.sub,
+      },
+      iconOpen: {
+        transform: 'translateY(-50%) rotate(180deg)',
+      },
+    },
   },
   MuiAlert: {
     styleOverrides: {
-      icon: { fontSize: '1.25rem' },
+      root: {
+        borderRadius: 16,
+        border: 'none',
+        padding: '6px 14px',
+        alignItems: 'center',
+        fontSize: 12.5,
+        boxShadow: 'none',
+        '&.MuiAlert-standardInfo': {
+          backgroundColor: fcVar.primarySoft,
+          color: fcVar.fg,
+          '& .MuiAlert-icon': { color: 'var(--fc-primary-deep)' },
+        },
+        '&.MuiAlert-standardWarning': {
+          backgroundColor: 'var(--fc-warn-soft)',
+          color: fcVar.fg,
+          '& .MuiAlert-icon': { color: 'var(--fc-warn)' },
+        },
+        '&.MuiAlert-standardError': {
+          backgroundColor: 'var(--fc-bad-soft)',
+          color: fcVar.fg,
+          '& .MuiAlert-icon': { color: 'var(--fc-bad)' },
+        },
+        '&.MuiAlert-standardSuccess': {
+          backgroundColor: 'var(--fc-ok-soft)',
+          color: fcVar.fg,
+          '& .MuiAlert-icon': { color: 'var(--fc-ok)' },
+        },
+      },
+      message: {
+        padding: '4px 0',
+      },
+      action: {
+        paddingTop: 0,
+        alignItems: 'center',
+      },
+      icon: { fontSize: '1.15rem', padding: '4px 0' },
     },
     defaultProps: {
       iconMapping: {

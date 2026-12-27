@@ -18,16 +18,14 @@ export function ServiceBrandIcon({
         width: size,
         height: size,
         flexShrink: 0,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        bgcolor: 'var(--glass-muted)',
-        border: '1px solid var(--glass-edge)',
-        borderRadius: 'var(--glass-radius-control)',
+        display: 'grid',
+        placeItems: 'center',
+        bgcolor: 'var(--fc-block)',
+        borderRadius: size >= 32 ? '11px' : '8px',
         color: SERVICE_BRAND_COLOR[service],
       }}
     >
-      <Glyph size={Math.round(size * 0.5)} />
+      <Glyph size={Math.round(size * 0.56)} />
     </Box>
   )
 }

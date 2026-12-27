@@ -182,9 +182,7 @@ const LogPage = () => {
       >
         <Box
           sx={{
-            pt: 1,
-            mb: 0.5,
-            mx: '10px',
+            mb: '10px',
             display: 'flex',
             alignItems: 'center',
             gap: 2,
@@ -201,7 +199,7 @@ const LogPage = () => {
           <VirtualList
             ref={virtuosoRef}
             count={filterLogs.length}
-            estimateSize={50}
+            estimateSize={46}
             renderItem={(i) => (
               <LogItem
                 value={filterLogs[isDescending ? filterLogs.length - 1 - i : i]}
@@ -211,9 +209,9 @@ const LogPage = () => {
             onScroll={handleScroll}
             style={{
               flex: 1,
-              background: 'var(--glass-bg)',
-              border: '1px solid var(--glass-edge)',
-              borderRadius: 'var(--glass-radius-card)',
+              background: 'var(--fc-card)',
+              boxShadow: 'var(--fc-card-shadow)',
+              borderRadius: '22px',
             }}
           />
         ) : (

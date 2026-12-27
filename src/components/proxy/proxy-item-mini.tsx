@@ -10,6 +10,7 @@ import {
   type ProxyGroupView,
   type ResolvedProxyMember,
 } from '@/types/proxy-view'
+import { extractRegionCode } from '@/utils/region-code'
 
 interface Props {
   group: ProxyGroupView
@@ -44,18 +45,24 @@ export const ProxyItemMini = (props: Props) => {
       onClick={unresolved ? undefined : () => onClick?.(member)}
       sx={[
         {
-          height: 56,
-          borderRadius: 'var(--glass-radius-control)',
+          height: 60,
+          borderRadius: '18px',
           fontVariantNumeric: 'tabular-nums',
-          pl: 1.5,
-          pr: 1,
+          px: '14px',
+          py: '10px',
           justifyContent: 'space-between',
           alignItems: 'center',
+          backgroundColor: 'var(--fc-card)',
+          boxShadow: 'var(--fc-card-shadow)',
+          transition:
+            'background-color 140ms ease-out, box-shadow 140ms ease-out, transform 140ms ease-out',
+          '&:hover': {
+            backgroundColor: 'var(--fc-block)',
+            transform: 'translateY(-1px)',
+          },
         },
-        ({ palette: { mode, primary } }) => {
-          const bgcolor = 'var(--glass-bg-strong)'
+        () => {
           const showDelay = delayValue > 0
-          const selectColor = mode === 'light' ? primary.main : primary.light
 
           return {
             '&:hover .the-check': { display: !showDelay ? 'block' : 'none' },
@@ -68,35 +75,50 @@ export const ProxyItemMini = (props: Props) => {
               right: '-5px',
             },
             '& .the-unpin': { filter: 'grayscale(1)' },
-            '&.Mui-selected': {
-              width: `calc(100% + 3px)`,
-              marginLeft: `-3px`,
-              borderLeft: `3px solid ${selectColor}`,
-              bgcolor:
-                mode === 'light'
-                  ? alpha(primary.main, 0.15)
-                  : alpha(primary.main, 0.35),
+            '&.Mui-selected, &.Mui-selected:hover': {
+              backgroundColor: 'var(--fc-primary-soft)',
+              boxShadow: 'inset 0 0 0 1.5px var(--fc-primary)',
             },
-            backgroundColor: bgcolor,
           }
         },
       ]}
     >
-      <Box title={`${name}\n${now ?? ''}`} sx={{ overflow: 'hidden' }}>
-        <Typography
-          variant="body2"
-          component="div"
-          color="text.primary"
-          sx={{
-            display: 'block',
-            textOverflow: 'ellipsis',
-            wordBreak: 'break-all',
-            overflow: 'hidden',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {name}
-        </Typography>
+      <Box title={`${name}\n${now ?? ''}`} sx={{ overflow: 'hidden', minWidth: 0, flex: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+          <Box
+            component="span"
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              height: 17,
+              px: '5px',
+              borderRadius: '5px',
+              bgcolor: 'var(--fc-block)',
+              color: 'var(--fc-sub)',
+              fontSize: 9.5,
+              fontWeight: 700,
+              flexShrink: 0,
+            }}
+          >
+            {extractRegionCode(name)}
+          </Box>
+          <Typography
+            variant="body2"
+            component="div"
+            color="text.primary"
+            sx={{
+              display: 'block',
+              fontSize: 12.5,
+              fontWeight: 700,
+              textOverflow: 'ellipsis',
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {name}
+          </Typography>
+        </Box>
 
         {showType && (
           <Box

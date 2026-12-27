@@ -1,30 +1,11 @@
-import {
-  Box,
-  Button,
-  Card,
-  Chip,
-  CircularProgress,
-  Divider,
-  Grid,
-  Tooltip,
-  Typography,
-  alpha,
-  useTheme,
-} from '@mui/material'
+import { Box, Button, CircularProgress, Typography } from '@mui/material'
 import { Channel } from '@tauri-apps/api/core'
 import { useLockFn } from 'ahooks'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BaseEmpty, BasePage } from '@/components/base'
-import {
-  AccessTimeOutlined,
-  CancelOutlined,
-  CheckCircleOutlined,
-  HelpOutlined,
-  PendingOutlined,
-  RefreshRounded,
-} from '@/components/shared/lucide-icons'
+import { RefreshRounded } from '@/components/shared/lucide-icons'
 import {
   checkMediaUnlock,
   checkMediaUnlockItem,
@@ -50,7 +31,6 @@ const STATUS_LABEL_KEYS: Record<string, string> = {
 }
 
 const normalizeUnlockName = (name: string) => name.trim().toLowerCase()
-
 const getStatusPriority = (status: string) => (status === 'Pending' ? 0 : 1)
 const mergeOptionalFields = (preferred: UnlockItem, fallback: UnlockItem) => ({
   ...preferred,
@@ -77,21 +57,33 @@ const dedupeUnlockItems = (items: UnlockItem[]) => {
       map.set(key, mergeOptionalFields(item, existing))
       return
     }
-
-    if (itemPriority < existingPriority) {
-      map.set(key, mergeOptionalFields(existing, item))
-      return
-    }
-
-    map.set(key, mergeOptionalFields(item, existing))
+    map.set(key, mergeOptionalFields(existing, item))
   })
 
   return Array.from(map.values())
 }
 
+const getStatusPillColors = (status: string) => {
+  if (status === 'Yes' || status === 'Completed') {
+    return { bg: 'var(--fc-ok-soft)', color: 'var(--fc-ok)' }
+  }
+  if (status === 'Soon' || status === 'Risky' || status === 'Originals Only') {
+    return { bg: 'var(--fc-warn-soft)', color: 'var(--fc-warn)' }
+  }
+  if (
+    status === 'No' ||
+    status.includes('Failed') ||
+    status === 'Disallowed ISP' ||
+    status === 'Blocked' ||
+    status === 'Unsupported Country/Region'
+  ) {
+    return { bg: 'var(--fc-bad-soft)', color: 'var(--fc-bad)' }
+  }
+  return { bg: 'var(--fc-block)', color: 'var(--fc-sub)' }
+}
+
 const UnlockPage = () => {
   const { t } = useTranslation()
-  const theme = useTheme()
 
   const [unlockItems, setUnlockItems] = useState<UnlockItem[]>([])
   const unlockItemsRef = useRef<UnlockItem[]>([])
@@ -139,7 +131,6 @@ const UnlockPage = () => {
     })()
   }, [])
 
-  // 执行全部项目检测
   const checkAllMedia = useLockFn(async () => {
     const onComplete = new Channel<UnlockItem>((result) => {
       const updatedItems = unlockItemsRef.current.map((item) =>
@@ -168,7 +159,6 @@ const UnlockPage = () => {
     }
   })
 
-  // 检测单个流媒体服务
   const checkSingleMedia = async (name: string) => {
     setLoadingItems((items) => [...items, name])
     try {
@@ -192,51 +182,36 @@ const UnlockPage = () => {
     }
   }
 
-  // 状态颜色
-  const getStatusColor = (status: string) => {
-    if (status === 'Pending') return 'default'
-    if (status === 'Yes') return 'success'
-    if (status === 'No') return 'error'
-    if (status === 'Soon' || status === 'Risky') return 'warning'
-    if (status.includes('Failed')) return 'error'
-    if (status === 'Completed') return 'info'
-    if (
-      status === 'Disallowed ISP' ||
-      status === 'Blocked' ||
-      status === 'Unsupported Country/Region'
-    ) {
-      return 'error'
-    }
-    return 'default'
-  }
-
-  // 状态图标
-  const getStatusIcon = (status: string) => {
-    if (status === 'Pending') return <PendingOutlined />
-    if (status === 'Yes') return <CheckCircleOutlined />
-    if (status === 'No') return <CancelOutlined />
-    if (status === 'Soon') return <AccessTimeOutlined />
-    return <HelpOutlined />
-  }
-
-  // 边框色
-  const getStatusBorderColor = (status: string) => {
-    if (status === 'Yes') return theme.palette.success.main
-    if (status === 'No') return theme.palette.error.main
-    if (status === 'Soon' || status === 'Risky')
-      return theme.palette.warning.main
-    if (status.includes('Failed')) return theme.palette.error.main
-    if (status === 'Completed') return theme.palette.info.main
-    return theme.palette.divider
-  }
-
-  const isDark = theme.palette.mode === 'dark'
+  const unlockedCount = useMemo(
+    () =>
+      unlockItems.filter(
+        (i) => i.status === 'Yes' || i.status === 'Completed',
+      ).length,
+    [unlockItems],
+  )
 
   return (
     <BasePage
       title={t('tests.unlock.page.title')}
       header={
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {unlockItems.length > 0 && (
+            <Box
+              component="span"
+              data-numeric
+              sx={{
+                fontSize: 11,
+                fontWeight: 600,
+                px: '9px',
+                py: '3px',
+                borderRadius: '999px',
+                bgcolor: 'var(--fc-ok-soft)',
+                color: 'var(--fc-ok)',
+              }}
+            >
+              {unlockedCount} / {unlockItems.length}
+            </Box>
+          )}
           <Button
             variant="contained"
             size="small"
@@ -248,9 +223,9 @@ const UnlockPage = () => {
             onClick={checkAllMedia}
             startIcon={
               isCheckingAll ? (
-                <CircularProgress size={16} color="inherit" />
+                <CircularProgress size={14} color="inherit" />
               ) : (
-                <RefreshRounded />
+                <RefreshRounded sx={{ fontSize: 15 }} />
               )
             }
           >
@@ -273,133 +248,154 @@ const UnlockPage = () => {
           <BaseEmpty textKey="tests.unlock.page.empty" />
         </Box>
       ) : (
-        <Grid container spacing={1.5} columns={{ xs: 1, sm: 2, md: 3 }}>
-          {unlockItems.map((item) => (
-            <Grid size={1} key={item.name}>
-              <Card
-                variant="outlined"
+        <Box
+          className="glass-stagger"
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+            gap: '11px',
+            '@container pane (max-width: 640px)': {
+              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            },
+            '@container pane (max-width: 520px)': {
+              gridTemplateColumns: '1fr',
+            },
+          }}
+        >
+          {unlockItems.map((item) => {
+            const busy = loadingItems.includes(item.name)
+            const badge = getStatusPillColors(item.status)
+            return (
+              <Box
+                key={item.name}
                 sx={{
-                  height: '100%',
-                  borderRadius: 2,
-                  borderLeft: `4px solid ${getStatusBorderColor(item.status)}`,
-                  backgroundColor: isDark ? '#282a36' : '#ffffff',
-                  position: 'relative',
-                  overflow: 'hidden',
-                  '&:hover': {
-                    backgroundColor: isDark
-                      ? alpha(theme.palette.primary.dark, 0.05)
-                      : alpha(theme.palette.primary.light, 0.05),
-                  },
+                  bgcolor: 'var(--fc-card)',
+                  borderRadius: '20px',
+                  boxShadow: 'var(--fc-card-shadow)',
+                  p: '13px 14px',
+                  minWidth: 0,
                   display: 'flex',
                   flexDirection: 'column',
+                  gap: '8px',
                 }}
               >
-                <Box sx={{ p: 1.3, flex: 1 }}>
-                  <Box
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                  }}
+                >
+                  <Typography
+                    noWrap
                     sx={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
+                      fontSize: 13.5,
+                      fontWeight: 700,
+                      color: 'var(--fc-fg)',
                     }}
                   >
-                    <Typography
-                      variant="subtitle1"
-                      sx={{
-                        fontWeight: 600,
-                        fontSize: '1rem',
-                        color: 'text.primary',
-                      }}
-                    >
-                      {item.name}
-                    </Typography>
-                    <Tooltip title={t('tests.components.item.actions.test')}>
-                      <span>
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          color="primary"
-                          disabled={
-                            loadingItems.includes(item.name) || isCheckingAll
-                          }
-                          sx={{
-                            minWidth: '32px',
-                            width: '32px',
-                            height: '32px',
-                            borderRadius: '50%',
-                          }}
-                          onClick={() => checkSingleMedia(item.name)}
-                        >
-                          <RefreshRounded
-                            sx={{
-                              animation: loadingItems.includes(item.name)
-                                ? 'spin 1s linear infinite'
-                                : 'none',
-                              '@keyframes spin': {
-                                '0%': { transform: 'rotate(0deg)' },
-                                '100%': { transform: 'rotate(360deg)' },
-                              },
-                            }}
-                          />
-                        </Button>
-                      </span>
-                    </Tooltip>
-                  </Box>
-
+                    {item.name}
+                  </Typography>
                   <Box
+                    component="span"
                     sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: 1,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      px: '8px',
+                      py: '2px',
+                      borderRadius: '999px',
+                      bgcolor: badge.bg,
+                      color: badge.color,
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0,
                     }}
                   >
-                    <Chip
-                      label={t(STATUS_LABEL_KEYS[item.status] ?? item.status)}
-                      color={getStatusColor(item.status)}
-                      size="small"
-                      icon={getStatusIcon(item.status)}
-                      sx={{
-                        fontWeight:
-                          item.status === 'Pending' ? 'normal' : 'bold',
-                      }}
-                    />
-
-                    {item.region && (
-                      <Chip
-                        label={item.region}
-                        size="small"
-                        variant="outlined"
-                        color="info"
-                      />
-                    )}
+                    {busy
+                      ? t('tests.unlock.page.actions.testing')
+                      : t(STATUS_LABEL_KEYS[item.status] ?? item.status)}
                   </Box>
                 </Box>
 
-                <Divider
+                <Box
                   sx={{
-                    borderStyle: 'dashed',
-                    borderColor: alpha(theme.palette.divider, 0.2),
-                    mx: 1,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    fontSize: 11.5,
+                    color: 'var(--fc-sub)',
                   }}
-                />
-
-                <Box sx={{ px: 1.5, py: 0.2 }}>
-                  <Typography
-                    variant="caption"
+                >
+                  <span>Region</span>
+                  <Box
+                    component="span"
                     sx={{
-                      display: 'block',
-                      color: 'text.secondary',
-                      fontSize: '0.7rem',
-                      textAlign: 'right',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      height: 18,
+                      px: '6px',
+                      borderRadius: '6px',
+                      bgcolor: 'var(--fc-block)',
+                      color: 'var(--fc-sub)',
+                      fontSize: 10,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {item.region || '--'}
+                  </Box>
+                </Box>
+
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    pt: '7px',
+                    borderTop: '0.5px solid var(--fc-line)',
+                    fontSize: 10.5,
+                    color: 'var(--fc-sub)',
+                  }}
+                >
+                  <Box
+                    component="span"
+                    data-numeric
+                    sx={{
+                      fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
                     }}
                   >
                     {item.check_time || '-- --'}
-                  </Typography>
+                  </Box>
+                  <Box
+                    component="button"
+                    type="button"
+                    disabled={busy || isCheckingAll}
+                    onClick={() => void checkSingleMedia(item.name)}
+                    sx={{
+                      appearance: 'none',
+                      border: 0,
+                      bgcolor: 'var(--fc-block)',
+                      color: 'var(--fc-fg)',
+                      height: 24,
+                      px: '9px',
+                      borderRadius: '999px',
+                      fontSize: 11,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      transition: 'background-color 140ms ease-out',
+                      '&:hover:not(:disabled)': {
+                        bgcolor: 'var(--fc-block-hover)',
+                      },
+                      '&:disabled': { opacity: 0.45, cursor: 'not-allowed' },
+                    }}
+                  >
+                    {t('tests.components.item.actions.test')}
+                  </Box>
                 </Box>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
+              </Box>
+            )
+          })}
+        </Box>
       )}
     </BasePage>
   )

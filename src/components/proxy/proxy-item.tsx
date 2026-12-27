@@ -20,6 +20,7 @@ import {
   type ProxyGroupView,
   type ResolvedProxyMember,
 } from '@/types/proxy-view'
+import { extractRegionCode } from '@/utils/region-code'
 
 interface Props {
   group: ProxyGroupView
@@ -72,34 +73,51 @@ export const ProxyItem = (props: Props) => {
         onClick={unresolved ? undefined : () => onClick?.(member)}
         sx={[
           {
-            borderRadius: 'var(--glass-radius-control)',
+            borderRadius: '16px',
             fontVariantNumeric: 'tabular-nums',
+            backgroundColor: 'var(--fc-card)',
+            boxShadow: 'var(--fc-card-shadow)',
+            marginBottom: '8px',
+            height: '44px',
+            transition: 'background-color 140ms ease-out, box-shadow 140ms ease-out',
+            '&:hover': {
+              backgroundColor: 'var(--fc-block)',
+            },
           },
-          ({ palette: { mode, primary } }) => {
-            const bgcolor = 'var(--glass-bg-strong)'
-            const selectColor = mode === 'light' ? primary.main : primary.light
+          () => {
             const showDelay = delayValue > 0
 
             return {
               '&:hover .the-check': { display: !showDelay ? 'block' : 'none' },
               '&:hover .the-delay': { display: showDelay ? 'block' : 'none' },
               '&:hover .the-icon': { display: 'none' },
-              '&.Mui-selected': {
-                width: `calc(100% + 3px)`,
-                marginLeft: `-3px`,
-                borderLeft: `3px solid ${selectColor}`,
-                bgcolor:
-                  mode === 'light'
-                    ? alpha(primary.main, 0.15)
-                    : alpha(primary.main, 0.35),
+              '&.Mui-selected, &.Mui-selected:hover': {
+                backgroundColor: 'var(--fc-primary-soft)',
+                boxShadow: 'inset 0 0 0 1.5px var(--fc-primary)',
               },
-              backgroundColor: bgcolor,
-              marginBottom: '8px',
-              height: '40px',
             }
           },
         ]}
       >
+        <Box
+          component="span"
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: 19,
+            px: '6px',
+            mr: '8px',
+            borderRadius: '6px',
+            bgcolor: 'var(--fc-block)',
+            color: 'var(--fc-sub)',
+            fontSize: 9.5,
+            fontWeight: 700,
+            flexShrink: 0,
+          }}
+        >
+          {extractRegionCode(name)}
+        </Box>
         <ListItemText
           title={name}
           secondary={

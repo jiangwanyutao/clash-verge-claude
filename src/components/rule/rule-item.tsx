@@ -1,78 +1,106 @@
-import { styled, Box, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import { Rule } from 'tauri-plugin-mihomo-api'
-
-const Item = styled(Box)(({ theme }) => ({
-  display: 'flex',
-  padding: '4px 16px',
-  color: theme.palette.text.primary,
-}))
-
-const COLOR = [
-  'primary',
-  'secondary',
-  'info.main',
-  'warning.main',
-  'success.main',
-]
 
 interface Props {
   value: Rule
   lineNo: number
 }
 
-const parseColor = (text: string) => {
-  if (text === 'REJECT' || text === 'REJECT-DROP') return 'error.main'
-  if (text === 'DIRECT') return 'text.primary'
-
-  let sum = 0
-  for (let i = 0; i < text.length; i++) {
-    sum += text.charCodeAt(i)
+const getTargetColors = (text: string) => {
+  if (text === 'REJECT' || text === 'REJECT-DROP') {
+    return { bg: 'var(--fc-bad-soft)', color: 'var(--fc-bad)' }
   }
-  return COLOR[sum % COLOR.length]
+  if (text === 'DIRECT') {
+    return { bg: 'var(--fc-block)', color: 'var(--fc-sub)' }
+  }
+  return { bg: 'var(--fc-ok-soft)', color: 'var(--fc-ok)' }
 }
 
-const RuleItem = (props: Props) => {
-  const { value, lineNo } = props
+const RuleItem = ({ value, lineNo }: Props) => {
+  const typeLabel =
+    typeof value.type === 'string' ? value.type : value.type.Unknown
+  const badge = getTargetColors(value.proxy)
 
   return (
-    <Item
+    <Box
+      data-numeric
       sx={{
-        borderBottom: '1px solid var(--glass-hairline)',
-        fontVariantNumeric: 'tabular-nums',
-        '&:hover': { bgcolor: 'var(--glass-muted)' },
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px',
+        px: '14px',
+        py: '8px',
+        borderBottom: '0.5px solid var(--fc-line)',
+        transition: 'background-color 120ms ease-out',
+        '&:hover': { bgcolor: 'var(--fc-block)' },
       }}
     >
-      <Typography
-        color="text.secondary"
-        variant="body2"
-        sx={{ lineHeight: 2, minWidth: 30, mr: 2.25, textAlign: 'center' }}
+      <Box
+        component="span"
+        sx={{
+          fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
+          fontSize: 11,
+          color: 'var(--fc-sub)',
+          minWidth: 34,
+          textAlign: 'right',
+          flexShrink: 0,
+        }}
       >
         {lineNo}
+      </Box>
+
+      <Box
+        component="span"
+        sx={{
+          fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
+          fontSize: 10,
+          fontWeight: 600,
+          px: '7px',
+          py: '2px',
+          borderRadius: '999px',
+          bgcolor: 'var(--fc-block)',
+          color: 'var(--fc-sub)',
+          whiteSpace: 'nowrap',
+          flexShrink: 0,
+        }}
+      >
+        {typeLabel}
+      </Box>
+
+      <Typography
+        title={value.payload || '-'}
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
+          fontSize: 12,
+          color: 'var(--fc-fg)',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          userSelect: 'text',
+        }}
+      >
+        {value.payload || '-'}
       </Typography>
 
-      <Box sx={{ userSelect: 'text' }}>
-        <Typography component="h6" variant="subtitle1" color="text.primary">
-          {value.payload || '-'}
-        </Typography>
-
-        <Typography
-          component="span"
-          variant="body2"
-          color="text.secondary"
-          sx={{ mr: 3, minWidth: 120, display: 'inline-block' }}
-        >
-          {typeof value.type === 'string' ? value.type : value.type.Unknown}
-        </Typography>
-
-        <Typography
-          component="span"
-          variant="body2"
-          color={parseColor(value.proxy)}
-        >
-          {value.proxy}
-        </Typography>
+      <Box
+        component="span"
+        sx={{
+          fontSize: 11,
+          fontWeight: 600,
+          px: '8px',
+          py: '2px',
+          borderRadius: '999px',
+          bgcolor: badge.bg,
+          color: badge.color,
+          whiteSpace: 'nowrap',
+          flexShrink: 0,
+        }}
+      >
+        {value.proxy}
       </Box>
-    </Item>
+    </Box>
   )
 }
 

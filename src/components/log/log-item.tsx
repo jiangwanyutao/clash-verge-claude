@@ -4,45 +4,56 @@ import type { ReactNode } from 'react'
 import type { SearchState } from '@/components/base'
 import { buildRegex } from '@/utils/search-matcher'
 
-const Item = styled(Box)(({ theme: { palette, typography } }) => ({
-  padding: '8px 0',
-  margin: '0 12px',
-  lineHeight: 1.35,
-  borderBottom: '1px solid var(--glass-hairline)',
-  fontSize: '0.875rem',
-  fontFamily: typography.fontFamily,
+const Item = styled(Box)(({ theme: { palette } }) => ({
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: 8,
+  padding: '7px 14px',
+  lineHeight: 1.45,
+  borderBottom: '0.5px solid var(--fc-line)',
+  fontSize: '11.5px',
+  fontFamily: 'ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace',
   fontVariantNumeric: 'tabular-nums',
   userSelect: 'text',
   '&:hover': {
-    backgroundColor: 'var(--glass-muted)',
+    backgroundColor: 'var(--fc-block)',
   },
   '& .time': {
-    color: palette.text.secondary,
+    color: 'var(--fc-sub)',
+    flexShrink: 0,
   },
   '& .type': {
     display: 'inline-block',
-    marginLeft: 8,
-    textAlign: 'center',
-    borderRadius: 2,
+    padding: '1px 7px',
+    borderRadius: 999,
     textTransform: 'uppercase',
-    fontWeight: '600',
+    fontSize: 10,
+    fontWeight: 600,
+    flexShrink: 0,
+    backgroundColor: 'var(--fc-block)',
+    color: 'var(--fc-sub)',
   },
   '& .type[data-type="error"], & .type[data-type="err"]': {
-    color: palette.error.main,
+    backgroundColor: 'var(--fc-bad-soft)',
+    color: 'var(--fc-bad)',
   },
   '& .type[data-type="warning"], & .type[data-type="warn"]': {
-    color: palette.warning.main,
+    backgroundColor: 'var(--fc-warn-soft)',
+    color: 'var(--fc-warn)',
   },
   '& .type[data-type="info"], & .type[data-type="inf"]': {
-    color: palette.info.main,
+    backgroundColor: 'var(--fc-ok-soft)',
+    color: 'var(--fc-ok)',
   },
   '& .data': {
-    color: palette.text.primary,
+    color: 'var(--fc-fg)',
     overflowWrap: 'anywhere',
+    flex: 1,
+    minWidth: 0,
   },
   '& .highlight': {
-    backgroundColor: palette.mode === 'dark' ? '#ffeb3b40' : '#ffeb3b90',
-    borderRadius: 2,
+    backgroundColor: palette.mode === 'dark' ? '#f5943640' : '#ffeb3b90',
+    borderRadius: 3,
     padding: '0 2px',
   },
 }))
@@ -124,15 +135,11 @@ const LogItem = ({ value, searchState }: Props) => {
 
   return (
     <Item>
-      <div>
-        <span className="time">{renderHighlightText(value.time || '')}</span>
-        <span className="type" data-type={value.type.toLowerCase()}>
-          {renderHighlightText(value.type)}
-        </span>
-      </div>
-      <div>
-        <span className="data">{renderHighlightText(value.payload)}</span>
-      </div>
+      <span className="time">{renderHighlightText(value.time || '')}</span>
+      <span className="type" data-type={value.type.toLowerCase()}>
+        {renderHighlightText(value.type)}
+      </span>
+      <span className="data">{renderHighlightText(value.payload)}</span>
     </Item>
   )
 }

@@ -44,8 +44,18 @@ type SearchProps = {
 
 const StyledTextField = styled(TextField)(({ theme }) => ({
   '& .MuiInputBase-root': {
-    background: theme.palette.mode === 'light' ? '#fff' : undefined,
+    background: 'var(--fc-card)',
+    boxShadow: 'var(--fc-card-shadow)',
+    borderRadius: 12,
+    height: 32,
     paddingRight: '4px',
+    '& .MuiOutlinedInput-notchedOutline': {
+      borderColor: 'var(--fc-line)',
+    },
+    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+      borderColor: theme.palette.primary.main,
+      borderWidth: 1.5,
+    },
   },
   "& .MuiInputBase-root svg[aria-label='active']": {
     color: theme.palette.primary.main,

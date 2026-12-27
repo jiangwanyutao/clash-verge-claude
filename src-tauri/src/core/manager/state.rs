@@ -28,7 +28,9 @@ use tokio::task::{JoinError, JoinHandle};
 
 pub(super) fn explain_core_occupancy(error: anyhow::Error) -> anyhow::Error {
     let detail = error.to_string();
-    if detail.starts_with("process verge-mihomo") && detail.ends_with("; refusing a second core") {
+    if (detail.starts_with("process claude-mihomo") || detail.starts_with("process verge-mihomo"))
+        && detail.ends_with("; refusing a second core")
+    {
         error.context(clash_verge_i18n::t!("core.alreadyRunning").into_owned())
     } else {
         error
@@ -576,6 +578,8 @@ mod readiness_tests {
     #[test]
     fn core_occupancy_explanation_preserves_the_original_error() {
         for detail in [
+            "process claude-mihomo remains after IPC failure; refusing a second core",
+            "process claude-mihomo-alpha.exe (PID 123) is still running; refusing a second core",
             "process verge-mihomo remains after IPC failure; refusing a second core",
             "process verge-mihomo-alpha.exe (PID 123) is still running; refusing a second core",
         ] {

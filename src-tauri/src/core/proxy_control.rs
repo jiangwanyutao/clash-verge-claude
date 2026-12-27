@@ -507,6 +507,23 @@ fn table_effect(result: &Result<()>) -> TableEffect<'_> {
 pub async fn apply() -> Result<()> {
     let running_mode = CoreManager::global().get_running_mode();
     let verge = Config::verge().await.latest_arc();
+    if verge.enable_system_proxy.unwrap_or_default() && matches!(*running_mode, RunningMode::NotRunning) {
+        let error = anyhow::anyhow!("cannot apply system proxy while core is not running")
+            .context(SysproxyFailure::CoreNotReady);
+        logging!(
+            warn,
+            Type::Core,
+            "refusing to enable system proxy because the core is not running"
+        );
+        settle_table(
+            table_effect(&Err(anyhow::anyhow!(error.to_string()).context(SysproxyFailure::CoreNotReady))),
+            notification::retire_system_proxy_failures,
+            |operation, err| {
+                report_failure(operation, err);
+            },
+        );
+        return Err(error);
+    }
     let route = proxy_backend_route(cfg!(target_os = "macos"), &running_mode);
     tracing::Span::current().record("route", tracing::field::debug(&route));
     let result = match route {

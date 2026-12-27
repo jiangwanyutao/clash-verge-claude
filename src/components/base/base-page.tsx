@@ -1,5 +1,4 @@
 import { Typography } from '@mui/material'
-import { useTheme } from '@mui/material/styles'
 import React, { ReactNode } from 'react'
 
 import { BaseErrorBoundary } from './base-error-boundary'
@@ -14,19 +13,24 @@ interface Props {
 
 export const BasePage: React.FC<Props> = (props) => {
   const { title, header, contentStyle, full, children } = props
-  const theme = useTheme()
-
-  const isDark = theme.palette.mode === 'dark'
 
   return (
     <BaseErrorBoundary>
       <div className="base-page">
         <header data-tauri-drag-region="true" style={{ userSelect: 'none' }}>
           <Typography
+            component="h1"
             sx={{
-              fontSize: '20px',
-              fontWeight: 600,
-              letterSpacing: '-0.01em',
+              m: 0,
+              fontSize: '18.5px',
+              fontWeight: 700,
+              letterSpacing: '-0.025em',
+              color: 'var(--fc-fg)',
+              lineHeight: 1.2,
+              minWidth: 0,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
             }}
             data-tauri-drag-region="true"
           >
@@ -36,15 +40,8 @@ export const BasePage: React.FC<Props> = (props) => {
           {header}
         </header>
 
-        <div
-          className={full ? 'base-container no-padding' : 'base-container'}
-          style={{ backgroundColor: isDark ? '#1e1f27' : '#ffffff' }}
-        >
-          <section
-            style={{
-              backgroundColor: isDark ? '#1e1f27' : 'var(--background-color)',
-            }}
-          >
+        <div className={full ? 'base-container no-padding' : 'base-container'}>
+          <section>
             <div className="base-content" style={contentStyle}>
               {children}
             </div>

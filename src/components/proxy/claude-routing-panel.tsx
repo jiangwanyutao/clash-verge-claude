@@ -1,6 +1,5 @@
 import {
   Alert,
-  alpha,
   Box,
   Button,
   MenuItem,
@@ -8,7 +7,6 @@ import {
   Switch,
   TextField,
   Typography,
-  useTheme,
 } from '@mui/material'
 import { useLockFn } from 'ahooks'
 import { useRef, useState } from 'react'
@@ -67,7 +65,6 @@ export function ClaudeRoutingPanel({
 }) {
   const { t } = useTranslation()
   const { verge, patchVerge } = useVerge()
-  const theme = useTheme()
   const current = verge?.[ROUTING_KEY[service]]
   const routing: Routing = {
     enabled: current?.enabled ?? false,
@@ -300,7 +297,13 @@ export function ClaudeRoutingPanel({
       label={t('proxies.routing.panel.exitNode')}
       value={selectedExit}
       disabled={busy || testing || !routing.exit_names.length}
-      sx={{ flex: 1, minWidth: 140 }}
+      sx={{
+        flex: 1,
+        minWidth: 140,
+        '& .MuiOutlinedInput-root': {
+          bgcolor: 'var(--fc-card)',
+        },
+      }}
       onChange={(event) => {
         setDelayResult(null)
         void save({ ...routing, selected_exit: event.target.value })
@@ -354,45 +357,86 @@ export function ClaudeRoutingPanel({
   return (
     <Box
       sx={{
-        p: isFull ? 2 : 1.5,
-        bgcolor: 'var(--glass-bg)',
-        border: '1px solid var(--glass-edge)',
-        borderRadius: 'var(--glass-radius-card)',
-        boxShadow: 'var(--glass-card-shadow)',
-        backdropFilter: 'var(--glass-blur-card)',
-        WebkitBackdropFilter: 'var(--glass-blur-card)',
+        position: 'relative',
+        p: isFull ? '15px 16px' : '12px 14px',
+        bgcolor: 'var(--fc-card)',
+        borderRadius: isFull ? '24px' : '18px',
+        boxShadow: 'var(--fc-card-shadow)',
         overflow: 'hidden',
-        '@supports not (backdrop-filter: blur(1px))': {
-          bgcolor: theme.palette.background.paper,
-        },
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '10px',
       }}
     >
+      {isFull && routing.enabled && (
+        <Box
+          component="svg"
+          viewBox="0 0 100 100"
+          aria-hidden="true"
+          sx={{
+            position: 'absolute',
+            right: '-40px',
+            top: '-45px',
+            width: 165,
+            height: 165,
+            color: 'var(--fc-cookie)',
+            opacity: 0.42,
+            pointerEvents: 'none',
+          }}
+        >
+          <path
+            fill="currentColor"
+            d="M50,6 C58,6 63,12 71,15 C79,18 88,16 92,24 C96,32 91,41 93,50 C95,59 97,69 91,76 C85,83 75,83 66,87 C57,91 50,96 41,94 C32,92 26,84 18,79 C10,74 5,65 6,55 C7,45 14,38 16,28 C18,18 24,10 33,8 C42,6 42,6 50,6 Z"
+          />
+        </Box>
+      )}
       {isFull ? (
         <Stack
           direction="row"
           sx={{
+            position: 'relative',
+            zIndex: 1,
             alignItems: 'center',
-            gap: 1.5,
-            mb: 1.5,
-            mx: -2,
-            mt: -2,
-            px: 2,
-            py: 1.5,
-            borderBottom: '1px solid var(--glass-hairline)',
-            ...(routing.enabled && {
-              backgroundImage: `linear-gradient(135deg, ${alpha(
-                theme.palette.primary.main,
-                0.16,
-              )}, ${alpha(theme.palette.primary.main, 0.03)})`,
-            }),
+            gap: 1.25,
           }}
         >
-          <ServiceBrandIcon service={service} size={40} />
+          <ServiceBrandIcon service={service} size={34} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-              {t('proxies.routing.panel.label', { service })}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Typography sx={{ fontSize: 14.5, fontWeight: 700, color: 'var(--fc-fg)' }}>
+                {service}
+              </Typography>
+              <Box
+                component="span"
+                sx={{
+                  fontSize: 10.5,
+                  fontWeight: 600,
+                  px: '8px',
+                  py: '2px',
+                  borderRadius: '999px',
+                  bgcolor: routing.enabled
+                    ? 'var(--fc-ok-soft)'
+                    : blockedWhenOff
+                      ? 'var(--fc-warn-soft)'
+                      : 'var(--fc-block)',
+                  color: routing.enabled
+                    ? 'var(--fc-ok)'
+                    : blockedWhenOff
+                      ? 'var(--fc-warn)'
+                      : 'var(--fc-sub)',
+                }}
+              >
+                {routing.enabled
+                  ? t('proxies.routing.panel.stats.protected')
+                  : blockedWhenOff
+                    ? t('layout.components.traffic.routingBlocked')
+                    : t('proxies.routing.panel.disabled')}
+              </Box>
+            </Box>
+            <Typography
+              variant="caption"
+              sx={{ color: 'var(--fc-sub)', fontSize: 11 }}
+            >
               {t('proxies.routing.panel.groupSummary', {
                 group: `${service}-Verge`,
                 count: routing.exit_names.length,
@@ -473,7 +517,8 @@ export function ClaudeRoutingPanel({
       >
         {exitSelect}
         <Button
-          variant="outlined"
+          size="small"
+          variant="contained"
           disabled={busy || testing || !selectedExit || !routing.enabled}
           onClick={runTest}
           startIcon={<SpeedRounded />}
@@ -484,6 +529,7 @@ export function ClaudeRoutingPanel({
             : t('proxies.routing.panel.test')}
         </Button>
         <Button
+          size="small"
           variant="outlined"
           disabled={busy || testing || !selectedExit}
           onClick={() => setRelayOpen(true)}
@@ -492,6 +538,7 @@ export function ClaudeRoutingPanel({
           {t('proxies.routing.relay.button')}
         </Button>
         <Button
+          size="small"
           variant="outlined"
           disabled={busy || testing || !verge}
           onClick={configure}
@@ -500,6 +547,7 @@ export function ClaudeRoutingPanel({
           {t('proxies.routing.panel.configureExits')}
         </Button>
         <Button
+          size="small"
           variant="outlined"
           disabled={busy || testing || !verge}
           onClick={() => void openRules()}

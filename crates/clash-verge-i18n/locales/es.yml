@@ -12,10 +12,10 @@ notifications:
     'off': System proxy has been disabled.
   systemProxyFailed:
     title: Proxy del sistema
-    body: No se pudo establecer el proxy del sistema. Abra Clash Verge para ver por qué.
+    body: No se pudo establecer el proxy del sistema. Abra Claude Route para ver por qué.
   systemProxyGuardStopped:
     title: Guardián del proxy del sistema
-    body: Detenido tras varios fallos seguidos. Abra Clash Verge para ver por qué.
+    body: Detenido tras varios fallos seguidos. Abra Claude Route para ver por qué.
   systemProxyTakenOver:
     title: System Proxy Taken Over
     body: Another program pointed the system proxy at its own settings, so Claude Route's system proxy is now off to avoid fighting over it. Turn it on again when you want to use it.
@@ -31,10 +31,10 @@ notifications:
     body: Perfil reactivado.
   appQuit:
     title: A punto de salir
-    body: Clash Verge está a punto de salir.
+    body: Claude Route está a punto de salir.
 service:
-  adminInstallPrompt: Instalar el servicio de Clash Verge requiere privilegios de administrador.
-  adminUninstallPrompt: Desinstalar el servicio de Clash Verge requiere privilegios de administrador.
+  adminInstallPrompt: Instalar el servicio de Claude Route requiere privilegios de administrador.
+  adminUninstallPrompt: Desinstalar el servicio de Claude Route requiere privilegios de administrador.
 core:
   alreadyRunning: 'No se puede iniciar el núcleo: ya hay un proceso del núcleo en ejecución. Cierre la aplicación correspondiente o finalice el proceso restante y vuelva a intentarlo. Si el problema persiste, reinicie el equipo.'
 launchGuard:
@@ -81,7 +81,7 @@ tray:
   coreLog: Registro del núcleo
   restartClash: Reiniciar el núcleo de Clash
   restartApp: Reiniciar aplicación
-  vergeVersion: Versión de Verge
+  vergeVersion: Versión de Claude Route
   more: Más
   exit: Salir
   tooltip:

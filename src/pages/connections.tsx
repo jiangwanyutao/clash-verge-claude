@@ -245,17 +245,12 @@ const ConnectionsPage = () => {
       >
         <Box
           sx={{
-            pt: 1,
-            mb: 0.5,
-            mx: '10px',
-            minHeight: '36px',
+            mb: '10px',
             display: 'flex',
             alignItems: 'center',
-            gap: 1,
+            flexWrap: 'wrap',
+            gap: '8px',
             userSelect: 'text',
-            position: 'sticky',
-            top: 0,
-            zIndex: 2,
           }}
         >
           <ButtonGroup sx={{ mr: 1, flexBasis: 'content' }}>
@@ -359,9 +354,9 @@ const ConnectionsPage = () => {
             )}
             style={{
               flex: 1,
-              borderRadius: 'var(--glass-radius-card)',
-              background: 'var(--glass-bg)',
-              border: '1px solid var(--glass-edge)',
+              borderRadius: '22px',
+              background: 'var(--fc-card)',
+              boxShadow: 'var(--fc-card-shadow)',
               WebkitOverflowScrolling: 'touch',
               overscrollBehavior: 'contain',
             }}

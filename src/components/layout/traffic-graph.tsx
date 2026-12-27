@@ -2,47 +2,28 @@ import { useTheme } from '@mui/material'
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
 import { Traffic } from 'tauri-plugin-mihomo-api'
 
-const maxPoint = 30
-
-const refLineAlpha = 1
-const refLineWidth = 2
-
-const upLineAlpha = 0.6
-const upLineWidth = 4
-
-const downLineAlpha = 1
-const downLineWidth = 4
-const sampleIntervalMs = 1000
-const animationDurationMs = 150
-const scrollTransform = `translateX(${-100 / (maxPoint + 1)}%)`
+const MAX_POINTS = 24
+const SAMPLE_INTERVAL_MS = 1000
 
 const zeroTraffic: Traffic = { up: 0, down: 0, upTotal: 0, downTotal: 0 }
 const createDefaultList = () =>
-  Array.from({ length: maxPoint + 2 }, () => ({ ...zeroTraffic }))
-
-const hasTraffic = (traffic?: Traffic | null) =>
-  (traffic?.up ?? 0) !== 0 || (traffic?.down ?? 0) !== 0
-
-const hasRetainedTraffic = (list: Traffic[]) => list.some(hasTraffic)
+  Array.from({ length: MAX_POINTS }, () => ({ ...zeroTraffic }))
 
 export interface TrafficRef {
   appendData: (data: Traffic) => void
   toggleStyle: () => void
 }
 
-type TrafficValueKey = 'up' | 'down'
-
 /**
- * draw the traffic graph
+ * Compact dual-wave Catmull-Rom traffic sparkline for sidebar footer.
+ * Click toggles between smooth waves and rounded bars.
  */
 export function TrafficGraph({ ref }: { ref?: Ref<TrafficRef> }) {
-  const animationStartRef = useRef<number | null>(null)
-  const styleRef = useRef(true)
+  const isWaveRef = useRef(true)
   const listRef = useRef<Traffic[]>(createDefaultList())
-  const canvasRef = useRef<HTMLCanvasElement>(null!)
-
+  const canvasRef = useRef<HTMLCanvasElement>(null)
   const cacheRef = useRef<Traffic | null>(null)
-  const requestDrawRef = useRef<(animate?: boolean) => void>(() => {})
+  const drawRef = useRef<() => void>(() => {})
 
   const { palette } = useTheme()
 
@@ -51,194 +32,142 @@ export function TrafficGraph({ ref }: { ref?: Ref<TrafficRef> }) {
       cacheRef.current = data
     },
     toggleStyle: () => {
-      styleRef.current = !styleRef.current
-      requestDrawRef.current(false)
+      isWaveRef.current = !isWaveRef.current
+      drawRef.current()
     },
   }))
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | null = null
-
-    const handleData = () => {
+    const timer = window.setInterval(() => {
       const data = cacheRef.current ?? zeroTraffic
       cacheRef.current = null
-
       const list = listRef.current
-      const shouldAppend = hasTraffic(data) || hasRetainedTraffic(list)
+      list.shift()
+      list.push(data)
+      drawRef.current()
+    }, SAMPLE_INTERVAL_MS)
 
-      if (shouldAppend) {
-        if (list.length > maxPoint + 2) list.shift()
-        list.push(data)
-        requestDrawRef.current(true)
-      }
-
-      timer = setTimeout(handleData, sampleIntervalMs)
-    }
-
-    handleData()
-
-    return () => {
-      if (timer) clearTimeout(timer)
-    }
+    return () => window.clearInterval(timer)
   }, [])
 
   useEffect(() => {
-    let animation: Animation | null = null
-    let resizeObserver: ResizeObserver | null = null
-    const canvas = canvasRef.current!
-
+    const canvas = canvasRef.current
     if (!canvas) return
 
-    const context = canvas.getContext('2d')!
+    const isDark = palette.mode === 'dark'
+    const primary = palette.primary.main || (isDark ? '#f59436' : '#156cf6')
+    const ulColor = isDark ? '#fbbf24' : '#38bdf8'
 
-    if (!context) return
+    const draw = () => {
+      const w = canvas.clientWidth
+      const h = canvas.clientHeight || 28
+      if (w <= 0) return
 
-    const { primary, secondary, divider } = palette
-    const refLineColor = divider || 'rgba(0, 0, 0, 0.12)'
-    const upLineColor = secondary.main || '#9c27b0'
-    const downLineColor = primary.main || '#5b5c9d'
+      const dpr = window.devicePixelRatio || 1
+      const targetW = Math.round(w * dpr)
+      const targetH = Math.round(h * dpr)
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW
+        canvas.height = targetH
+      }
 
-    const drawGraph = () => {
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.clearRect(0, 0, w, h)
+
       const list = listRef.current
-      const lineStyle = styleRef.current
+      const dlData = list.map((d) => d.down)
+      const ulData = list.map((d) => d.up)
 
-      const width = canvas.width
-      const height = canvas.height
-      const dx = width / (maxPoint + 1)
-      const dy = height / 7
-      const l1 = dy
-      const l2 = dy * 4
-
-      const countY = (v: number) => {
-        const h = height
-
-        if (v == 0) return h - 1
-        if (v <= 10) return h - (v / 10) * dy
-        if (v <= 100) return h - (v / 100 + 1) * dy
-        if (v <= 1024) return h - (v / 1024 + 2) * dy
-        if (v <= 10240) return h - (v / 10240 + 3) * dy
-        if (v <= 102400) return h - (v / 102400 + 4) * dy
-        if (v <= 1048576) return h - (v / 1048576 + 5) * dy
-        if (v <= 10485760) return h - (v / 10485760 + 6) * dy
-        return 1
-      }
-
-      const drawBezier = (list: Traffic[], valueKey: TrafficValueKey) => {
-        if (list.length === 0) return
-
-        const firstX = (dx * -1 + 3) | 0
-        const firstY = countY(list[0]?.[valueKey] ?? 0)
-
-        context.moveTo(firstX, firstY)
-
-        for (let i = 1; i < list.length; i++) {
-          const p1x = (dx * (i - 1) + 3) | 0
-          const p1y = countY(list[i]?.[valueKey] ?? 0)
-
-          const hasNext = i + 1 < list.length
-          const p2x = hasNext ? (dx * i + 3) | 0 : p1x
-          const p2y = hasNext ? countY(list[i + 1]?.[valueKey] ?? 0) : p1y
-
-          context.quadraticCurveTo(p1x, p1y, (p1x + p2x) / 2, (p1y + p2y) / 2)
+      if (!isWaveRef.current) {
+        const slot = w / list.length
+        const bw = Math.max(2, slot * 0.34)
+        const maxDl = Math.max(...dlData, 1024) * 1.15
+        const maxUl = Math.max(...ulData, 1024) * 1.35
+        for (let i = 0; i < list.length; i++) {
+          const x = i * slot + slot * 0.12
+          const dh = Math.max(2, (dlData[i] / maxDl) * (h - 4))
+          const uh = Math.max(1.5, (ulData[i] / maxUl) * (h - 8))
+          ctx.fillStyle = `${primary}cc`
+          ctx.beginPath()
+          ctx.roundRect(x, h - dh, bw, dh, 2)
+          ctx.fill()
+          ctx.fillStyle = `${ulColor}99`
+          ctx.beginPath()
+          ctx.roundRect(x + bw + 1, h - uh, bw, uh, 2)
+          ctx.fill()
         }
+        return
       }
 
-      const drawLine = (list: Traffic[], valueKey: TrafficValueKey) => {
-        if (list.length === 0) return
+      const plotMini = (
+        data: number[],
+        yTop: number,
+        yBot: number,
+        stroke: string,
+        fill: string,
+      ) => {
+        const minV = Math.min(...data) * 0.72
+        const maxV = Math.max(...data, 1024) * 1.12
+        const span = Math.max(1, maxV - minV)
+        const pts = data.map((v, i) => ({
+          x: (i / (data.length - 1)) * w,
+          y: yBot - ((v - minV) / span) * (yBot - yTop),
+        }))
 
-        context.moveTo((dx * -1) | 0, countY(list[0]?.[valueKey] ?? 0))
-
-        for (let i = 1; i < list.length; i++) {
-          context.lineTo((dx * (i - 1)) | 0, countY(list[i]?.[valueKey] ?? 0))
+        ctx.beginPath()
+        ctx.moveTo(pts[0].x, pts[0].y)
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[Math.max(0, i - 1)]
+          const p1 = pts[i]
+          const p2 = pts[i + 1]
+          const p3 = pts[Math.min(pts.length - 1, i + 2)]
+          ctx.bezierCurveTo(
+            p1.x + (p2.x - p0.x) / 5.2,
+            p1.y + (p2.y - p0.y) / 5.2,
+            p2.x - (p3.x - p1.x) / 5.2,
+            p2.y - (p3.y - p1.y) / 5.2,
+            p2.x,
+            p2.y,
+          )
         }
+        ctx.strokeStyle = stroke
+        ctx.lineWidth = 1.5
+        ctx.lineCap = 'round'
+        ctx.lineJoin = 'round'
+        ctx.stroke()
+
+        ctx.lineTo(w, h)
+        ctx.lineTo(0, h)
+        ctx.closePath()
+        ctx.fillStyle = fill
+        ctx.fill()
       }
 
-      context.clearRect(0, 0, width, height)
-
-      // Reference lines
-      context.beginPath()
-      context.globalAlpha = refLineAlpha
-      context.lineWidth = refLineWidth
-      context.strokeStyle = refLineColor
-      context.moveTo(0, l1)
-      context.lineTo(width, l1)
-      context.moveTo(0, l2)
-      context.lineTo(width, l2)
-      context.stroke()
-      context.closePath()
-
-      context.beginPath()
-      context.globalAlpha = upLineAlpha
-      context.lineWidth = upLineWidth
-      context.strokeStyle = upLineColor
-      if (lineStyle) {
-        drawBezier(list, 'up')
-      } else {
-        drawLine(list, 'up')
-      }
-      context.stroke()
-      context.closePath()
-
-      context.beginPath()
-      context.globalAlpha = downLineAlpha
-      context.lineWidth = downLineWidth
-      context.strokeStyle = downLineColor
-      if (lineStyle) {
-        drawBezier(list, 'down')
-      } else {
-        drawLine(list, 'down')
-      }
-      context.stroke()
-      context.closePath()
+      plotMini(dlData, 4, h - 6, primary, `${primary}24`)
+      plotMini(ulData, h * 0.48, h - 2, ulColor, `${ulColor}1a`)
     }
 
-    const requestDraw = (animate = false) => {
-      if (animate) animationStartRef.current = performance.now()
-      animation?.cancel()
-      drawGraph()
+    drawRef.current = draw
+    draw()
 
-      const elapsed =
-        animationStartRef.current === null
-          ? 0
-          : Math.min(
-              performance.now() - animationStartRef.current,
-              animationDurationMs,
-            )
-      animation = canvas.animate(
-        [{ transform: 'translateX(0)' }, { transform: scrollTransform }],
-        { duration: animationDurationMs, easing: 'linear', fill: 'forwards' },
-      )
-      animation.currentTime = elapsed
-      if (animationStartRef.current === null) animation.pause()
-    }
-
-    requestDrawRef.current = requestDraw
-    requestDraw(false)
-
+    let ro: ResizeObserver | null = null
     if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(() => requestDraw(false))
-      resizeObserver.observe(canvas.parentElement!)
+      ro = new ResizeObserver(draw)
+      ro.observe(canvas)
     }
 
     return () => {
-      if (requestDrawRef.current === requestDraw) {
-        requestDrawRef.current = () => {}
-      }
-      resizeObserver?.disconnect()
-      animation?.cancel()
+      if (drawRef.current === draw) drawRef.current = () => {}
+      ro?.disconnect()
     }
   }, [palette])
 
   return (
-    <div style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
-      <canvas
-        ref={canvasRef}
-        width={310}
-        style={{
-          width: `${((maxPoint + 1) / maxPoint) * 100}%`,
-          height: '100%',
-        }}
-      />
-    </div>
+    <canvas
+      ref={canvasRef}
+      style={{ width: '100%', height: '100%', display: 'block' }}
+    />
   )
 }

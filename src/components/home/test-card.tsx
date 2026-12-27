@@ -4,42 +4,24 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/react'
 import { isSortable } from '@dnd-kit/react/sortable'
-import { Box, IconButton, Tooltip, alpha, styled } from '@mui/material'
+import { Box, IconButton, Tooltip } from '@mui/material'
 import { nanoid } from 'nanoid'
 import { useEffect, useRef, useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
-// test icons
 import apple from '@/assets/image/test/apple.svg?raw'
 import github from '@/assets/image/test/github.svg?raw'
 import google from '@/assets/image/test/google.svg?raw'
 import youtube from '@/assets/image/test/youtube.svg?raw'
 import { SortableItem } from '@/components/base'
-import { Add, NetworkCheck } from '@/components/shared/lucide-icons'
+import { Add, RefreshRounded } from '@/components/shared/lucide-icons'
 import { TestItem } from '@/components/test/test-item'
 import { TestViewer, type TestViewerRef } from '@/components/test/test-viewer'
 import { useVerge } from '@/hooks/use-verge'
 import { emitTestAll } from '@/services/bus'
 
-import { EnhancedCard } from './enhanced-card'
-
 const TEST_LIST_SENSORS = [PointerSensor]
 
-// 自定义滚动条样式
-const ScrollBox = styled(Box)(({ theme }) => ({
-  maxHeight: '180px',
-  overflowY: 'auto',
-  overflowX: 'hidden',
-  '&::-webkit-scrollbar': {
-    width: '6px',
-  },
-  '&::-webkit-scrollbar-thumb': {
-    backgroundColor: alpha(theme.palette.text.primary, 0.2),
-    borderRadius: '3px',
-  },
-}))
-
-// 默认测试列表，移到组件外部避免重复创建
 const DEFAULT_TEST_LIST = [
   {
     uid: nanoid(),
@@ -72,12 +54,10 @@ export const TestCard = () => {
   const { verge, mutateVerge, patchVerge } = useVerge()
   const viewerRef = useRef<TestViewerRef>(null)
 
-  // 使用useMemo优化测试列表，避免每次渲染重新计算
   const testList = useMemo(() => {
     return verge?.test_list ?? DEFAULT_TEST_LIST
   }, [verge?.test_list])
 
-  // 使用useCallback优化函数引用，避免不必要的重新渲染
   const onTestListItemChange = useCallback(
     (uid: string, patch?: Partial<IVergeTestItem>) => {
       if (!patch) {
@@ -123,14 +103,12 @@ export const TestCard = () => {
 
       const activeId = testList[oldIndex].uid
       const overId = testList[newIndex].uid
-
       if (activeId == null || overId == null || activeId === overId) return
 
       const newList = [...testList]
       const [removed] = newList.splice(oldIndex, 1)
       newList.splice(newIndex, 0, removed)
 
-      // 优化：先本地更新，再异步 patch，避免UI卡死
       mutateVerge((prev) => ({ ...prev, test_list: newList }))
       const patchFn = () => {
         try {
@@ -146,38 +124,11 @@ export const TestCard = () => {
     [testList, mutateVerge, patchVerge],
   )
 
-  // 仅在verge首次加载时初始化测试列表
   useEffect(() => {
     if (verge && !verge.test_list) {
       patchVerge({ test_list: DEFAULT_TEST_LIST })
     }
   }, [verge, patchVerge])
-
-  // 使用useMemo优化UI内容，减少渲染计算
-  const renderTestItems = useMemo(
-    () => (
-      <Box
-        sx={{
-          mb: 1.5,
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(80px, 1fr))',
-          gap: 1,
-          px: 1,
-        }}
-      >
-        {testList.map((item, index) => (
-          <SortableItem key={item.uid} id={item.uid!} index={index}>
-            <TestItem
-              itemData={item}
-              onEdit={() => viewerRef.current?.edit(item)}
-              onDelete={onDeleteTestListItem}
-            />
-          </SortableItem>
-        ))}
-      </Box>
-    ),
-    [testList, onDeleteTestListItem],
-  )
 
   const handleTestAll = useCallback(() => {
     emitTestAll()
@@ -188,31 +139,122 @@ export const TestCard = () => {
   }, [])
 
   return (
-    <EnhancedCard
-      title={t('home.components.tests.title')}
-      icon={<NetworkCheck />}
-      action={
-        <Box sx={{ display: 'flex', gap: 1 }}>
+    <Box
+      sx={{
+        bgcolor: 'var(--fc-card)',
+        borderRadius: '22px',
+        boxShadow: 'var(--fc-card-shadow)',
+        p: '12px 12px',
+        minWidth: 0,
+        height: '100%',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '7px',
+        '@container pane (max-width: 520px)': {
+          borderRadius: '20px',
+          p: '12px',
+        },
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 1,
+        }}
+      >
+        <Box
+          component="span"
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontSize: 12,
+            fontWeight: 600,
+            color: 'var(--fc-sub)',
+          }}
+        >
+          <svg
+            width="13.5"
+            height="13.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18" />
+          </svg>
+          {t('home.components.tests.title')}
+        </Box>
+        <Box sx={{ display: 'flex', gap: '2px' }}>
           <Tooltip title={t('tests.page.actions.testAll')} arrow>
-            <IconButton size="small" onClick={handleTestAll}>
-              <NetworkCheck fontSize="small" />
+            <IconButton
+              size="small"
+              onClick={handleTestAll}
+              sx={{ width: 22, height: 22, color: 'var(--fc-sub)' }}
+            >
+              <RefreshRounded sx={{ fontSize: 13.5 }} />
             </IconButton>
           </Tooltip>
           <Tooltip title={t('tests.modals.test.title.create')} arrow>
-            <IconButton size="small" onClick={handleCreateTest}>
-              <Add fontSize="small" />
+            <IconButton
+              size="small"
+              onClick={handleCreateTest}
+              sx={{ width: 22, height: 22, color: 'var(--fc-sub)' }}
+            >
+              <Add sx={{ fontSize: 14 }} />
             </IconButton>
           </Tooltip>
         </Box>
-      }
-    >
-      <ScrollBox>
+      </Box>
+
+      <Box
+        data-test-card-scroll
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          minWidth: 0,
+          overflowY: 'auto',
+          overflowX: 'hidden',
+        }}
+      >
         <DragDropProvider sensors={TEST_LIST_SENSORS} onDragEnd={onDragEnd}>
-          {renderTestItems}
+          <Box
+            sx={{
+              width: '100%',
+              minWidth: 0,
+              height: '100%',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+              gridAutoRows: 'minmax(48px, 1fr)',
+              gap: '7px',
+            }}
+          >
+            {testList.map((item, index) => (
+              <SortableItem
+                key={item.uid}
+                id={item.uid!}
+                index={index}
+                style={{ minWidth: 0, width: '100%', height: '100%' }}
+              >
+                <TestItem
+                  itemData={item}
+                  onEdit={() => viewerRef.current?.edit(item)}
+                  onDelete={onDeleteTestListItem}
+                />
+              </SortableItem>
+            ))}
+          </Box>
         </DragDropProvider>
-      </ScrollBox>
+      </Box>
 
       <TestViewer ref={viewerRef} onChange={onTestListItemChange} />
-    </EnhancedCard>
+    </Box>
   )
 }

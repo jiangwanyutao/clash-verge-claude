@@ -1,4 +1,4 @@
-import { Box, Button, ButtonGroup, Tooltip, Typography } from '@mui/material'
+import { Box, Button, Tooltip, Typography } from '@mui/material'
 import { useLockFn } from 'ahooks'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,7 +21,6 @@ import {
   LanRounded,
   WarningRounded,
 } from '@/components/shared/lucide-icons'
-import { CLASH_MODES } from '@/hooks/clash-mode'
 import { useClashModeController } from '@/hooks/use-clash-mode-controller'
 import {
   getRuntimeProxyChainConfig,
@@ -49,7 +48,7 @@ const ProxyPage = () => {
     ProxyChainItem[] | null
   >(null)
 
-  const { currentMode, isPending, onChangeMode } = useClashModeController()
+  const { currentMode, isPending } = useClashModeController()
   const chainWarning = t('proxies.page.chain.warning')
 
   const applyChainMode = (enabled: boolean) => {
@@ -160,34 +159,53 @@ const ProxyPage = () => {
             sx={{
               display: 'flex',
               alignItems: 'center',
-              gap: 1,
+              gap: '8px',
               flexWrap: 'wrap',
             }}
           >
             <ProviderButton />
 
-            <Tooltip title={t('home.components.clashMode.ruleOnly')}>
-              <ButtonGroup size="small">
-                {CLASH_MODES.map((mode) => (
-                  <Button
-                    key={mode}
-                    variant={mode === currentMode ? 'contained' : 'outlined'}
-                    // Global and Direct bypass rules, so the backend rejects them
-                    disabled={mode !== 'rule'}
-                    onClick={() => onChangeMode(mode)}
-                    sx={{ textTransform: 'capitalize' }}
-                  >
-                    {t(`proxies.page.modes.${mode}`)}
-                  </Button>
-                ))}
-              </ButtonGroup>
+            <Tooltip title={t('home.components.clashMode.ruleOnly')} arrow>
+              <Box
+                component="span"
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  height: 28,
+                  px: '10px',
+                  borderRadius: '999px',
+                  bgcolor: 'var(--fc-card)',
+                  boxShadow: 'var(--fc-card-shadow)',
+                  color: 'var(--fc-sub)',
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                  cursor: 'help',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                {t(`proxies.page.modes.${currentMode || 'rule'}`)}
+              </Box>
             </Tooltip>
 
             <Button
               size="small"
               variant={isChainMode ? 'contained' : 'outlined'}
               onClick={onToggleChainMode}
-              sx={{ ml: 1 }}
               startIcon={
                 isChainMode ? (
                   <LanRounded fontSize="small" />

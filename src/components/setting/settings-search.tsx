@@ -215,9 +215,18 @@ export function SettingsSearch({
       <TextField
         inputRef={inputRef}
         size="small"
-        label={t('settings.search.placeholder')}
+        placeholder={t('settings.search.placeholder')}
         value={query}
         onChange={(e) => changeQuery(e.target.value)}
+        sx={{
+          width: 220,
+          '& .MuiInputBase-root': {
+            height: 30,
+            borderRadius: '12px',
+            bgcolor: 'var(--fc-card)',
+            boxShadow: 'var(--fc-card-shadow)',
+          },
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Escape') {
             e.preventDefault()
@@ -291,8 +300,9 @@ export function SettingsSearch({
       <GlobalStyles
         styles={{
           '[data-search-highlight]': {
-            outline: '2px solid #6b70e8',
+            outline: '2px solid var(--fc-primary)',
             outlineOffset: -2,
+            borderRadius: '10px',
           },
         }}
       />
@@ -312,10 +322,10 @@ export function SettingsSearch({
           height: '100%',
           '& .base-page > header': {
             flex: '0 0 auto',
-            minHeight: 58,
+            minHeight: 44,
             flexWrap: 'wrap',
             gap: 1,
-            py: 1,
+            py: 0.5,
           },
         }}
       >

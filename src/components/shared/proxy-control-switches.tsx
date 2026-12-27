@@ -1,4 +1,4 @@
-import { Box, Typography, alpha, useTheme } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import { useLockFn } from 'ahooks'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,8 +8,6 @@ import { SysproxyViewer } from '@/components/setting/mods/sysproxy-viewer'
 import { TunViewer } from '@/components/setting/mods/tun-viewer'
 import {
   DeleteForeverRounded,
-  PauseCircleOutlineRounded,
-  PlayCircleOutlineRounded,
   SettingsRounded,
   WarningRounded,
 } from '@/components/shared/lucide-icons'
@@ -53,9 +51,7 @@ const SwitchRow = ({
   extraIcons,
   onToggle,
   onError,
-  highlight,
 }: SwitchRowProps) => {
-  const theme = useTheme()
   const [checked, setChecked] = useState(active)
   const pendingRef = useRef(false)
 
@@ -87,25 +83,29 @@ const SwitchRow = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        p: 1,
-        pr: 2,
-        borderRadius: 1.5,
-        bgcolor: highlight
-          ? alpha(theme.palette.success.main, 0.07)
-          : 'transparent',
-        opacity: disabled ? 0.6 : 1,
-        transition: 'background-color 0.3s',
+        px: '6px',
+        py: '7px',
+        borderRadius: '9px',
+        borderBottom: '0.5px solid var(--fc-line)',
+        opacity: disabled ? 0.55 : 1,
+        transition: 'background-color 140ms ease-out',
+        '&:hover': { bgcolor: 'var(--fc-block)' },
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center' }}>
-        {active ? (
-          <PlayCircleOutlineRounded sx={{ color: 'success.main', mr: 1 }} />
-        ) : (
-          <PauseCircleOutlineRounded sx={{ color: 'text.disabled', mr: 1 }} />
-        )}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <Box
+          component="span"
+          sx={{
+            width: 7,
+            height: 7,
+            mr: '4px',
+            borderRadius: '50%',
+            bgcolor: active ? 'var(--fc-ok)' : 'var(--fc-inset)',
+            flexShrink: 0,
+          }}
+        />
         <Typography
-          variant="subtitle1"
-          sx={{ fontWeight: 500, fontSize: '15px' }}
+          sx={{ fontWeight: 500, fontSize: '12.5px', color: 'var(--fc-fg)' }}
         >
           {label}
         </Typography>
@@ -113,7 +113,7 @@ const SwitchRow = ({
           title={infoTitle}
           icon={SettingsRounded}
           onClick={onInfoClick}
-          sx={{ ml: 1 }}
+          sx={{ ml: 0.25 }}
         />
         {extraIcons}
       </Box>
@@ -131,7 +131,6 @@ const SwitchRow = ({
 const ProxyControlSwitches = ({
   label,
   onError,
-  noRightPadding = false,
 }: ProxySwitchProps) => {
   const { t } = useTranslation()
   const { verge, mutateVerge, patchVerge } = useVerge()
@@ -187,7 +186,7 @@ const ProxyControlSwitches = ({
   const isTunMode = label === t('settings.sections.system.toggles.tunMode')
 
   return (
-    <Box sx={{ width: '100%', pr: noRightPadding ? 1 : 2 }}>
+    <Box sx={{ width: '100%' }}>
       {isSystemProxyMode && (
         <SwitchRow
           label={t('settings.sections.proxyControl.fields.systemProxy')}

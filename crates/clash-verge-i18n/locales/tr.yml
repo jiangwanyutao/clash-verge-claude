@@ -12,10 +12,10 @@ notifications:
     'off': Sistem vekili devre dışı bırakıldı.
   systemProxyFailed:
     title: Sistem Vekili
-    body: Sistem vekil sunucusu ayarlanamadı. Nedenini görmek için Clash Verge'i açın.
+    body: Sistem vekil sunucusu ayarlanamadı. Nedenini görmek için Claude Route'i açın.
   systemProxyGuardStopped:
     title: Sistem Vekili Koruması
-    body: Art arda birkaç başarısızlıktan sonra durdu. Nedenini görmek için Clash Verge'i açın.
+    body: Art arda birkaç başarısızlıktan sonra durdu. Nedenini görmek için Claude Route'i açın.
   systemProxyTakenOver:
     title: System Proxy Taken Over
     body: Another program pointed the system proxy at its own settings, so Claude Route's system proxy is now off to avoid fighting over it. Turn it on again when you want to use it.
@@ -31,10 +31,10 @@ notifications:
     body: Profil yeniden etkinleştirildi.
   appQuit:
     title: Çıkış Yapılmak Üzere
-    body: Clash Verge kapanmak üzere.
+    body: Claude Route kapanmak üzere.
 service:
-  adminInstallPrompt: Clash Verge hizmetini kurmak için yönetici ayrıcalıkları gerekir.
-  adminUninstallPrompt: Clash Verge hizmetini kaldırmak için yönetici ayrıcalıkları gerekir.
+  adminInstallPrompt: Claude Route hizmetini kurmak için yönetici ayrıcalıkları gerekir.
+  adminUninstallPrompt: Claude Route hizmetini kaldırmak için yönetici ayrıcalıkları gerekir.
 core:
   alreadyRunning: 'Çekirdek başlatılamıyor: bir çekirdek işlemi zaten çalışıyor. İlgili uygulamayı kapatın veya kalan işlemi sonlandırıp yeniden deneyin. Sorun devam ederse bilgisayarı yeniden başlatın.'
 launchGuard:
@@ -81,7 +81,7 @@ tray:
   coreLog: Çekirdek Günlüğü
   restartClash: Clash Çekirdeğini Yeniden Başlat
   restartApp: Uygulamayı Yeniden Başlat
-  vergeVersion: Verge Sürümü
+  vergeVersion: Claude Route Sürümü
   more: Daha Fazla
   exit: Çıkış
   tooltip:

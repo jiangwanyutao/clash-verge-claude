@@ -17,6 +17,8 @@ import { usePageSearch } from '@/hooks/use-page-search'
 import { useVisibility } from '@/hooks/use-visibility'
 import { useAppRefreshers, useRulesData } from '@/providers/app-data-context'
 
+type RuleCategory = 'all' | 'ai' | 'geo'
+
 const RulesPage = () => {
   const { t } = useTranslation()
   const { rules = [] } = useRulesData()
@@ -24,9 +26,9 @@ const RulesPage = () => {
   const { searchState, match, onSearch } = usePageSearch('rules')
   const virtuosoRef = useRef<VirtualListHandle>(null)
   const [showScrollTop, setShowScrollTop] = useState(false)
+  const [category, setCategory] = useState<RuleCategory>('all')
   const pageVisible = useVisibility()
 
-  // 页面可见时刷新规则数据：挂载时可见或从隐藏恢复可见各触发一次
   useEffect(() => {
     if (pageVisible) {
       refreshRules()
@@ -37,10 +39,27 @@ const RulesPage = () => {
   const filteredRules = useMemo(() => {
     const indices: number[] = []
     for (let i = 0; i < rules.length; i++) {
-      if (match(rules[i].payload ?? '')) indices.push(i)
+      const rule = rules[i]
+      if (category === 'ai') {
+        const p = rule.proxy ?? ''
+        if (!p.endsWith('-Verge') && !/claude|codex|antigravity/i.test(p)) {
+          continue
+        }
+      } else if (category === 'geo') {
+        const typeStr =
+          typeof rule.type === 'string' ? rule.type : rule.type.Unknown
+        if (!/geo/i.test(typeStr)) continue
+      }
+      if (
+        match(rule.payload ?? '') ||
+        match(rule.proxy ?? '') ||
+        match(typeof rule.type === 'string' ? rule.type : rule.type.Unknown)
+      ) {
+        indices.push(i)
+      }
     }
     return indices
-  }, [rules, match])
+  }, [rules, match, category])
 
   const handleScroll = useCallback((e: Event) => {
     setShowScrollTop((e.target as HTMLElement).scrollTop > 100)
@@ -51,14 +70,7 @@ const RulesPage = () => {
   }
 
   return (
-    <Box
-      sx={{
-        height: '100%',
-        '& .base-container, & .base-container > section': {
-          backgroundColor: 'transparent !important',
-        },
-      }}
-    >
+    <Box sx={{ height: '100%' }}>
       <BasePage
         full
         title={t('rules.page.title')}
@@ -66,7 +78,7 @@ const RulesPage = () => {
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          overflow: 'auto',
+          overflow: 'hidden',
         }}
         header={
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -77,27 +89,70 @@ const RulesPage = () => {
         <RoutingTraffic enabled={pageVisible} />
         <Box
           sx={{
-            pt: 1,
-            mb: 0.5,
-            mx: '10px',
-            height: '36px',
+            mb: '10px',
             display: 'flex',
             alignItems: 'center',
+            gap: '8px',
+            flexWrap: 'wrap',
           }}
         >
-          <BaseSearchBox
-            defaultValue={searchState.text}
-            {...searchState}
-            onSearch={onSearch}
-          />
+          <Box sx={{ flex: 1, minWidth: 160 }}>
+            <BaseSearchBox
+              defaultValue={searchState.text}
+              {...searchState}
+              onSearch={onSearch}
+            />
+          </Box>
+          <Box
+            role="tablist"
+            sx={{ display: 'inline-flex', gap: '5px', flexShrink: 0 }}
+          >
+            {(
+              [
+                ['all', t('shared.filters.logLevels.all')],
+                ['ai', t('proxies.routing.page.title')],
+                ['geo', 'GeoSite / GeoIP'],
+              ] as const
+            ).map(([key, label]) => (
+              <Box
+                key={key}
+                component="button"
+                type="button"
+                role="tab"
+                aria-selected={category === key}
+                onClick={() => setCategory(key)}
+                sx={{
+                  appearance: 'none',
+                  border: 0,
+                  px: '11px',
+                  py: '5px',
+                  borderRadius: '999px',
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  bgcolor:
+                    category === key ? 'var(--fc-primary)' : 'var(--fc-card)',
+                  color:
+                    category === key
+                      ? 'var(--fc-primary-fg)'
+                      : 'var(--fc-sub)',
+                  boxShadow:
+                    category === key ? 'none' : 'var(--fc-card-shadow)',
+                  transition: 'background-color 140ms ease-out, color 140ms ease-out',
+                }}
+              >
+                {label}
+              </Box>
+            ))}
+          </Box>
         </Box>
 
-        {filteredRules && filteredRules.length > 0 ? (
+        {filteredRules.length > 0 ? (
           <>
             <VirtualList
               ref={virtuosoRef}
               count={filteredRules.length}
-              estimateSize={40}
+              estimateSize={42}
               renderItem={(i) => (
                 <RuleItem
                   value={rules[filteredRules[i]]}
@@ -106,9 +161,9 @@ const RulesPage = () => {
               )}
               style={{
                 flex: 1,
-                background: 'var(--glass-bg)',
-                border: '1px solid var(--glass-edge)',
-                borderRadius: 'var(--glass-radius-card)',
+                background: 'var(--fc-card)',
+                boxShadow: 'var(--fc-card-shadow)',
+                borderRadius: '22px',
               }}
               onScroll={handleScroll}
             />

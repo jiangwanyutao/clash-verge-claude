@@ -38,11 +38,24 @@ use tokio::{
 use tristr::alias::String;
 
 pub(crate) static PROFILE_WRITE_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 static ORIGINAL_IMPORT_FAILED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
+#[cfg(any(windows, target_os = "macos"))]
+fn original_clash_verge_dir() -> Option<std::path::PathBuf> {
+    let mut candidates = Vec::new();
+    if let Some(data_dir) = ::dirs::data_dir() {
+        candidates.push(data_dir.join("io.github.clash-verge-rev.clash-verge-rev"));
+        candidates.push(data_dir.join("io.github.zzzgydi.clash-verge"));
+    }
+    if let Some(home_dir) = ::dirs::home_dir() {
+        candidates.push(home_dir.join(".config").join("clash-verge"));
+    }
+    candidates.into_iter().find(|dir| dir.join("profiles.yaml").exists())
+}
+
 pub(crate) fn original_import_status() -> std::string::String {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     {
         if ORIGINAL_IMPORT_FAILED.load(std::sync::atomic::Ordering::Relaxed) {
             return "error".into();
@@ -52,16 +65,12 @@ pub(crate) fn original_import_status() -> std::string::String {
         {
             return if value.trim() == "0" { "empty" } else { "imported" }.into();
         }
-        if ::dirs::data_dir().is_none_or(|p| {
-            !p.join("io.github.clash-verge-rev.clash-verge-rev")
-                .join("profiles.yaml")
-                .exists()
-        }) {
+        if original_clash_verge_dir().is_none() {
             return "no_source".into();
         }
         "error".into()
     }
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         "no_source".into()
     }
@@ -108,7 +117,7 @@ pub(crate) async fn load_profiles() -> IProfiles {
 
     match help::read_yaml::<IProfiles>(&path).await {
         Ok(mut profiles) => {
-            #[cfg(windows)]
+            #[cfg(any(windows, target_os = "macos"))]
             if let Err(error) = import_original_subscriptions(&mut profiles).await {
                 if !error.to_string().contains("were not found") {
                     ORIGINAL_IMPORT_FAILED.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -265,16 +274,15 @@ pub(crate) async fn current_mapping(profiles: &IProfiles) -> Result<Mapping> {
     }
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 async fn import_original_subscriptions(profiles: &mut IProfiles) -> Result<()> {
     let destination = dirs::app_home_dir()?;
-    let source = ::dirs::data_dir()
-        .ok_or_else(|| anyhow::anyhow!("Cannot locate application data"))?
-        .join("io.github.clash-verge-rev.clash-verge-rev");
+    let source = original_clash_verge_dir()
+        .ok_or_else(|| anyhow::anyhow!("Original Clash Verge subscriptions were not found"))?;
     import_original_from(profiles, &source, &destination).await
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 async fn import_original_from(profiles: &mut IProfiles, source: &Path, destination: &Path) -> Result<()> {
     let marker = destination.join(".original-subscriptions-imported");
     if marker.exists() {
@@ -335,7 +343,7 @@ async fn import_original_from(profiles: &mut IProfiles, source: &Path, destinati
     Ok(())
 }
 
-#[cfg(all(test, windows))]
+#[cfg(all(test, any(windows, target_os = "macos")))]
 #[tokio::test]
 async fn imports_fixture_once_without_overrides() -> Result<()> {
     let root = std::env::temp_dir().join(format!("claude-route-fixture-{}", help::get_uid("t")));
@@ -357,16 +365,13 @@ async fn imports_fixture_once_without_overrides() -> Result<()> {
     Ok(())
 }
 
-#[cfg(all(test, windows))]
+#[cfg(all(test, any(windows, target_os = "macos")))]
 #[tokio::test]
 #[ignore = "reads the local original subscription index when explicitly requested"]
 async fn imports_real_original_into_isolated_directory_without_duplicates() -> Result<()> {
-    let source = ::dirs::data_dir()
-        .unwrap()
-        .join("io.github.clash-verge-rev.clash-verge-rev");
-    if !source.join("profiles.yaml").exists() {
+    let Some(source) = original_clash_verge_dir() else {
         return Ok(());
-    }
+    };
     let temp = std::env::temp_dir().join(format!("claude-route-import-test-{}", help::get_uid("t")));
     fs::create_dir_all(temp.join("profiles")).await?;
     let mut profiles = IProfiles::default();
@@ -387,7 +392,7 @@ async fn imports_real_original_into_isolated_directory_without_duplicates() -> R
     Ok(())
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 fn clear_original_overrides(item: &mut PrfItem) {
     item.selected = None;
     if let Some(option) = &mut item.option {
@@ -399,7 +404,7 @@ fn clear_original_overrides(item: &mut PrfItem) {
     }
 }
 
-#[cfg(all(test, windows))]
+#[cfg(all(test, any(windows, target_os = "macos")))]
 #[test]
 fn original_subscription_does_not_import_override_references() {
     let mut item = PrfItem {

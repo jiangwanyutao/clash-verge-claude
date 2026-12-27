@@ -6,11 +6,11 @@ import {
 import { Theme as TauriOsTheme } from '@tauri-apps/api/window'
 import { useEffect, useMemo } from 'react'
 
-import defaultWallpaper from '@/assets/image/glass-wallpaper.webp'
 import { useVerge } from '@/hooks/use-verge'
 import {
   defaultDarkTheme,
   defaultTheme,
+  fcTokens,
   glassBlur,
   glassRadius,
   glassTokens,
@@ -160,6 +160,7 @@ export const useCustomTheme = () => {
   const theme = useMemo(() => {
     const setting = theme_setting || {}
     const dt = mode === 'light' ? defaultTheme : defaultDarkTheme
+    const fc = mode === 'light' ? fcTokens.light : fcTokens.dark
     let muiTheme: MuiTheme
 
     try {
@@ -169,19 +170,23 @@ export const useCustomTheme = () => {
         },
         palette: {
           mode,
-          primary: { main: setting.primary_color || dt.primary_color },
+          primary: {
+            main: setting.primary_color || dt.primary_color,
+            contrastText: fc.primaryFg,
+          },
           secondary: { main: setting.secondary_color || dt.secondary_color },
           info: { main: setting.info_color || dt.info_color },
           error: { main: setting.error_color || dt.error_color },
           warning: { main: setting.warning_color || dt.warning_color },
           success: { main: setting.success_color || dt.success_color },
+          divider: fc.line,
           text: {
             primary: setting.primary_text || dt.primary_text,
             secondary: setting.secondary_text || dt.secondary_text,
           },
           background: {
-            paper: dt.background_color,
-            default: dt.background_color,
+            paper: fc.card,
+            default: fc.canvas,
           },
         },
         shape: { borderRadius: glassRadius.control },
@@ -201,16 +206,17 @@ export const useCustomTheme = () => {
         },
         palette: {
           mode,
-          primary: { main: dt.primary_color },
+          primary: { main: dt.primary_color, contrastText: fc.primaryFg },
           secondary: { main: dt.secondary_color },
           info: { main: dt.info_color },
           error: { main: dt.error_color },
           warning: { main: dt.warning_color },
           success: { main: dt.success_color },
+          divider: fc.line,
           text: { primary: dt.primary_text, secondary: dt.secondary_text },
           background: {
-            paper: dt.background_color,
-            default: dt.background_color,
+            paper: fc.card,
+            default: fc.canvas,
           },
         },
         shape: { borderRadius: glassRadius.control },
@@ -221,31 +227,72 @@ export const useCustomTheme = () => {
 
     const rootEle = document.documentElement
     if (rootEle) {
-      const backgroundColor = mode === 'light' ? '#ECECEC' : dt.background_color
-      const selectColor = mode === 'light' ? '#f5f5f5' : '#3E3E3E'
-      const scrollColor =
-        mode === 'light' ? 'rgba(15, 23, 42, 0.2)' : 'rgba(255, 255, 255, 0.16)'
-      const dividerColor =
-        mode === 'light' ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.06)'
-      rootEle.style.setProperty('--divider-color', dividerColor)
-      rootEle.style.setProperty('--background-color', backgroundColor)
-      rootEle.style.setProperty('--selection-color', selectColor)
-      rootEle.style.setProperty('--scroller-color', scrollColor)
-      rootEle.style.setProperty('--primary-main', muiTheme.palette.primary.main)
+      const glass = mode === 'light' ? glassTokens.light : glassTokens.dark
+      const primaryColor = muiTheme.palette.primary.main
+
+      rootEle.setAttribute('data-theme', mode)
+      rootEle.setAttribute('data-css-injection-root', 'true')
+
+      // Core Airy Bento + macOS Vibrancy CSS Custom Properties (DESIGN.md v16)
+      rootEle.style.setProperty('--fc-sidebar', fc.sidebar)
+      rootEle.style.setProperty('--fc-sidebar-backdrop', fc.sidebarBackdrop)
+      rootEle.style.setProperty('--fc-sidebar-rim', fc.sidebarRim)
+      rootEle.style.setProperty('--fc-sidebar-card', fc.sidebarCard)
+      rootEle.style.setProperty('--fc-canvas', fc.canvas)
+      rootEle.style.setProperty('--fc-card', fc.card)
+      rootEle.style.setProperty('--fc-block', fc.block)
+      rootEle.style.setProperty('--fc-block-hover', fc.blockHover)
+      rootEle.style.setProperty('--fc-inset', fc.inset)
+      rootEle.style.setProperty('--fc-line', fc.line)
+      rootEle.style.setProperty('--fc-fg', fc.fg)
+      rootEle.style.setProperty('--fc-sub', fc.sub)
+      rootEle.style.setProperty('--fc-primary', primaryColor)
+      rootEle.style.setProperty(
+        '--fc-primary-deep',
+        setting.primary_color ? primaryColor : fc.primaryDeep,
+      )
+      rootEle.style.setProperty(
+        '--fc-primary-soft',
+        setting.primary_color ? alpha(primaryColor, 0.14) : fc.primarySoft,
+      )
+      rootEle.style.setProperty('--fc-primary-fg', fc.primaryFg)
+      rootEle.style.setProperty(
+        '--fc-cookie',
+        setting.primary_color ? alpha(primaryColor, 0.14) : fc.cookie,
+      )
+      rootEle.style.setProperty('--fc-ok', fc.ok)
+      rootEle.style.setProperty('--fc-ok-soft', fc.okSoft)
+      rootEle.style.setProperty('--fc-warn', fc.warn)
+      rootEle.style.setProperty('--fc-warn-soft', fc.warnSoft)
+      rootEle.style.setProperty('--fc-bad', fc.bad)
+      rootEle.style.setProperty('--fc-bad-soft', fc.badSoft)
+      rootEle.style.setProperty('--fc-nav-active', fc.navActive)
+      rootEle.style.setProperty('--fc-card-shadow', fc.cardShadow)
+      rootEle.style.setProperty('--fc-popper-shadow', fc.popperShadow)
+      rootEle.style.setProperty('--fc-modal-dim', fc.modalDim)
+      rootEle.style.setProperty('--fc-scroll-thumb', fc.scrollThumb)
+      rootEle.style.setProperty('--fc-scroll-thumb-hover', fc.scrollThumbHover)
+
+      // Legacy variable mappings for 100% compatibility
+      rootEle.style.setProperty('--divider-color', fc.line)
+      rootEle.style.setProperty('--background-color', fc.canvas)
+      rootEle.style.setProperty(
+        '--selection-color',
+        mode === 'light' ? '#ffffff' : '#17120c',
+      )
+      rootEle.style.setProperty('--scroller-color', fc.scrollThumb)
+      rootEle.style.setProperty('--primary-main', primaryColor)
       rootEle.style.setProperty(
         '--background-color-alpha',
-        alpha(muiTheme.palette.primary.main, 0.1),
+        alpha(primaryColor, 0.12),
       )
       rootEle.style.setProperty(
         '--user-background-image',
-        `url('${hasUserBackground ? userBackgroundImage : defaultWallpaper}')`,
+        hasUserBackground ? `url('${userBackgroundImage}')` : 'none',
       )
-      // 遮罩只压暗内置壁纸，用户自选背景保持原样
       rootEle.style.setProperty(
         '--glass-veil',
-        hasUserBackground
-          ? 'transparent'
-          : (mode === 'light' ? glassTokens.light : glassTokens.dark).veil,
+        hasUserBackground ? 'transparent' : glass.veil,
       )
       rootEle.style.setProperty(
         '--background-blend-mode',
@@ -257,7 +304,6 @@ export const useCustomTheme = () => {
           ? String(setting.background_opacity)
           : '1',
       )
-      const glass = mode === 'light' ? glassTokens.light : glassTokens.dark
       rootEle.style.setProperty('--glass-window-bg', glass.windowSurface)
       rootEle.style.setProperty('--glass-bg', glass.glass)
       rootEle.style.setProperty('--glass-bg-strong', glass.glassStrong)
@@ -276,11 +322,7 @@ export const useCustomTheme = () => {
         '--glass-radius-control',
         `${glassRadius.control}px`,
       )
-      rootEle.style.setProperty(
-        '--glass-card-shadow',
-        `0 8px 24px -12px rgba(10, 20, 45, 0.25), inset 0 1px 0 ${glass.highlight}`,
-      )
-      rootEle.setAttribute('data-css-injection-root', 'true')
+      rootEle.style.setProperty('--glass-card-shadow', fc.cardShadow)
     }
 
     let styleElement = document.querySelector('style#verge-theme')
@@ -297,10 +339,10 @@ export const useCustomTheme = () => {
       }
       const effectiveInjectedCss = scopedCss ?? setting.css_injection ?? ''
       const globalStyles = `
-        /* 背景图处理 */
         body {
           font-family: ${dt.font_family};
-          background-color: var(--background-color);
+          background-color: var(--fc-canvas);
+          color: var(--fc-fg);
           ${
             hasUserBackground
               ? `
@@ -315,40 +357,55 @@ export const useCustomTheme = () => {
           }
         }
 
-        /* 模态框和对话框使用高不透明度玻璃 */
-        .MuiDialog-paper {
-          background-color: var(--glass-bg-strong) !important;
+        /* Custom 5px overlay-style scrollbars (transparent at rest, soft reveal on hover) */
+        *, *::before, *::after {
+          scrollbar-width: thin;
+          scrollbar-color: transparent transparent;
+        }
+        *:hover {
+          scrollbar-color: var(--fc-scroll-thumb) transparent;
+        }
+        *::-webkit-scrollbar {
+          width: 5px;
+          height: 5px;
+          background: transparent;
+        }
+        *::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        *::-webkit-scrollbar-thumb {
+          background-color: transparent;
+          border-radius: 999px;
+        }
+        *:hover::-webkit-scrollbar-thumb {
+          background-color: var(--fc-scroll-thumb);
+        }
+        *::-webkit-scrollbar-thumb:hover {
+          background-color: var(--fc-scroll-thumb-hover);
+        }
+        *::-webkit-scrollbar-corner {
+          background: transparent;
         }
 
-        /* 只在键盘操作时显示焦点框 */
+        /* Keyboard focus ring only */
         :focus {
           outline: none;
         }
         :focus-visible {
-          outline: 2px solid ${alpha(muiTheme.palette.primary.main, 0.6)};
+          outline: 2px solid ${alpha(muiTheme.palette.primary.main, 0.65)};
           outline-offset: 2px;
         }
 
-        .MuiCard-root.MuiPaper-root,
-        .MuiDialog-paper.MuiPaper-root,
-        .MuiMenu-paper.MuiPaper-root,
-        .MuiPopover-paper.MuiPaper-root {
-          box-shadow: var(--glass-card-shadow);
-        }
-
-        /* 玻璃开关：旋钮投影与轨道内阴影 */
+        /* Tactile switch styling */
         .MuiSwitch-thumb {
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        }
-        .MuiSwitch-track {
-          box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
         }
 
-        /* 玻璃微动效：卡片入场 stagger 与状态点 pulse */
+        /* Subtle entrance animation */
         @keyframes glass-in {
           from {
             opacity: 0;
-            transform: translateY(6px);
+            transform: translateY(4px);
           }
           to {
             opacity: 1;
@@ -366,26 +423,11 @@ export const useCustomTheme = () => {
           }
         }
         .glass-stagger > * {
-          animation: glass-in 0.4s ease-out both;
+          animation: glass-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
-        .glass-stagger > *:nth-child(2) {
-          animation-delay: 0.05s;
-        }
-        .glass-stagger > *:nth-child(3) {
-          animation-delay: 0.1s;
-        }
-        .glass-stagger > *:nth-child(4) {
-          animation-delay: 0.15s;
-        }
-        .glass-stagger > *:nth-child(5) {
-          animation-delay: 0.2s;
-        }
-        .glass-stagger > *:nth-child(6) {
-          animation-delay: 0.25s;
-        }
-        .glass-stagger > *:nth-child(n + 7) {
-          animation-delay: 0.3s;
-        }
+        .glass-stagger > *:nth-child(2) { animation-delay: 0.03s; }
+        .glass-stagger > *:nth-child(3) { animation-delay: 0.06s; }
+        .glass-stagger > *:nth-child(4) { animation-delay: 0.09s; }
         .glass-pulse {
           position: relative;
         }
@@ -395,44 +437,33 @@ export const useCustomTheme = () => {
           inset: 0;
           border-radius: 999px;
           background: currentColor;
-          opacity: 0.35;
-          animation: glass-ping 2s ease-out infinite;
+          opacity: 0.32;
+          animation: glass-ping 2.2s ease-out infinite;
         }
         @media (prefers-reduced-motion: reduce) {
-          .glass-stagger > *,
-          .glass-pulse::after {
-            animation: none;
+          *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
           }
           .glass-pulse::after {
             opacity: 0;
           }
         }
 
-        /* lucide 线条按屏幕像素统一粗细，不随图标尺寸缩放 */
+        /* Lucide icons crisp stroke */
         svg.lucide {
-          stroke-width: 1.5px;
+          stroke-width: 1.85px;
         }
         svg.lucide * {
           vector-effect: non-scaling-stroke;
         }
 
-        /* 数字使用等宽数字，避免速度/延迟跳动 */
+        /* Tabular numerals across all numeric metrics */
         .MuiChip-label,
         .MuiTypography-root[data-numeric],
-        [data-numeric] {
+        [data-numeric],
+        .num {
           font-variant-numeric: tabular-nums;
-        }
-
-        /* 不支持 backdrop-filter 的环境（部分 Linux WebKitGTK）回退为不透明玻璃色 */
-        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-          .MuiCard-root,
-          .MuiDialog-paper,
-          .MuiMenu-paper,
-          .MuiPopover-paper,
-          .MuiDrawer-paper,
-          .MuiTooltip-tooltip {
-            background-color: ${mode === 'light' ? '#F8FAFD' : '#232834'} !important;
-          }
         }
       `
 

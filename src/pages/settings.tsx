@@ -1,4 +1,4 @@
-import { Box, ButtonGroup, IconButton, Grid, useTheme } from '@mui/material'
+import { Box, IconButton, Tooltip } from '@mui/material'
 import { useLockFn } from 'ahooks'
 import { useTranslation } from 'react-i18next'
 
@@ -13,9 +13,31 @@ import { showNotice } from '@/services/notice-service'
 import { CLAUDE_ROUTE_README } from '@/utils/claude-route-links'
 import { openExternalUrl } from '@/utils/open-external-url'
 
+const cardSx = {
+  borderRadius: '22px',
+  bgcolor: 'var(--fc-card)',
+  boxShadow: 'var(--fc-card-shadow)',
+  px: '14px',
+  py: '10px',
+  minWidth: 0,
+  overflow: 'hidden',
+}
+
+const roundActionSx = {
+  width: 30,
+  height: 30,
+  borderRadius: '999px',
+  bgcolor: 'var(--fc-card)',
+  color: 'var(--fc-sub)',
+  boxShadow: 'var(--fc-card-shadow)',
+  '&:hover': {
+    bgcolor: 'var(--fc-card)',
+    color: 'var(--fc-fg)',
+  },
+}
+
 const SettingPage = () => {
   const { t } = useTranslation()
-  const theme = useTheme()
 
   const onError = (err: any) => {
     showNotice.error(err)
@@ -31,27 +53,8 @@ const SettingPage = () => {
     openExternalUrl(CLAUDE_ROUTE_README).catch(onError),
   )
 
-  const cardSx = {
-    borderRadius: 'var(--glass-radius-card)',
-    bgcolor: 'var(--glass-bg)',
-    border: '1px solid var(--glass-edge)',
-    boxShadow: 'var(--glass-card-shadow)',
-    backdropFilter: 'var(--glass-blur-card)',
-    WebkitBackdropFilter: 'var(--glass-blur-card)',
-    '@supports not (backdrop-filter: blur(1px))': {
-      bgcolor: theme.palette.background.paper,
-    },
-  }
-
   return (
-    <Box
-      sx={{
-        height: '100%',
-        '& .base-container, & .base-container > section': {
-          backgroundColor: 'transparent !important',
-        },
-      }}
-    >
+    <Box sx={{ height: '100%' }}>
       <SettingsSearch>
         {(searchHeader, results, hidden) => (
           <BasePage
@@ -60,61 +63,79 @@ const SettingPage = () => {
               <Box
                 sx={{
                   display: 'flex',
-                  gap: 1,
+                  gap: '8px',
                   flexWrap: 'wrap',
                   alignItems: 'center',
                 }}
               >
                 {searchHeader}
-                <ButtonGroup
-                  variant="contained"
-                  aria-label={t('settings.page.actionsGroupLabel')}
-                >
+                <Tooltip title={t('settings.page.actions.manual')} arrow>
                   <IconButton
-                    size="medium"
-                    color="inherit"
-                    title={t('settings.page.actions.manual')}
+                    size="small"
+                    sx={roundActionSx}
                     onClick={toGithubDoc}
                   >
-                    <HelpOutlineRounded fontSize="inherit" />
+                    <HelpOutlineRounded sx={{ fontSize: 15 }} />
                   </IconButton>
-
+                </Tooltip>
+                <Tooltip title={t('settings.page.actions.github')} arrow>
                   <IconButton
-                    size="medium"
-                    color="inherit"
-                    title={t('settings.page.actions.github')}
+                    size="small"
+                    sx={roundActionSx}
                     onClick={toGithubRepo}
                   >
-                    <GitHub fontSize="inherit" />
+                    <GitHub sx={{ fontSize: 15 }} />
                   </IconButton>
-                </ButtonGroup>
+                </Tooltip>
               </Box>
             }
           >
             {results}
-            <Grid
-              container
-              spacing={1.5}
-              columns={{ xs: 6, sm: 6, md: 12 }}
-              sx={{ display: hidden ? 'none' : undefined }}
+            {/* Balanced 2-Column Independent Vertical Stack (Zero Stretched Dead Voids) */}
+            <Box
+              className="glass-stagger"
+              sx={{
+                display: hidden ? 'none' : 'grid',
+                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                gap: '11px',
+                alignItems: 'start',
+                '@container pane (max-width: 520px)': {
+                  gridTemplateColumns: '1fr',
+                },
+              }}
             >
-              <Grid size={6}>
-                <Box sx={{ ...cardSx, marginBottom: 1.5 }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '11px',
+                  minWidth: 0,
+                }}
+              >
+                <Box sx={cardSx}>
                   <SettingSystem onError={onError} />
                 </Box>
                 <Box sx={cardSx}>
                   <SettingClash onError={onError} />
                 </Box>
-              </Grid>
-              <Grid size={6}>
-                <Box sx={{ ...cardSx, marginBottom: 1.5 }}>
+              </Box>
+
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '11px',
+                  minWidth: 0,
+                }}
+              >
+                <Box sx={cardSx}>
                   <SettingVergeBasic onError={onError} />
                 </Box>
                 <Box sx={cardSx}>
                   <SettingVergeAdvanced onError={onError} />
                 </Box>
-              </Grid>
-            </Grid>
+              </Box>
+            </Box>
           </BasePage>
         )}
       </SettingsSearch>

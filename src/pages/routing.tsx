@@ -1,4 +1,4 @@
-import { Box, Typography } from '@mui/material'
+import { Box } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 
 import { BasePage } from '@/components/base'
@@ -15,40 +15,23 @@ const RoutingPage = () => {
   const connections = response.data.activeConnections
 
   return (
-    <Box
-      sx={{
-        height: '100%',
-        '& .base-container, & .base-container > section': {
-          backgroundColor: 'transparent !important',
-        },
-      }}
-    >
+    <Box sx={{ height: '100%' }}>
       <BasePage
-        full
         title={t('proxies.routing.page.title')}
         contentStyle={{
-          height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          overflow: 'auto',
+          gap: 11,
         }}
       >
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ mx: '10px', mt: 0.5, mb: 1.5 }}
-        >
-          {t('proxies.routing.page.description')}
-        </Typography>
         <Box
           className="glass-stagger"
           sx={{
-            mx: '10px',
             display: 'grid',
-            gap: 1.5,
-            gridTemplateColumns: {
-              xs: '1fr',
-              md: 'repeat(2, minmax(0, 1fr))',
+            gap: '11px',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            '@container pane (max-width: 640px)': {
+              gridTemplateColumns: '1fr',
             },
           }}
         >

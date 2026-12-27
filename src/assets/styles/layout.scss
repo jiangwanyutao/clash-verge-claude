@@ -4,19 +4,21 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  container-name: win;
+  container-type: inline-size;
 
   .layout-content {
-    /* New container for the flex layout */
     display: flex;
-    flex: 1; /* Take remaining height */
+    flex: 1;
+    min-height: 0;
     overflow: hidden;
 
     &__left {
-      flex: 1 0 200px;
+      width: 174px;
+      flex: 0 0 174px;
       display: flex;
       height: 100%;
-      width: 100%;
-      padding: 0 0 8px;
+      padding: 10px 9px 10px;
       flex-direction: column;
       align-self: stretch;
       box-sizing: border-box;
@@ -25,42 +27,66 @@
       -moz-user-select: none;
       -ms-user-select: none;
       overflow: hidden;
-      border-right: 1px solid var(--divider-color);
+      background: var(--fc-sidebar);
+      backdrop-filter: blur(42px) saturate(185%);
+      -webkit-backdrop-filter: blur(42px) saturate(185%);
+      box-shadow: inset 0 1px 0 var(--fc-sidebar-rim);
+      border-right: 0.5px solid var(--fc-line);
+      transition:
+        width 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        flex-basis 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        padding 200ms cubic-bezier(0.16, 1, 0.3, 1);
 
       .the-logo {
         position: relative;
-        flex: 1 0 58px;
+        flex: 0 0 auto;
         display: flex;
-        height: 100%;
-        padding: 0 20px;
-        flex-direction: column;
-        justify-content: center;
-        align-items: flex-start;
-        align-self: stretch;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 2px 4px 10px;
         box-sizing: border-box;
 
-        img,
-        svg {
-          width: 100%;
-          height: 100%;
-          pointer-events: none;
+        .brand-lockup {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          min-width: 0;
+        }
+
+        .brand-cat {
+          width: 24px;
+          height: 24px;
+          flex-shrink: 0;
+          display: grid;
+          place-items: center;
+          color: var(--fc-fg);
+        }
+
+        .brand-name {
+          font-size: 13.5px;
+          font-weight: 700;
+          letter-spacing: -0.02em;
+          color: var(--fc-fg);
+          white-space: nowrap;
         }
 
         .the-newbtn {
-          position: absolute;
-          right: 10px;
-          top: 15px;
-          border-radius: 8px;
-          padding: 2px 4px;
-          transform: scale(0.8);
+          border-radius: 999px;
+          padding: 1px 6px;
+          font-size: 10px;
         }
       }
 
       .the-menu {
-        flex: 1 1 80%;
+        flex: 1 1 auto;
+        min-height: 0;
         overflow-y: auto;
-        margin-bottom: 0px;
-        padding-top: 4px;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
         scrollbar-width: none;
 
         &::-webkit-scrollbar {
@@ -70,42 +96,63 @@
       }
 
       .the-traffic {
-        flex: 0 0 60px;
-
-        > div {
-          margin: 0 auto;
-          padding: 0 20px;
-        }
+        flex: 0 0 auto;
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 0.5px solid var(--fc-line);
       }
     }
 
     &__right {
       position: relative;
-      flex: 1 1 100%;
+      flex: 1 1 auto;
+      min-width: 0;
       height: 100%;
+      background: var(--fc-canvas);
+      container-name: pane;
+      container-type: inline-size;
 
       .the-bar {
-        height: 36px;
-        display: flex;
-        justify-content: end;
-        box-sizing: border-box;
-        z-index: 2;
-
-        .the-dragbar {
-          margin-top: 5px;
-          app-region: drag;
-        }
+        display: none;
       }
 
       .the-content {
         position: absolute;
-        top: 0;
-        left: 0;
-        right: 1px;
-        bottom: 0px;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
       }
     }
   }
+}
+
+/* Nav item short/full label visibility */
+.nav-label-full {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nav-label-short {
+  display: none;
+  font-size: 10px;
+  line-height: 1.15;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Sidebar traffic collapsed vs expanded visibility */
+.side-tr-collapsed-stack {
+  display: none;
+}
+.side-tr-expanded-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .window-resize-handles {
@@ -196,35 +243,23 @@
 
 .linux,
 .windows,
-.unknown {
+.unknown,
+.macos {
   &.layout {
     .the_titlebar {
       width: 100%;
       display: flex;
       justify-content: flex-end;
-      padding: 10px;
+      padding: 6px 10px;
       box-sizing: border-box;
-      height: 36px;
-      border-bottom: 1px solid var(--divider-color);
+      height: 32px;
+      background: var(--fc-sidebar);
+      border-bottom: 0.5px solid var(--fc-line);
 
       &-drag-region {
         align-self: stretch;
         flex: 1 1 auto;
       }
-    }
-
-    .layout-content__left .the-logo {
-      flex: 1 0 58px;
-      margin-top: 10px;
-      margin-left: 10px;
-      padding-top: 5px;
-      padding-left: 10px;
-      padding-right: 20px;
-      padding-bottom: 16px;
-    }
-
-    .layout-content__right .the-content {
-      top: 5px;
     }
   }
 }
@@ -232,132 +267,83 @@
 .macos {
   &.layout {
     .the_titlebar {
-      width: 100%;
-      display: flex;
       justify-content: flex-start;
-      padding: 10px;
-      box-sizing: border-box;
-      height: 36px;
-      border-bottom: 1px solid var(--divider-color);
 
       &-drag-region {
-        align-self: stretch;
-        flex: 1 1 auto;
         order: 1;
       }
-    }
-
-    .layout-content__left {
-      padding-top: 5px;
-    }
-
-    .layout-content__right .the-content {
-      top: 5px;
-    }
-
-    .layout-content__left .the-newbtn {
-      right: 9px;
-      top: 2px;
     }
   }
 }
 
+/* Collapsed sidebar mixin — preserves short text under icons + 4 semantic status icon pills! */
 @mixin nav-collapsed-layout {
-  --layout-nav-collapsed-width: 72px;
-  --layout-nav-item-size: 52px;
-  --layout-nav-item-radius: 12px;
-  --layout-nav-logo-size: 56px;
-
   .layout-content {
     &__left {
-      flex: 0 0 var(--layout-nav-collapsed-width) !important;
-      width: var(--layout-nav-collapsed-width) !important;
-      min-width: var(--layout-nav-collapsed-width) !important;
-      max-width: var(--layout-nav-collapsed-width) !important;
-      border-right: none !important;
-
-      .the-traffic {
-        display: none !important;
-      }
-
-      > .MuiBox-root {
-        display: none !important;
-      }
+      width: 72px;
+      flex: 0 0 72px;
+      padding: 10px 6px 8px;
 
       .the-logo {
-        flex: 0 0 var(--layout-nav-logo-size) !important;
-        height: var(--layout-nav-logo-size) !important;
-        margin: 8px 0 4px !important;
-        padding: 0 !important;
-        align-items: center !important;
-        justify-content: center !important;
-      }
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        padding: 0 0 6px;
 
-      .the-logo > div {
-        width: 100% !important;
-        height: 100% !important;
-        align-items: center !important;
-        justify-content: center !important;
-      }
-
-      .the-logo > div > svg:last-child,
-      .the-logo > div > span {
-        display: none !important;
-      }
-
-      .the-logo .MuiSvgIcon-root {
-        margin: 0 !important;
-      }
-
-      .the-logo .the-newbtn {
-        display: none !important;
+        .brand-name,
+        .the-newbtn {
+          display: none;
+        }
       }
 
       .the-menu {
-        width: var(--layout-nav-collapsed-width) !important;
-        overflow-x: hidden;
-
-        scrollbar-width: none;
-        &::-webkit-scrollbar {
-          width: 0;
-          height: 0;
-        }
-
-        li:last-child {
-          border-bottom: none;
-        }
+        gap: 1px;
 
         .MuiListItem-root {
-          max-width: 100% !important;
           padding: 0 !important;
         }
 
         .MuiListItemButton-root {
+          flex-direction: column !important;
           justify-content: center !important;
-          width: var(--layout-nav-item-size) !important;
-          height: var(--layout-nav-item-size) !important;
-          min-height: var(--layout-nav-item-size) !important;
-          max-width: var(--layout-nav-item-size) !important;
-          flex: 0 0 var(--layout-nav-item-size) !important;
-          flex-grow: 0 !important;
-          flex-shrink: 0 !important;
-          margin: 6px auto !important;
-          padding: 0 !important;
-          border-radius: var(--layout-nav-item-radius) !important;
+          align-items: center !important;
+          gap: 1.5px !important;
+          padding: 3.5px 2px !important;
+          height: auto !important;
+          min-height: 0 !important;
+          margin: 0 !important;
+          border-radius: 10px !important;
+
+          &::before {
+            display: none !important;
+          }
         }
 
         .MuiListItemIcon-root {
           min-width: auto !important;
           margin: 0 !important;
-          margin-left: 0 !important;
           display: flex !important;
           align-items: center !important;
           justify-content: center !important;
         }
+      }
 
-        .MuiListItemText-root {
-          display: none !important;
-        }
+      .nav-label-full {
+        display: none !important;
+      }
+      .nav-label-short {
+        display: block !important;
+      }
+
+      .side-tr-expanded-box {
+        display: none !important;
+      }
+      .side-tr-collapsed-stack {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        gap: 3.5px;
       }
     }
   }
@@ -367,37 +353,20 @@
   @include nav-collapsed-layout;
 }
 
-// 窄窗口自动紧凑侧栏，不写入用户偏好，宽屏恢复手动设置
-@media (max-width: 760px) {
-  .layout {
+/* Container query auto-collapse on compact window widths <= 720px */
+@container win (max-width: 720px) {
+  .layout:not(.layout--manual-expand) {
     @include nav-collapsed-layout;
   }
-}
-
-// 矮窗口优先保证 9 个导航项完整显示，流量区让出高度
-@media (max-height: 820px) {
-  .layout:not(.layout--nav-collapsed) .layout-content__left .the-menu {
-    padding-top: 0;
-    padding-bottom: 0;
-
-    .MuiListItem-root {
-      padding-top: 2px;
-      padding-bottom: 2px;
-    }
-
-    .MuiListItemButton-root {
-      padding-top: 4px;
-      padding-bottom: 4px;
-    }
-  }
-
-  // 覆盖组件内联的 44px 高度
-  .layout .layout-content__left .the-traffic-graph {
-    height: 28px !important;
+  .layout:not(.layout--manual-expand) .layout-content__left {
+    width: 68px;
+    flex: 0 0 68px;
+    padding: 10px 5px 8px;
   }
 }
 
-@media (max-height: 640px) {
+/* Short viewport hygiene: keep 9 nav items comfortably visible */
+@media (max-height: 620px) {
   .layout .layout-content__left .the-traffic-graph {
     display: none;
   }

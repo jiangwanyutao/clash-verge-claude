@@ -1,9 +1,4 @@
-import {
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-} from '@mui/material'
+import { ListItem, ListItemButton, ListItemIcon } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useMatch, useNavigate, useResolvedPath } from 'react-router'
 
@@ -16,6 +11,15 @@ interface Props {
   icon: ReactNode[]
   sortable?: SortableItemRenderProps
 }
+
+const getShortNavLabel = (label: string, path: string): string => {
+  if (path === '/routing' && label.length > 2) {
+    return label.includes('分流') ? '分流' : label.slice(0, 5)
+  }
+  if (label.length <= 4) return label
+  return label.slice(0, 5)
+}
+
 export const LayoutItem = (props: Props) => {
   const { to, children, icon, sortable } = props
   const { verge } = useVerge()
@@ -26,68 +30,98 @@ export const LayoutItem = (props: Props) => {
   const navigate = useNavigate()
 
   const effectiveMenuIcon =
-    navCollapsed && menu_icon === 'disable' ? 'monochrome' : menu_icon
+    navCollapsed && menu_icon === 'disable'
+      ? 'monochrome'
+      : (menu_icon ?? 'monochrome')
+  const shortLabel = getShortNavLabel(children, to)
 
   return (
     <ListItem
       ref={sortable?.ref}
       style={sortable?.style}
-      sx={{ maxWidth: 250, mx: 'auto', padding: '1px 0px' }}
+      disablePadding
+      sx={{ width: '100%' }}
     >
       <ListItemButton
         ref={sortable?.handleRef}
         selected={!!match}
-        sx={[
-          {
-            borderRadius: 'var(--glass-radius-control)',
-            marginLeft: 1.25,
-            paddingLeft: 1,
-            paddingRight: 1,
-            marginRight: 1.25,
-            height: 36,
-            py: 0,
-            cursor: 'pointer',
-            '& .MuiListItemText-primary': {
-              color: 'text.secondary',
-              fontSize: 14,
-              fontWeight: '500',
+        aria-current={match ? 'page' : undefined}
+        sx={{
+          position: 'relative',
+          width: '100%',
+          borderRadius: '11px',
+          px: '10px',
+          py: '6.5px',
+          minHeight: 32,
+          gap: '9px',
+          color: 'var(--fc-sub)',
+          transition: 'background-color 140ms ease-out, color 140ms ease-out',
+          '&:hover': {
+            bgcolor: 'rgba(128, 138, 160, 0.10)',
+            color: 'var(--fc-fg)',
+            '& .nav-ico-mono': {
+              transform: 'scale(1.08)',
             },
-            '&:hover .MuiListItemText-primary': { color: 'text.primary' },
           },
-          {
-            '&.Mui-selected, &.Mui-selected:hover': {
-              bgcolor: 'var(--glass-bg-strong)',
-              boxShadow: 'var(--glass-card-shadow)',
-            },
-            '&.Mui-selected .MuiListItemText-primary': {
-              color: 'text.primary',
-            },
-            '&.Mui-selected .MuiListItemIcon-root': { color: 'primary.main' },
+          '&.Mui-selected, &.Mui-selected:hover': {
+            bgcolor: 'var(--fc-nav-active)',
+            color: 'var(--fc-fg)',
+            fontWeight: 600,
           },
-        ]}
-        title={navCollapsed ? children : undefined}
-        aria-label={navCollapsed ? children : undefined}
+          '&.Mui-selected::before': {
+            content: '""',
+            position: 'absolute',
+            left: '2px',
+            top: '50%',
+            transform: 'translateY(-50%)',
+            width: '3px',
+            height: '14px',
+            borderRadius: '999px',
+            bgcolor: 'var(--fc-primary)',
+          },
+          '&.Mui-selected .nav-ico-mono': {
+            color: 'var(--fc-primary)',
+          },
+        }}
+        title={children}
+        aria-label={children}
         onClick={() => navigate(to)}
       >
-        {(effectiveMenuIcon === 'monochrome' || !effectiveMenuIcon) && (
+        {effectiveMenuIcon === 'monochrome' && (
           <ListItemIcon
+            className="nav-ico-mono"
             sx={{
-              color: 'text.secondary',
-              marginLeft: '6px',
-              minWidth: 26,
-              cursor: 'inherit',
-              '& svg': { fontSize: 16 },
+              color: 'inherit',
+              minWidth: 19,
+              width: 19,
+              height: 19,
+              display: 'grid',
+              placeItems: 'center',
+              flexShrink: 0,
+              transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+              '& svg': { fontSize: 16, width: 16, height: 16 },
             }}
           >
             {icon[0]}
           </ListItemIcon>
         )}
         {effectiveMenuIcon === 'colorful' && (
-          <ListItemIcon sx={{ minWidth: 44, cursor: 'inherit' }}>
+          <ListItemIcon
+            sx={{
+              minWidth: 20,
+              width: 20,
+              height: 20,
+              display: 'grid',
+              placeItems: 'center',
+              flexShrink: 0,
+              '& svg': { width: 19, height: 19 },
+            }}
+          >
             {icon[1]}
           </ListItemIcon>
         )}
-        <ListItemText primary={children} />
+        <span className="nav-label-full">{children}</span>
+        <span className="nav-label-short">{shortLabel}</span>
       </ListItemButton>
     </ListItem>
   )

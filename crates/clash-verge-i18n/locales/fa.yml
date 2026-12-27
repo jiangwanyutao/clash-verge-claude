@@ -12,10 +12,10 @@ notifications:
     'off': System proxy has been disabled.
   systemProxyFailed:
     title: پراکسی سیستم
-    body: تنظیم پراکسی سیستم ممکن نشد. برای دیدن دلیل، Clash Verge را باز کنید.
+    body: تنظیم پراکسی سیستم ممکن نشد. برای دیدن دلیل، Claude Route را باز کنید.
   systemProxyGuardStopped:
     title: نگهبان پراکسی سیستم
-    body: پس از چند شکست پیاپی متوقف شد. برای دیدن دلیل، Clash Verge را باز کنید.
+    body: پس از چند شکست پیاپی متوقف شد. برای دیدن دلیل، Claude Route را باز کنید.
   systemProxyTakenOver:
     title: System Proxy Taken Over
     body: Another program pointed the system proxy at its own settings, so Claude Route's system proxy is now off to avoid fighting over it. Turn it on again when you want to use it.
@@ -31,10 +31,10 @@ notifications:
     body: پروفایل دوباره فعال شد.
   appQuit:
     title: در آستانه خروج
-    body: Clash Verge در آستانه خروج است.
+    body: Claude Route در آستانه خروج است.
 service:
-  adminInstallPrompt: نصب سرویس Clash Verge به دسترسی مدیر نیاز دارد.
-  adminUninstallPrompt: حذف سرویس Clash Verge به دسترسی مدیر نیاز دارد.
+  adminInstallPrompt: نصب سرویس Claude Route به دسترسی مدیر نیاز دارد.
+  adminUninstallPrompt: حذف سرویس Claude Route به دسترسی مدیر نیاز دارد.
 core:
   alreadyRunning: 'هسته شروع نمی‌شود: یک فرایند هسته از قبل در حال اجراست. برنامه مرتبط را ببندید یا فرایند باقی‌مانده را متوقف کنید و دوباره تلاش کنید. اگر مشکل ادامه داشت، رایانه را راه‌اندازی مجدد کنید.'
 launchGuard:
@@ -81,7 +81,7 @@ tray:
   coreLog: گزارش هسته
   restartClash: راه‌اندازی مجدد هسته Clash
   restartApp: راه‌اندازی مجدد برنامه
-  vergeVersion: نسخه Verge
+  vergeVersion: نسخه Claude Route
   more: بیشتر
   exit: خروج
   tooltip:

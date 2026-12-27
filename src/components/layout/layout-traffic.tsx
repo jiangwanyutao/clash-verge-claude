@@ -1,19 +1,14 @@
-import type { BoxProps, SvgIconProps, TypographyProps } from '@mui/material'
-import { Box, Typography } from '@mui/material'
+import { Box, Tooltip, Typography } from '@mui/material'
 import { useEffect, useRef, useState } from 'react'
 import { ErrorBoundary } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
 
 import {
   ROUTING_KEY,
   ROUTING_SERVICES,
 } from '@/components/proxy/routing-services'
-import {
-  ArrowDownwardRounded,
-  ArrowUpwardRounded,
-  ErrorOutlineRounded,
-  MemoryRounded,
-} from '@/components/shared/lucide-icons'
+import { ErrorOutlineRounded } from '@/components/shared/lucide-icons'
 import {
   SERVICE_BRAND_COLOR,
   SERVICE_BRAND_GLYPH,
@@ -28,15 +23,23 @@ import parseTraffic from '@/utils/parse-traffic'
 import { routingSpeed, type RoutingSpeed } from './routing-speed'
 import { TrafficGraph, type TrafficRef } from './traffic-graph'
 
+type PillState = 'ok' | 'off' | 'err'
+
+const PILL_STYLES: Record<PillState, { bg: string; color: string }> = {
+  ok: { bg: 'var(--fc-ok-soft)', color: 'var(--fc-ok)' },
+  off: { bg: 'var(--fc-nav-active)', color: 'var(--fc-sub)' },
+  err: { bg: 'var(--fc-bad-soft)', color: 'var(--fc-bad)' },
+}
+
 const unavailableSx = {
   p: 1,
-  minHeight: 60,
+  minHeight: 56,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  bgcolor: 'error.light',
-  borderRadius: 1,
-  color: 'error.contrastText',
+  bgcolor: 'var(--fc-bad-soft)',
+  borderRadius: '14px',
+  color: 'var(--fc-bad)',
 }
 
 const TrafficUnavailableFallback = () => {
@@ -44,7 +47,7 @@ const TrafficUnavailableFallback = () => {
 
   return (
     <Box sx={unavailableSx}>
-      <ErrorOutlineRounded sx={{ mr: 1, fontSize: 20 }} />
+      <ErrorOutlineRounded sx={{ mr: 0.75, fontSize: 16 }} />
       <Typography variant="caption">
         {t('shared.feedback.errors.trafficUnavailable')}
       </Typography>
@@ -52,8 +55,31 @@ const TrafficUnavailableFallback = () => {
   )
 }
 
+const PulseSvg = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+  </svg>
+)
+
+const formatCompactSpeed = (bytes: number) => {
+  const [val, unit] = parseTraffic(bytes)
+  const shortUnit = unit === 'B' ? 'B' : unit.slice(0, 1)
+  return `${val}${shortUnit}/s`
+}
+
 export const LayoutTraffic = () => {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const { verge } = useVerge()
 
   const trafficGraph = verge?.traffic_graph ?? true
@@ -129,43 +155,8 @@ export const LayoutTraffic = () => {
   const [down, downUnit] = parseTraffic(traffic?.down || 0)
   const [inuse, inuseUnit] = parseTraffic(memory?.inuse || 0)
 
-  const boxStyle: Pick<BoxProps, 'sx'> = {
-    sx: {
-      display: 'flex',
-      alignItems: 'center',
-      whiteSpace: 'nowrap',
-    },
-  }
-  const iconStyle: Pick<SvgIconProps, 'sx'> = {
-    sx: { mr: '4px', fontSize: 16 },
-  }
-  const valStyle: Pick<TypographyProps, 'component' | 'sx'> = {
-    component: 'span',
-    sx: {
-      flex: '1 1 auto',
-      userSelect: 'none',
-      textAlign: 'right',
-      fontVariantNumeric: 'tabular-nums',
-    },
-  }
-  const unitStyle: Pick<TypographyProps, 'component' | 'color' | 'sx'> = {
-    component: 'span',
-    color: 'grey.500',
-    sx: {
-      flex: '0 0 auto',
-      ml: '4px',
-      userSelect: 'none',
-      fontSize: '12px',
-    },
-  }
-
-  const cardSx = {
-    p: 1.25,
-    bgcolor: 'var(--glass-bg-strong)',
-    border: '1px solid var(--glass-edge)',
-    borderRadius: 'var(--glass-radius-card)',
-    boxShadow: 'var(--glass-card-shadow)',
-  }
+  const trafficPillState: PillState = connected ? 'ok' : 'off'
+  const trafficTooltip = `${t('layout.components.traffic.realtime')}：↓${down} ${downUnit}/s · ↑${up} ${upUnit}/s${displayMemory ? ` · ${inuse} ${inuseUnit}` : ''}`
 
   return (
     <ErrorBoundary
@@ -175,53 +166,60 @@ export const LayoutTraffic = () => {
       }
     >
       <Box
-        className="glass-stagger"
         sx={{
-          position: 'relative',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 1,
+          bgcolor: 'var(--fc-sidebar-card)',
+          borderRadius: '14px',
+          p: '7px 8px',
         }}
       >
-        <Box sx={cardSx}>
+        {/* Expanded Sidebar View */}
+        <div className="side-tr-expanded-box">
           <Box
             sx={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              mb: 0.5,
+              fontSize: 10,
+              color: 'var(--fc-sub)',
             }}
           >
-            <Typography variant="caption" color="text.secondary">
-              {t('layout.components.traffic.realtime')}
-            </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+            <span>{t('layout.components.traffic.realtime')}</span>
+            <Box
+              component="span"
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                fontWeight: 600,
+                color: connected ? 'var(--fc-ok)' : 'var(--fc-sub)',
+              }}
+            >
               <Box
-                className={connected ? 'glass-pulse' : undefined}
+                component="span"
                 sx={{
-                  width: 8,
-                  height: 8,
-                  flexShrink: 0,
+                  width: 6,
+                  height: 6,
                   borderRadius: '50%',
-                  bgcolor: connected ? 'success.main' : 'grey.500',
-                  color: connected ? 'success.main' : 'grey.500',
+                  bgcolor: 'currentColor',
                 }}
               />
-              <Typography
-                variant="caption"
-                sx={{ color: connected ? 'success.main' : 'text.secondary' }}
-              >
-                {connected
-                  ? t('layout.components.traffic.connected')
-                  : t('layout.components.traffic.disconnected')}
-              </Typography>
+              {connected
+                ? t('layout.components.traffic.connected').replace('流量连接', '')
+                : t('layout.components.traffic.disconnected').replace('流量', '')}
             </Box>
           </Box>
+
           {trafficGraph && pageVisible && (
             <div
               className="the-traffic-graph"
-              style={{ width: '100%', height: 44, marginBottom: 4 }}
-              onClick={trafficRef.current?.toggleStyle}
+              style={{
+                width: '100%',
+                height: 28,
+                cursor: 'pointer',
+                borderRadius: 6,
+                overflow: 'hidden',
+              }}
+              onClick={() => trafficRef.current?.toggleStyle()}
             >
               <TrafficGraph ref={trafficRef} />
             </div>
@@ -230,84 +228,100 @@ export const LayoutTraffic = () => {
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))',
-              gap: 0.5,
-              columnGap: 1,
+              gridTemplateColumns: '1fr 1fr',
+              gap: '2px 6px',
+              fontSize: 10.5,
+              fontVariantNumeric: 'tabular-nums',
             }}
           >
             <Box
-              title={`${t('home.components.traffic.metrics.uploadSpeed')}`}
-              {...boxStyle}
+              title={t('home.components.traffic.metrics.uploadSpeed')}
               sx={{
-                ...boxStyle.sx,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '2px',
+                fontWeight: 600,
+                color: 'var(--fc-fg)',
+                whiteSpace: 'nowrap',
               }}
             >
-              <ArrowUpwardRounded
-                {...iconStyle}
-                color={(traffic?.up || 0) > 0 ? 'secondary' : 'disabled'}
-              />
-              <Typography {...valStyle} color="secondary">
-                {up}
-              </Typography>
-              <Typography {...unitStyle}>{upUnit}/s</Typography>
+              <Box
+                component="span"
+                sx={{ fontSize: 10, fontWeight: 700, color: 'var(--fc-sub)' }}
+              >
+                ↑
+              </Box>
+              <span>{formatCompactSpeed(traffic?.up || 0)}</span>
             </Box>
 
             <Box
-              title={`${t('home.components.traffic.metrics.downloadSpeed')}`}
-              {...boxStyle}
+              title={t('home.components.traffic.metrics.downloadSpeed')}
               sx={{
-                ...boxStyle.sx,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '2px',
+                fontWeight: 600,
+                color: 'var(--fc-fg)',
+                whiteSpace: 'nowrap',
               }}
             >
-              <ArrowDownwardRounded
-                {...iconStyle}
-                color={(traffic?.down || 0) > 0 ? 'primary' : 'disabled'}
-              />
-              <Typography {...valStyle} color="primary">
-                {down}
-              </Typography>
-              <Typography {...unitStyle}>{downUnit}/s</Typography>
+              <Box
+                component="span"
+                sx={{
+                  fontSize: 10,
+                  fontWeight: 700,
+                  color: 'var(--fc-primary-deep)',
+                }}
+              >
+                ↓
+              </Box>
+              <span>{formatCompactSpeed(traffic?.down || 0)}</span>
             </Box>
 
             {displayMemory && (
               <Box
-                title={`${t('home.components.traffic.metrics.memoryUsage')} `}
-                {...boxStyle}
+                title={t('home.components.traffic.metrics.memoryUsage')}
                 sx={{
-                  ...boxStyle.sx,
                   gridColumn: '1 / -1',
-                  cursor: 'auto',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  fontSize: 10,
+                  color: 'var(--fc-sub)',
+                  pt: '1px',
                 }}
-                color={'disabled'}
-                onClick={async () => {}}
               >
-                <MemoryRounded {...iconStyle} />
-                <Typography {...valStyle}>{inuse}</Typography>
-                <Typography {...unitStyle}>{inuseUnit}</Typography>
+                <span>{t('home.components.traffic.metrics.memoryUsage')}</span>
+                <Box
+                  component="strong"
+                  sx={{ color: 'var(--fc-fg)', fontWeight: 600 }}
+                >
+                  {inuse} {inuseUnit}
+                </Box>
               </Box>
             )}
           </Box>
 
-          <Box
-            sx={{
-              mt: 1,
-              pt: 1,
-              borderTop: '1px solid var(--glass-hairline)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 0.5,
-            }}
-          >
+          <Box sx={{ height: '0.5px', bgcolor: 'var(--fc-line)', my: '2px' }} />
+
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
             {ROUTING_SERVICES.map((service) => {
               const routing = verge?.[ROUTING_KEY[service]]
               const Glyph = SERVICE_BRAND_GLYPH[service]
-              const enabled = routing?.enabled
+              const enabled = Boolean(routing?.enabled && routing?.selected_exit)
+              const blocked = service === 'Claude' && !enabled
               const speed = enabled && pageVisible ? speeds?.[service] : null
-              const format = (value: number) =>
-                speed ? `${parseTraffic(value).join(' ')}/s` : '—'
+              const totalDown = speed?.down ?? 0
+              const speedLabel = speed
+                ? `↓${formatCompactSpeed(totalDown)}`
+                : '—'
+
               return (
                 <Box
                   key={service}
+                  onClick={() => navigate('/routing')}
                   title={t('layout.components.traffic.routingHint', {
                     exit:
                       routing?.selected_exit ||
@@ -316,84 +330,163 @@ export const LayoutTraffic = () => {
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
-                    columnGap: 0.5,
+                    gap: '6px',
+                    fontSize: 11,
+                    cursor: 'pointer',
+                    p: '1.5px 2px',
+                    borderRadius: '6px',
+                    transition: 'background-color 140ms ease-out',
+                    '&:hover': { bgcolor: 'var(--fc-nav-active)' },
                   }}
                 >
-                  {/* Speeds keep their width; only the name gives way in a narrow sidebar. */}
                   <Box
                     sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 0.75,
-                      minWidth: 0,
+                      width: 13,
+                      height: 13,
+                      display: 'grid',
+                      placeItems: 'center',
+                      flexShrink: 0,
+                      color: enabled
+                        ? SERVICE_BRAND_COLOR[service]
+                        : 'var(--fc-sub)',
+                      opacity: enabled ? 1 : 0.42,
                     }}
                   >
-                    {/* 品牌图标兼作状态灯：启用为品牌色带呼吸光晕，未启用为灰色 */}
-                    <Box
-                      className={enabled ? 'glass-pulse' : undefined}
-                      sx={{
-                        width: 14,
-                        height: 14,
-                        flexShrink: 0,
-                        display: 'flex',
-                        borderRadius: '50%',
-                        color: enabled
-                          ? SERVICE_BRAND_COLOR[service]
-                          : 'grey.500',
-                        '& svg': { position: 'relative', zIndex: 1 },
-                      }}
-                    >
-                      <Glyph size={14} />
-                    </Box>
-                    <Typography variant="caption" color="text.secondary" noWrap>
-                      {service}
-                    </Typography>
+                    <Glyph size={13} />
                   </Box>
-                  {enabled ? (
-                    <Typography
-                      variant="caption"
-                      component="span"
-                      data-numeric
-                      sx={{
-                        ml: 'auto',
-                        flexShrink: 0,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.25,
-                        fontVariantNumeric: 'tabular-nums',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      <ArrowUpwardRounded
-                        sx={{ fontSize: 12 }}
-                        color={speed && speed.up > 0 ? 'secondary' : 'disabled'}
-                      />
-                      {format(speed?.up ?? 0)}
-                      <ArrowDownwardRounded
-                        sx={{ fontSize: 12, ml: 0.25 }}
-                        color={speed && speed.down > 0 ? 'primary' : 'disabled'}
-                      />
-                      {format(speed?.down ?? 0)}
-                    </Typography>
-                  ) : (
-                    <Typography
-                      variant="caption"
-                      // Claude is rejected by the core while its routing is off
-                      color={
-                        service === 'Claude' ? 'warning.main' : 'text.secondary'
-                      }
-                      sx={{ ml: 'auto', flexShrink: 0, whiteSpace: 'nowrap' }}
-                    >
-                      {service === 'Claude'
+                  <Box
+                    sx={{
+                      width: 5,
+                      height: 5,
+                      borderRadius: '50%',
+                      flexShrink: 0,
+                      bgcolor: enabled
+                        ? 'var(--fc-ok)'
+                        : blocked
+                          ? 'var(--fc-bad)'
+                          : 'var(--fc-sub)',
+                      opacity: enabled || blocked ? 1 : 0.45,
+                    }}
+                  />
+                  <Box
+                    component="span"
+                    sx={{
+                      color: 'var(--fc-sub)',
+                      fontSize: 11,
+                      minWidth: 0,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {service}
+                  </Box>
+                  <Box
+                    component="span"
+                    data-numeric
+                    sx={{
+                      ml: 'auto',
+                      flexShrink: 0,
+                      fontSize: 10.5,
+                      fontWeight: enabled ? 500 : 600,
+                      color: enabled
+                        ? 'var(--fc-fg)'
+                        : blocked
+                          ? 'var(--fc-warn)'
+                          : 'var(--fc-sub)',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {enabled
+                      ? speedLabel
+                      : blocked
                         ? t('layout.components.traffic.routingBlocked')
                         : t('layout.components.traffic.routingOff')}
-                    </Typography>
-                  )}
+                  </Box>
                 </Box>
               )
             })}
           </Box>
-        </Box>
+        </div>
+
+        {/* Collapsed Sidebar View: 4 Semantic Status Icon Pills (Green / Grey / Red) */}
+        <div className="side-tr-collapsed-stack">
+          <Tooltip title={trafficTooltip} placement="right" arrow>
+            <Box
+              component="button"
+              type="button"
+              onClick={() => navigate('/connections')}
+              aria-label={trafficTooltip}
+              sx={{
+                appearance: 'none',
+                border: 0,
+                width: 38,
+                height: 21,
+                borderRadius: '7px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                bgcolor: PILL_STYLES[trafficPillState].bg,
+                color: PILL_STYLES[trafficPillState].color,
+                transition: 'transform 140ms ease-out',
+                '&:hover': { transform: 'scale(1.05)' },
+              }}
+            >
+              <PulseSvg />
+            </Box>
+          </Tooltip>
+
+          {ROUTING_SERVICES.map((service) => {
+            const routing = verge?.[ROUTING_KEY[service]]
+            const Glyph = SERVICE_BRAND_GLYPH[service]
+            const enabled = Boolean(routing?.enabled && routing?.selected_exit)
+            const state: PillState = enabled
+              ? 'ok'
+              : service === 'Claude'
+                ? 'err'
+                : 'off'
+            const statusText = enabled
+              ? `${service}：${routing?.selected_exit}`
+              : service === 'Claude'
+                ? `${service}：${t('layout.components.traffic.routingBlocked')}`
+                : `${service}：${t('layout.components.traffic.routingOff')}`
+
+            return (
+              <Tooltip
+                key={service}
+                title={statusText}
+                placement="right"
+                arrow
+              >
+                <Box
+                  component="button"
+                  type="button"
+                  onClick={() => navigate('/routing')}
+                  aria-label={statusText}
+                  sx={{
+                    appearance: 'none',
+                    border: 0,
+                    width: 38,
+                    height: 21,
+                    borderRadius: '7px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    bgcolor: PILL_STYLES[state].bg,
+                    color: PILL_STYLES[state].color,
+                    opacity: state === 'off' ? 0.78 : 1,
+                    transition: 'transform 140ms ease-out',
+                    '&:hover': { transform: 'scale(1.05)' },
+                  }}
+                >
+                  <Glyph size={13} />
+                </Box>
+              </Tooltip>
+            )
+          })}
+        </div>
       </Box>
     </ErrorBoundary>
   )

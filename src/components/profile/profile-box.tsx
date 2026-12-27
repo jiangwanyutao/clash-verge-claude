@@ -1,8 +1,8 @@
-import { alpha, Box, styled } from '@mui/material'
+import { Box, styled } from '@mui/material'
 
 export const ProfileBox = styled(Box)(
   ({ theme, 'aria-selected': selected }) => {
-    const { primary, text } = theme.palette
+    const { text } = theme.palette
 
     return {
       position: 'relative',
@@ -12,21 +12,15 @@ export const ProfileBox = styled(Box)(
       width: '100%',
       cursor: 'pointer',
       textAlign: 'left',
-      padding: 14,
+      padding: '14px 15px',
       boxSizing: 'border-box',
-      backgroundColor: 'var(--glass-bg)',
-      border: '1px solid var(--glass-edge)',
-      borderRadius: 'var(--glass-radius-card)',
-      boxShadow: 'var(--glass-card-shadow)',
-      backdropFilter: 'var(--glass-blur-card)',
-      WebkitBackdropFilter: 'var(--glass-blur-card)',
-      '@supports not (backdrop-filter: blur(1px))': {
-        backgroundColor: theme.palette.background.paper,
-      },
-      ...(selected && {
-        outline: `2px solid ${alpha(primary.main, 0.6)}`,
-        outlineOffset: -1,
-      }),
+      backgroundColor: 'var(--fc-card)',
+      border: 'none',
+      borderRadius: 22,
+      boxShadow: selected
+        ? 'inset 0 0 0 1.5px var(--fc-primary), var(--fc-card-shadow)'
+        : 'var(--fc-card-shadow)',
+      transition: 'box-shadow 140ms ease-out, background-color 140ms ease-out',
       fontVariantNumeric: 'tabular-nums',
       fontSize: 12,
       color: text.secondary,

@@ -151,10 +151,9 @@ export function RoutingChainStatus({
     <Box
       role="status"
       sx={{
-        p: 1.25,
-        borderRadius: 'var(--glass-radius-control)',
-        bgcolor: alpha(color, 0.08),
-        border: `1px solid ${alpha(color, 0.24)}`,
+        p: '10px 12px',
+        borderRadius: '14px',
+        bgcolor: 'var(--fc-block)',
       }}
     >
       <Stack

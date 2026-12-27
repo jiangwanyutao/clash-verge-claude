@@ -87,8 +87,17 @@ const profilePointerSensor = PointerSensor.configure({
   activationConstraints: () => undefined,
 })
 
+const ORIGINAL_IMPORT_DISMISSED_KEY = 'profiles-original-import-dismissed'
+
 const ProfilePage = () => {
   const [originalImportStatus, setOriginalImportStatus] = useState('')
+  const [dismissedImportStatus, setDismissedImportStatus] = useState(() => {
+    try {
+      return localStorage.getItem(ORIGINAL_IMPORT_DISMISSED_KEY) ?? ''
+    } catch {
+      return ''
+    }
+  })
   useEffect(() => {
     void getOriginalImportStatus()
       .then(setOriginalImportStatus)
@@ -681,28 +690,39 @@ const ProfilePage = () => {
           </Box>
         }
       >
-        {originalImportStatus && (
-          <Alert
-            severity={originalImportStatus === 'error' ? 'warning' : 'info'}
-            sx={{ mx: '10px', mt: 1 }}
-          >
-            {originalImportStatus === 'imported'
-              ? '已读取原版 Clash Verge 的订阅，后续由本软件独立管理。'
-              : originalImportStatus === 'empty'
-                ? '原版 Clash Verge 没有可导入的订阅。'
-                : originalImportStatus === 'no_source'
-                  ? '未找到原版 Clash Verge 的订阅配置。'
-                  : '读取原版订阅失败，请检查原版配置和文件权限后重启重试。'}
-          </Alert>
-        )}
+        {originalImportStatus &&
+          dismissedImportStatus !== originalImportStatus && (
+            <Alert
+              severity={originalImportStatus === 'error' ? 'warning' : 'info'}
+              onClose={() => {
+                setDismissedImportStatus(originalImportStatus)
+                try {
+                  localStorage.setItem(
+                    ORIGINAL_IMPORT_DISMISSED_KEY,
+                    originalImportStatus,
+                  )
+                } catch {}
+              }}
+              sx={{ mx: 0, mt: 0, mb: '11px' }}
+            >
+              {originalImportStatus === 'imported'
+                ? '已读取原版 Clash Verge 的订阅，后续由本软件独立管理。'
+                : originalImportStatus === 'empty'
+                  ? '原版 Clash Verge 没有可导入的订阅。'
+                  : originalImportStatus === 'no_source'
+                    ? '未找到原版 Clash Verge 的订阅配置。'
+                    : '读取原版订阅失败，请检查原版配置和文件权限后重启重试。'}
+            </Alert>
+          )}
         <Stack
           direction="row"
           spacing={1}
           sx={{
-            pt: 1,
-            mb: 0.5,
-            mx: '10px',
-            height: '36px',
+            p: '8px 12px',
+            mb: '11px',
+            borderRadius: '20px',
+            bgcolor: 'var(--fc-card)',
+            boxShadow: 'var(--fc-card-shadow)',
             display: 'flex',
             alignItems: 'center',
           }}
@@ -752,15 +772,15 @@ const ProfilePage = () => {
             loading={loading}
             variant="contained"
             size="small"
-            sx={{ borderRadius: '6px' }}
+            sx={{ flexShrink: 0 }}
             onClick={onImport}
           >
             {t('profiles.page.actions.import')}
           </Button>
           <Button
-            variant="contained"
+            variant="outlined"
             size="small"
-            sx={{ borderRadius: '6px' }}
+            sx={{ flexShrink: 0 }}
             onClick={() => viewerRef.current?.create()}
           >
             {t('shared.actions.new')}
@@ -769,9 +789,7 @@ const ProfilePage = () => {
 
         <Box
           sx={{
-            pl: '10px',
-            pr: '10px',
-            height: 'calc(100% - 48px)',
+            height: 'calc(100% - 64px)',
             overflowY: 'auto',
           }}
         >

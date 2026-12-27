@@ -45,6 +45,7 @@ import { useRecordSelection } from '@/hooks/use-record-selection'
 import { useAppRefreshers, useProxiesData } from '@/providers/app-data-context'
 import { updateProxyChainConfigInRuntime } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
+import { showNotice } from '@/services/notice-service'
 import {
   selectGlobalChainNodes,
   selectRuleChainMembers,
@@ -473,7 +474,7 @@ export const ProxyChain = ({
         await refreshProxy()
       } catch (error) {
         console.error('Failed to disconnect from proxy chain:', error)
-        alert(t('proxies.page.chain.disconnectFailed'))
+        showNotice.error('proxies.page.chain.disconnectFailed')
       } finally {
         setIsConnecting(false)
       }
@@ -481,7 +482,7 @@ export const ProxyChain = ({
     }
 
     if (mode === 'global' && proxyView?.global === null) {
-      alert(t('proxies.page.chain.connectFailed'))
+      showNotice.error('proxies.page.chain.connectFailed')
       return
     }
 
@@ -489,7 +490,7 @@ export const ProxyChain = ({
       currentProxyChain.length < 2 ||
       currentProxyChain.some(({ recordId }) => !recordId)
     ) {
-      alert(t('proxies.page.chain.minimumNodes'))
+      showNotice.warning('proxies.page.chain.minimumNodes')
       return
     }
 
@@ -537,14 +538,13 @@ export const ProxyChain = ({
       debugLog('Successfully connected to proxy chain')
     } catch (error) {
       console.error('Failed to connect to proxy chain:', error)
-      alert(t('proxies.page.chain.connectFailed'))
+      showNotice.error('proxies.page.chain.connectFailed')
     } finally {
       setIsConnecting(false)
     }
   }, [
     currentProxyChain,
     isConnected,
-    t,
     refreshProxy,
     mode,
     proxyView,

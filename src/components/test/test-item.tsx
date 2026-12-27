@@ -1,9 +1,8 @@
-import { alpha, Box, Divider, Menu, MenuItem, styled } from '@mui/material'
+import { Box, Menu, MenuItem } from '@mui/material'
 import { useLockFn } from 'ahooks'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { BaseLoading } from '@/components/base'
 import { LanguageRounded } from '@/components/shared/lucide-icons'
 import { useIconCache } from '@/hooks/use-icon-cache'
 import { cmdTestDelay } from '@/services/cmds'
@@ -11,17 +10,23 @@ import delayManager from '@/services/delay'
 import { showNotice } from '@/services/notice-service'
 import { useTestAllCounter } from '@/store/app-store-context'
 
-import { TestBox } from './test-box'
-
 interface Props {
   itemData: IVergeTestItem
   onEdit: () => void
   onDelete: (uid: string) => void
 }
 
+const getDelayStyle = (delay: number): { color: string; bars: number } => {
+  if (delay === -2) return { color: 'var(--fc-sub)', bars: 0 }
+  if (delay === -1) return { color: 'var(--fc-sub)', bars: 0 }
+  if (delay === 0 || delay >= 10000) return { color: 'var(--fc-bad)', bars: 1 }
+  if (delay >= 400) return { color: 'var(--fc-warn)', bars: 2 }
+  return { color: 'var(--fc-ok)', bars: 3 }
+}
+
 export const TestItem = ({ itemData, onEdit, onDelete: removeTest }: Props) => {
-  const { t } = useTranslation()
-  const [anchorEl, setAnchorEl] = useState<any>(null)
+  const { t, i18n } = useTranslation()
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
   const [position, setPosition] = useState({ left: 0, top: 0 })
   const [delay, setDelay] = useState(-1)
   const { uid, name, icon, url } = itemData
@@ -33,7 +38,6 @@ export const TestItem = ({ itemData, onEdit, onDelete: removeTest }: Props) => {
       const result = await cmdTestDelay(url!)
       setDelay(result)
     } catch (err) {
-      // A failed test must not leave the item stuck in the loading state.
       setDelay(-1)
       showNotice.error(err)
     }
@@ -58,8 +62,6 @@ export const TestItem = ({ itemData, onEdit, onDelete: removeTest }: Props) => {
     { label: t('shared.actions.delete'), handler: onDelete },
   ]
 
-  // Store bump replaces the per-item event subscription; skip the initial
-  // mount value and call through a ref so url changes do not re-trigger tests.
   const testAllCounter = useTestAllCounter()
   const onDelayRef = useRef(onDelay)
   onDelayRef.current = onDelay
@@ -72,97 +74,170 @@ export const TestItem = ({ itemData, onEdit, onDelete: removeTest }: Props) => {
     void onDelayRef.current()
   }, [testAllCounter])
 
+  const { color: delayColor, bars } = getDelayStyle(delay)
+
+  const isTimeout = delay === 0 || delay >= 10000
+  const fullDelayLabel =
+    delay === -2
+      ? '...'
+      : delay === -1
+        ? t('tests.components.item.actions.test')
+        : delayManager.formatDelay(delay)
+  const delayLabel =
+    isTimeout && i18n.language.toLowerCase().startsWith('zh')
+      ? '超时'
+      : fullDelayLabel
+
+  const iconSrc =
+    icon && icon.trim() !== ''
+      ? icon.trim().startsWith('http')
+        ? iconCachePath === ''
+          ? icon
+          : iconCachePath
+        : icon.trim().startsWith('data')
+          ? icon
+          : icon.trim().startsWith('<svg')
+            ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(icon)}`
+            : null
+      : null
+
   return (
-    <Box>
-      <TestBox
+    <>
+      <Box
+        component="button"
+        type="button"
+        data-sortable-handle
+        onClick={(e) => {
+          e.preventDefault()
+          void onDelay()
+        }}
         onContextMenu={(event) => {
           const { clientX, clientY } = event
           setPosition({ top: clientY, left: clientX })
           setAnchorEl(event.currentTarget)
           event.preventDefault()
         }}
+        sx={{
+          appearance: 'none',
+          border: 0,
+          width: '100%',
+          minWidth: 0,
+          height: '100%',
+          minHeight: 48,
+          overflow: 'hidden',
+          bgcolor: 'var(--fc-block)',
+          color: 'var(--fc-fg)',
+          borderRadius: '14px',
+          p: '6px 7px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          textAlign: 'left',
+          cursor: 'pointer',
+          transition:
+            'background-color 140ms ease-out, transform 140ms ease-out',
+          '&:hover': {
+            bgcolor: 'var(--fc-block-hover)',
+            transform: 'translateY(-1px)',
+          },
+        }}
       >
-        <Box data-sortable-handle sx={{ position: 'relative', cursor: 'move' }}>
-          {icon && icon.trim() !== '' ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-              {icon.trim().startsWith('http') && (
-                <img
-                  alt={name!}
-                  src={iconCachePath === '' ? icon : iconCachePath}
-                  height="40px"
-                />
-              )}
-              {icon.trim().startsWith('data') && (
-                <img alt={name!} src={icon!} height="40px" />
-              )}
-              {icon.trim().startsWith('<svg') && (
-                <img
-                  alt={name!}
-                  src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(icon)}`}
-                  height="40px"
-                />
-              )}
-            </Box>
-          ) : (
-            <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-              <LanguageRounded sx={{ height: '40px' }} fontSize="large" />
-            </Box>
-          )}
-
-          <Box sx={{ display: 'flex', justifyContent: 'center' }}>{name}</Box>
-        </Box>
-        <Divider sx={{ marginTop: '8px' }} />
         <Box
           sx={{
             display: 'flex',
-            justifyContent: 'center',
-            marginTop: '8px',
-            color: 'primary.main',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            width: '100%',
           }}
         >
-          {delay === -2 && (
-            <Widget>
-              <BaseLoading />
-            </Widget>
-          )}
-
-          {delay === -1 && (
-            <Widget
-              className="the-check"
-              onClick={(e) => {
-                e.preventDefault()
-                e.stopPropagation()
-                onDelay()
-              }}
-              sx={({ palette }) => ({
-                ':hover': { bgcolor: alpha(palette.primary.main, 0.15) },
-              })}
-            >
-              {t('tests.components.item.actions.test')}
-            </Widget>
-          )}
-
-          {delay >= 0 && (
-            // 显示延迟
-            <Widget
-              className="the-delay"
-              onClick={(e) => {
-                e.preventDefault()
-                e.stopPropagation()
-                onDelay()
-              }}
-              sx={({ palette }) => ({
-                color: delayManager.formatDelayColor(delay),
-                ':hover': {
-                  bgcolor: alpha(palette.primary.main, 0.15),
-                },
-              })}
-            >
-              {delayManager.formatDelay(delay)}
-            </Widget>
-          )}
+          <Box
+            sx={{
+              width: 15,
+              height: 15,
+              display: 'grid',
+              placeItems: 'center',
+              color: 'var(--fc-fg)',
+            }}
+          >
+            {iconSrc ? (
+              <img
+                alt={name ?? ''}
+                src={iconSrc}
+                style={{ width: 14, height: 14, objectFit: 'contain' }}
+              />
+            ) : (
+              <LanguageRounded sx={{ fontSize: 14 }} />
+            )}
+          </Box>
+          <Box
+            aria-hidden="true"
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'flex-end',
+              gap: '1.5px',
+              height: 9,
+              color: delayColor,
+            }}
+          >
+            {[3.5, 6, 9].map((h, i) => (
+              <Box
+                key={h}
+                component="span"
+                sx={{
+                  width: 2,
+                  height: h,
+                  borderRadius: '1px',
+                  bgcolor: 'currentColor',
+                  opacity: bars === 0 || i < bars ? 1 : 0.28,
+                }}
+              />
+            ))}
+          </Box>
         </Box>
-      </TestBox>
+
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            width: '100%',
+            gap: '3px',
+            minWidth: 0,
+          }}
+        >
+          <Box
+            component="span"
+            title={name ?? undefined}
+            sx={{
+              flex: '1 1 auto',
+              minWidth: 0,
+              fontSize: 10.5,
+              fontWeight: 500,
+              color: 'var(--fc-sub)',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
+          >
+            {name}
+          </Box>
+          <Box
+            component="span"
+            title={fullDelayLabel}
+            data-numeric
+            sx={{
+              fontSize: 9.5,
+              fontWeight: 700,
+              letterSpacing: '-0.02em',
+              color: delayColor,
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+            }}
+          >
+            {delayLabel}
+          </Box>
+        </Box>
+      </Box>
 
       <Menu
         open={!!anchorEl}
@@ -170,8 +245,7 @@ export const TestItem = ({ itemData, onEdit, onDelete: removeTest }: Props) => {
         onClose={() => setAnchorEl(null)}
         anchorPosition={position}
         anchorReference="anchorPosition"
-        transitionDuration={225}
-        slotProps={{ list: { sx: { py: 0.5 } } }}
+        transitionDuration={160}
         onContextMenu={(e) => {
           setAnchorEl(null)
           e.preventDefault()
@@ -181,19 +255,13 @@ export const TestItem = ({ itemData, onEdit, onDelete: removeTest }: Props) => {
           <MenuItem
             key={item.label}
             onClick={item.handler}
-            sx={{ minWidth: 120 }}
+            sx={{ minWidth: 110 }}
             dense
           >
             {item.label}
           </MenuItem>
         ))}
       </Menu>
-    </Box>
+    </>
   )
 }
-const Widget = styled(Box)(({ theme: { typography } }) => ({
-  padding: '3px 6px',
-  fontSize: 14,
-  fontFamily: typography.fontFamily,
-  borderRadius: '4px',
-}))

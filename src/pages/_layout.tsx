@@ -43,18 +43,12 @@ import 'dayjs/locale/zh-tw'
 
 dayjs.extend(relativeTime)
 
-/**
- * App locale codes that differ from the Day.js bundle names. `dayjs.locale()`
- * keeps the previous locale when the name is unknown, so passing `jp` or
- * `zhtw` silently left relative timestamps in English.
- */
 const DAYJS_LOCALE_ALIASES: Record<string, string> = {
   jp: 'ja',
   zh: 'zh-cn',
   zhtw: 'zh-tw',
 }
 
-/** Bundles imported above; languages without one (Tatar) fall back to English. */
 const DAYJS_LOCALES = new Set([
   'ar',
   'de',
@@ -86,6 +80,7 @@ const Layout = () => {
   const { verge } = useVerge()
   const { language } = verge ?? {}
   const navCollapsed = verge?.collapse_navbar ?? false
+  const hasUserBackground = Boolean(verge?.theme_setting?.background_image)
   const { switchLanguage } = useI18n()
   const navigate = useNavigate()
   const themeReady = useMemo(() => Boolean(theme), [theme])
@@ -135,12 +130,12 @@ const Layout = () => {
         style={{
           width: '100vw',
           height: '100vh',
-          background: mode === 'light' ? '#fff' : '#181a1b',
+          background: mode === 'light' ? '#eef0f5' : '#121110',
           transition: 'background 0.2s',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: mode === 'light' ? '#333' : '#fff',
+          color: mode === 'light' ? '#141821' : '#f5f2ed',
         }}
       ></div>
     )
@@ -148,7 +143,6 @@ const Layout = () => {
 
   return (
     <ThemeProvider theme={theme}>
-      {/* 左侧底部窗口控制按钮 */}
       <NoticeManager position={verge?.notice_position} />
       <ServiceMigrationDialog />
       <SysproxyPrivilegeDialog />
@@ -168,63 +162,17 @@ const Layout = () => {
           }
         }}
         sx={[
-          ({ palette }) => ({
+          {
             position: 'relative',
             boxSizing: 'border-box',
-            bgcolor: palette.background.default,
-            backgroundImage:
-              'linear-gradient(var(--glass-veil), var(--glass-veil)), var(--user-background-image)',
+            bgcolor: 'var(--fc-canvas)',
+            backgroundImage: hasUserBackground
+              ? 'var(--user-background-image)'
+              : 'var(--fc-sidebar-backdrop)',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
-            backgroundBlendMode: 'var(--background-blend-mode)',
-            borderRadius: 'var(--glass-radius-window)',
-            border: '1px solid var(--glass-edge)',
-            boxShadow: 'var(--glass-card-shadow)',
-            // 系统窗口已提供边框与圆角，自绘的窗口边缘会在系统框内再套一层
-            '&.layout--native-frame': {
-              borderRadius: 0,
-              border: 'none',
-              boxShadow: 'none',
-            },
-            '& .the_titlebar': {
-              bgcolor: 'var(--glass-bg-strong)',
-              borderColor: 'var(--glass-hairline)',
-            },
-            '& .layout-content': {
-              gap: 1,
-              p: 1,
-              minHeight: 0,
-            },
-            '& .layout-content__left, & .layout-content__right': {
-              bgcolor: 'var(--glass-bg)',
-              border: '1px solid var(--glass-edge)',
-              borderRadius: 'var(--glass-radius-window)',
-              backdropFilter: 'var(--glass-blur-window)',
-              WebkitBackdropFilter: 'var(--glass-blur-window)',
-              overflow: 'hidden',
-              minWidth: 0,
-              '@supports not (backdrop-filter: blur(1px))': {
-                bgcolor: palette.background.paper,
-              },
-            },
-            '& .layout-content__left': {
-              // 宽度由流量卡最长一行决定（1023 MB/s 双向），导航文字远用不满
-              flex: '0 0 256px',
-              minWidth: 0,
-              bgcolor: 'var(--glass-bg-strong)',
-              '@supports not (backdrop-filter: blur(1px))': {
-                bgcolor: palette.background.paper,
-              },
-            },
-            '& .layout-content__right .the-content': {
-              top: 0,
-              right: 0,
-            },
-            '& .layout-content__left .the-traffic > div': {
-              mx: 1,
-              px: 0,
-            },
-          }),
+            color: 'var(--fc-fg)',
+          },
           OS === 'linux'
             ? {
                 width: '100vw',
@@ -235,7 +183,6 @@ const Layout = () => {
       >
         {decorated === false && <WindowResizeHandles />}
 
-        {/* Custom titlebar - rendered only when decorated is false, memoized for performance */}
         {customTitlebar}
 
         <div className="layout-content">

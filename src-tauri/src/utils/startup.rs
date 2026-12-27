@@ -44,7 +44,7 @@ fn show_error_dialog(message: &str) {
 
     gtk::MessageDialog::builder()
         .message_type(gtk::MessageType::Error)
-        .title("Clash Verge startup failed")
+        .title("Claude Route startup failed")
         .text(message)
         .buttons(gtk::ButtonsType::Ok)
         .build()

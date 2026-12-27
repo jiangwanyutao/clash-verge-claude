@@ -21,6 +21,28 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.10.3
+
+<details>
+<summary><strong> 🚀 优化改进 </strong></summary>
+
+- 全新浅色冰蓝与深色曜黑暖橙双主题 Bento 界面，重构全部 9 个页面、940×700 一屏铺满与小窗自适应布局
+- 优化左侧导航栏折叠态与状态指示，保留短文字标签并以绿/灰/红三色胶囊直观展示实时流量与三路专用分流状态
+- 统一托盘菜单、桌面通知、服务提示文案为 Claude Route，并替换为官方蓝弧 A 形 Antigravity 图标
+- 优化「订阅」页原版订阅导入提示条视觉样式并支持一键关闭
+
+</details>
+
+<details>
+<summary><strong> 🐞 修复问题 </strong></summary>
+
+- 修复「专用分流」页「出口节点」及全站下拉选择框标签与选中文字垂直偏移
+- 修复「首页」网站测试卡片小窗横向溢出及超时状态下站点名被截断
+- 修复核心未运行时错误写入系统代理或清理系统 DNS 导致断网，并补全内核占用中文提示
+- macOS 修复未探测到原版 Clash Verge 订阅配置目录，支持自动读取原版订阅
+
+</details>
+
 ## v2.10.2
 
 <details>

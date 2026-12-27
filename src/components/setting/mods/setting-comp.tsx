@@ -32,7 +32,16 @@ export const SettingItem: React.FC<ItemProps> = ({
   const clickable = !!onClick
 
   const primary = (
-    <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '14px' }}>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '4px',
+        fontSize: '12.5px',
+        fontWeight: 500,
+        color: 'var(--fc-fg)',
+      }}
+    >
       <span>{label}</span>
       {extra ? extra : null}
     </Box>
@@ -51,13 +60,36 @@ export const SettingItem: React.FC<ItemProps> = ({
   }
 
   return clickable ? (
-    <ListItem data-setting-target={searchTarget} disablePadding>
-      <ListItemButton onClick={handleClick} disabled={isLoading}>
-        <ListItemText primary={primary} secondary={secondary} />
+    <ListItem
+      data-setting-target={searchTarget}
+      disablePadding
+      sx={{
+        borderBottom: '0.5px solid var(--fc-line)',
+        '&:last-of-type': { borderBottom: 0 },
+      }}
+    >
+      <ListItemButton
+        onClick={handleClick}
+        disabled={isLoading}
+        sx={{
+          px: '6px',
+          py: '7px',
+          borderRadius: '9px',
+          '&:hover': { bgcolor: 'var(--fc-block)' },
+        }}
+      >
+        <ListItemText
+          primary={primary}
+          secondary={secondary}
+          sx={{ my: 0 }}
+          slotProps={{
+            secondary: { sx: { fontSize: 10.5, color: 'var(--fc-sub)' } },
+          }}
+        />
         {isLoading ? (
-          <CircularProgress color="inherit" size={20} />
+          <CircularProgress color="inherit" size={16} />
         ) : (
-          <ChevronRightRounded />
+          <ChevronRightRounded sx={{ fontSize: 16, color: 'var(--fc-sub)' }} />
         )}
       </ListItemButton>
     </ListItem>
@@ -65,12 +97,23 @@ export const SettingItem: React.FC<ItemProps> = ({
     <ListItem
       data-setting-target={searchTarget}
       sx={{
-        pt: '5px',
-        pb: '5px',
-        '&:hover': { bgcolor: 'action.hover' },
+        px: '6px',
+        py: '7px',
+        gap: '8px',
+        borderRadius: '9px',
+        borderBottom: '0.5px solid var(--fc-line)',
+        '&:last-of-type': { borderBottom: 0 },
+        '&:hover': { bgcolor: 'var(--fc-block)' },
       }}
     >
-      <ListItemText primary={primary} secondary={secondary} />
+      <ListItemText
+        primary={primary}
+        secondary={secondary}
+        sx={{ my: 0 }}
+        slotProps={{
+          secondary: { sx: { fontSize: 10.5, color: 'var(--fc-sub)' } },
+        }}
+      />
       {children}
     </ListItem>
   )
@@ -80,16 +123,18 @@ export const SettingList: React.FC<{
   title: string
   children: ReactNode
 }> = ({ title, children }) => (
-  <List>
+  <List disablePadding>
     <ListSubheader
-      sx={[
-        { background: 'transparent', fontSize: '16px', fontWeight: '700' },
-        ({ palette }) => {
-          return {
-            color: palette.text.primary,
-          }
-        },
-      ]}
+      sx={{
+        background: 'transparent',
+        px: '6px',
+        py: '4px',
+        mb: '4px',
+        fontSize: '12px',
+        fontWeight: 600,
+        lineHeight: 1.5,
+        color: 'var(--fc-sub)',
+      }}
       disableSticky
     >
       {title}

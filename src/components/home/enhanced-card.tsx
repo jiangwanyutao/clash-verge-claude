@@ -1,10 +1,8 @@
 import { Box, Typography, useTheme } from '@mui/material'
 import { forwardRef, ReactNode } from 'react'
 
-// 首页三列时卡片约 200px，此宽度以下收紧卡内留白与控件
 export const NARROW_CARD = '@container home-card (max-width: 260px)'
 
-// 自定义卡片组件接口
 interface EnhancedCardProps {
   title: ReactNode
   icon: ReactNode
@@ -15,7 +13,6 @@ interface EnhancedCardProps {
   noContentPadding?: boolean
 }
 
-// 自定义卡片组件
 export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
   (
     {
@@ -31,7 +28,6 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
   ) => {
     const theme = useTheme()
 
-    // 统一的标题截断样式
     const titleTruncateStyle = {
       minWidth: 0,
       maxWidth: '100%',
@@ -47,15 +43,10 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          borderRadius: 'var(--glass-radius-card)',
-          backgroundColor: 'var(--glass-bg)',
-          border: '1px solid var(--glass-edge)',
-          boxShadow: 'var(--glass-card-shadow)',
-          backdropFilter: 'var(--glass-blur-card)',
-          WebkitBackdropFilter: 'var(--glass-blur-card)',
-          '@supports not (backdrop-filter: blur(1px))': {
-            backgroundColor: theme.palette.background.paper,
-          },
+          borderRadius: '22px',
+          backgroundColor: 'var(--fc-card)',
+          boxShadow: 'var(--fc-card-shadow)',
+          overflow: 'hidden',
           containerType: 'inline-size',
           containerName: 'home-card',
         }}
@@ -63,14 +54,14 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
       >
         <Box
           sx={{
-            px: 2,
-            py: 1,
-            [NARROW_CARD]: { px: 1.5 },
+            px: '15px',
+            pt: '12px',
+            pb: '8px',
+            [NARROW_CARD]: { px: '12px' },
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderBottom: 1,
-            borderColor: 'var(--glass-hairline)',
+            gap: 1,
           }}
         >
           <Box
@@ -86,11 +77,10 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                mr: 1,
-                [NARROW_CARD]: { mr: 0.75 },
+                mr: '6px',
                 flexShrink: 0,
-                color: theme.palette[iconColor].main,
-                '& svg': { fontSize: 18 },
+                color: theme.palette[iconColor]?.main ?? 'var(--fc-sub)',
+                '& svg': { fontSize: 15 },
               }}
             >
               {icon}
@@ -98,11 +88,11 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
             <Box sx={{ minWidth: 0, flex: 1 }}>
               {typeof title === 'string' ? (
                 <Typography
-                  variant="h6"
                   sx={{
                     ...titleTruncateStyle,
-                    fontWeight: 'medium',
-                    fontSize: 15,
+                    fontWeight: 600,
+                    fontSize: 12,
+                    color: 'var(--fc-sub)',
                   }}
                   title={title}
                 >
@@ -113,19 +103,16 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
               )}
             </Box>
           </Box>
-          {action && (
-            <Box sx={{ ml: 0.5, [NARROW_CARD]: { ml: 0.25 }, flexShrink: 0 }}>
-              {action}
-            </Box>
-          )}
+          {action && <Box sx={{ flexShrink: 0 }}>{action}</Box>}
         </Box>
         <Box
           sx={{
             flex: 1,
             display: 'flex',
             flexDirection: 'column',
-            p: noContentPadding ? 0 : 2,
-            ...(!noContentPadding && { [NARROW_CARD]: { p: 1.5 } }),
+            px: noContentPadding ? 0 : '15px',
+            pb: noContentPadding ? 0 : '13px',
+            ...(!noContentPadding && { [NARROW_CARD]: { px: '12px' } }),
             ...(minHeight && { minHeight }),
           }}
         >

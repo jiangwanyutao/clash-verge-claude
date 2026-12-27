@@ -1,5 +1,13 @@
 import { DragDropProvider, KeyboardSensor, PointerSensor } from '@dnd-kit/react'
-import { Box, List, Menu, MenuItem, SvgIcon } from '@mui/material'
+import {
+  Box,
+  IconButton,
+  List,
+  Menu,
+  MenuItem,
+  SvgIcon,
+  Tooltip,
+} from '@mui/material'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -23,6 +31,23 @@ interface LayoutSidebarProps {
 }
 
 const SENSORS = [PointerSensor, KeyboardSensor]
+
+const SidebarToggleGlyph = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="3" y="4" width="18" height="16" rx="3" />
+    <path d="M9 4v16" />
+  </svg>
+)
 
 export const LayoutSidebar = (props: LayoutSidebarProps) => {
   const { isDark, isCollapsed } = props
@@ -91,13 +116,10 @@ export const LayoutSidebar = (props: LayoutSidebarProps) => {
     void patchVerge({ collapse_navbar: !isCollapsed })
   }, [isCollapsed, patchVerge])
 
-  // Navigation menu items
   const navMenuItems = menuOrder.map((path, index) => {
     const item = navItemMap.get(path)
     if (!item) return null
 
-    // A registered sortable, even a disabled one, gets the drag-and-drop ARIA
-    // attributes, so screen readers announce every item as a disabled draggable.
     if (!menuUnlocked) {
       return (
         <LayoutItem key={item.path} to={item.path} icon={item.icon}>
@@ -118,58 +140,71 @@ export const LayoutSidebar = (props: LayoutSidebarProps) => {
   })
 
   return (
-    <div className="layout-content__left">
-      {/* Logo */}
-      <div className="the-logo" data-tauri-drag-region="false">
-        <div
-          data-tauri-drag-region="true"
-          style={{
-            height: '27px',
-            display: 'flex',
-            justifyContent: 'space-between',
-          }}
-        >
-          <SvgIcon
-            component={isDark ? iconDark : iconLight}
-            style={{
-              height: '36px',
-              width: '36px',
-              marginTop: '-3px',
-              marginRight: '5px',
-              marginLeft: '-3px',
-            }}
-            inheritViewBox
-          />
-          <Box
-            component="span"
-            title="Claude 分流助手"
-            sx={{ fontWeight: 700, fontSize: 18, whiteSpace: 'nowrap' }}
-          >
+    <aside className="layout-content__left">
+      {/* Brand header + collapse toggle */}
+      <div className="the-logo" data-tauri-drag-region="true">
+        <div className="brand-lockup" data-tauri-drag-region="true">
+          <div className="brand-cat" aria-hidden="true">
+            <SvgIcon
+              component={isDark ? iconDark : iconLight}
+              sx={{ width: 24, height: 24 }}
+              inheritViewBox
+            />
+          </div>
+          <span className="brand-name" title="Claude Route">
             Claude Route
-          </Box>
+          </span>
         </div>
-        <UpdateButton className="the-newbtn" />
+
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}>
+          <UpdateButton className="the-newbtn" />
+          <Tooltip
+            title={
+              isCollapsed
+                ? t('layout.components.navigation.menu.expandNavBar')
+                : t('layout.components.navigation.menu.collapseNavBar')
+            }
+            placement="right"
+          >
+            <IconButton
+              size="small"
+              onClick={handleToggleNavCollapsed}
+              aria-label={
+                isCollapsed
+                  ? t('layout.components.navigation.menu.expandNavBar')
+                  : t('layout.components.navigation.menu.collapseNavBar')
+              }
+              sx={{
+                width: 26,
+                height: 26,
+                borderRadius: '8px',
+                color: 'var(--fc-sub)',
+                '&:hover': {
+                  bgcolor: 'var(--fc-nav-active)',
+                  color: 'var(--fc-fg)',
+                },
+              }}
+            >
+              <SidebarToggleGlyph />
+            </IconButton>
+          </Tooltip>
+        </Box>
       </div>
 
       {/* Edit navigation menu badge */}
       {menuUnlocked && (
         <Box
-          sx={(theme) => ({
-            px: 1.5,
-            py: 0.75,
-            mx: 'auto',
-            mb: 1,
-            maxWidth: 250,
-            borderRadius: 1.5,
-            fontSize: 12,
+          sx={{
+            px: 1,
+            py: 0.5,
+            mb: 0.75,
+            borderRadius: '10px',
+            fontSize: 11,
             fontWeight: 600,
             textAlign: 'center',
-            color: theme.palette.warning.contrastText,
-            bgcolor:
-              theme.palette.mode === 'light'
-                ? theme.palette.warning.main
-                : theme.palette.warning.dark,
-          })}
+            color: 'var(--fc-warn)',
+            bgcolor: 'var(--fc-warn-soft)',
+          }}
         >
           {t('layout.components.navigation.menu.reorderMode')}
         </Box>
@@ -195,12 +230,7 @@ export const LayoutSidebar = (props: LayoutSidebarProps) => {
               }
             : undefined
         }
-        transitionDuration={200}
-        slotProps={{
-          list: {
-            sx: { py: 0.5 },
-          },
-        }}
+        transitionDuration={160}
       >
         <MenuItem onClick={handleToggleNavCollapsed} dense>
           {isCollapsed
@@ -224,10 +254,10 @@ export const LayoutSidebar = (props: LayoutSidebarProps) => {
         </MenuItem>
       </Menu>
 
-      {/* Traffic */}
+      {/* Sidebar Footer: Full LayoutTraffic (Expanded) / 4 Semantic Icon Pills (Collapsed) */}
       <div className="the-traffic">
         <LayoutTraffic />
       </div>
-    </div>
+    </aside>
   )
 }

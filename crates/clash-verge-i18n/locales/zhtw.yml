@@ -12,10 +12,10 @@ notifications:
     'off': 系統代理已關閉。
   systemProxyFailed:
     title: 系統代理
-    body: 系統代理設定失敗。開啟 Clash Verge 查看原因。
+    body: 系統代理設定失敗。開啟 Claude Route 查看原因。
   systemProxyGuardStopped:
     title: 系統代理守衛
-    body: 連續多次失敗後已停止守衛。開啟 Clash Verge 查看原因。
+    body: 連續多次失敗後已停止守衛。開啟 Claude Route 查看原因。
   systemProxyTakenOver:
     title: 系統代理已被其他程式接管
     body: 其他程式把系統代理改成了它自己的設定，為避免互相搶占，Claude Route 的系統代理已同步關閉。需要時請重新開啟。
@@ -31,10 +31,10 @@ notifications:
     body: 訂閱已啟用。
   appQuit:
     title: 即將退出
-    body: Clash Verge 即將退出。
+    body: Claude Route 即將退出。
 service:
-  adminInstallPrompt: 安裝 Clash Verge 服務需要管理員權限
-  adminUninstallPrompt: 解除安裝 Clash Verge 服務需要管理員權限
+  adminInstallPrompt: 安裝 Claude Route 服務需要管理員權限
+  adminUninstallPrompt: 解除安裝 Claude Route 服務需要管理員權限
 core:
   alreadyRunning: 無法啟動核心：已有核心程序正在執行。請結束相關應用程式或清理殘留程序後重試。若仍無法解決，請重新啟動電腦。
 launchGuard:
@@ -81,7 +81,7 @@ tray:
   coreLog: 核心日誌
   restartClash: 重新啟動 Clash 核心
   restartApp: 重新啟動應用程式
-  vergeVersion: Verge 版本
+  vergeVersion: Claude Route 版本
   more: 更多
   exit: 離開
   tooltip:

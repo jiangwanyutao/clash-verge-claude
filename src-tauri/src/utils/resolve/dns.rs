@@ -6,6 +6,7 @@ use std::{
     os::unix::process::CommandExt as _,
     path::PathBuf,
     process::{Command, Stdio},
+    sync::atomic::{AtomicBool, Ordering},
     time::{Duration, Instant},
 };
 use tokio::sync::{Mutex, MutexGuard};
@@ -16,12 +17,39 @@ const PLACEHOLDER_DNS: &str = "114.114.114.114\n223.5.5.5\n1.1.1.1";
 pub(crate) const DNS_SCRIPT_TIMEOUT: Duration = Duration::from_secs(5);
 
 static DNS_LOCK: Mutex<()> = Mutex::const_new(());
+static DNS_APPLIED_BY_SELF: AtomicBool = AtomicBool::new(false);
 
 fn dns_state_dir() -> anyhow::Result<PathBuf> {
     // The DNS scripts persist their backups relative to their working directory.
     let dir = crate::utils::dirs::app_home_dir()?;
     std::fs::create_dir_all(&dir).with_context(|| format!("failed to create DNS state directory {}", dir.display()))?;
     Ok(dir)
+}
+
+fn dir_has_dns_backup(dir: &std::path::Path) -> bool {
+    if dir.join(".original_dns.txt").is_file() {
+        return true;
+    }
+    dir.join(".original_dns")
+        .read_dir()
+        .ok()
+        .is_some_and(|mut entries| entries.any(|entry| entry.is_ok()))
+}
+
+fn has_own_dns_backup() -> bool {
+    if let Ok(state_dir) = dns_state_dir()
+        && dir_has_dns_backup(&state_dir)
+    {
+        return true;
+    }
+    // Only release builds check legacy resource-dir backups so a dev instance never touches another build's DNS.
+    #[cfg(not(debug_assertions))]
+    if let Ok(resource_dir) = crate::utils::dirs::app_resources_dir()
+        && dir_has_dns_backup(&resource_dir)
+    {
+        return true;
+    }
+    false
 }
 
 // Without the placeholder, a LAN resolver is reached outside TUN and fake-ip is bypassed.
@@ -74,7 +102,10 @@ async fn set_public_dns(guard: MutexGuard<'static, ()>) {
     logging!(debug, Type::Config, "try to set system dns");
     let result = run_dns_script(DnsScript::Set, guard).await;
     match result {
-        Ok(DnsScriptOutcome::Complete) => logging!(info, Type::Config, "set system dns successfully"),
+        Ok(DnsScriptOutcome::Complete) => {
+            DNS_APPLIED_BY_SELF.store(true, Ordering::Release);
+            logging!(info, Type::Config, "set system dns successfully");
+        }
         Ok(DnsScriptOutcome::Deferred) => {
             logging!(debug, Type::Config, "system DNS waits for a primary network service")
         }
@@ -83,10 +114,21 @@ async fn set_public_dns(guard: MutexGuard<'static, ()>) {
 }
 
 async fn unset_public_dns(guard: MutexGuard<'static, ()>) -> anyhow::Result<()> {
+    if !DNS_APPLIED_BY_SELF.load(Ordering::Acquire) && !has_own_dns_backup() {
+        logging!(
+            debug,
+            Type::Config,
+            "skipping unset system dns: no DNS changes owned by this instance"
+        );
+        return Ok(());
+    }
     logging!(debug, Type::Config, "try to unset system dns");
     let result = run_dns_script(DnsScript::Restore, guard).await.map(|_| ());
     match &result {
-        Ok(()) => logging!(info, Type::Config, "unset system dns successfully"),
+        Ok(()) => {
+            DNS_APPLIED_BY_SELF.store(false, Ordering::Release);
+            logging!(info, Type::Config, "unset system dns successfully");
+        }
         Err(err) => logging!(error, Type::Config, "unset system dns failed: {err:#}"),
     }
     result
