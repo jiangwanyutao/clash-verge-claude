@@ -23,6 +23,10 @@ jobs:
             target: x86_64-pc-windows-msvc
           - os: macos-latest
             target: aarch64-apple-darwin
+            mac_arch: aarch64
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            mac_arch: x64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -31,9 +35,12 @@ jobs:
         with:
           node-version: '26.13.0'
           cache: pnpm
-      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: '1.100.1'
           targets: ${{ matrix.target }}
+      - name: Ensure Rust target for active toolchain
+        run: rustup target add ${{ matrix.target }}
       - name: Verify version
         shell: bash
         env:
@@ -47,6 +54,16 @@ jobs:
         run: pnpm exec tauri build --target ${{ matrix.target }}
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.CLAUDE_ROUTE_UPDATER_KEY }}
+      - name: Distinguish macOS updater archives by architecture
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="target/${{ matrix.target }}/release/bundle/macos"
+          archive=$(find "$dir" -maxdepth 1 -type f -name '*.app.tar.gz' -print -quit)
+          test -n "$archive" && test -f "$archive.sig"
+          mv "$archive" "$dir/Claude.Route_${{ matrix.mac_arch }}.app.tar.gz"
+          mv "$archive.sig" "$dir/Claude.Route_${{ matrix.mac_arch }}.app.tar.gz.sig"
       - uses: actions/upload-artifact@v7
         with:
           name: bundle-${{ matrix.target }}
@@ -84,16 +101,18 @@ jobs:
           if [ -z "$VERSION" ]; then VERSION="${GITHUB_REF_NAME#v}"; VERSION="${VERSION%-claude-route}"; export VERSION; fi
           mapfile -t files < <(find bundles -type f)
           exe=$(find bundles -type f -name '*.exe' -print -quit)
-          mac=$(find bundles -type f -name '*.app.tar.gz' -print -quit)
-          dmg=$(find bundles -type f -name '*.dmg' -print -quit)
-          test -n "$exe" && test -f "$exe.sig" && test -n "$mac" && test -f "$mac.sig" && test -n "$dmg"
+          mac_arm64=$(find bundles -type f -name '*_aarch64.app.tar.gz' -print -quit)
+          mac_x64=$(find bundles -type f -name '*_x64.app.tar.gz' -print -quit)
+          dmg_arm64=$(find bundles -type f -name '*_aarch64.dmg' -print -quit)
+          dmg_x64=$(find bundles -type f -name '*_x64.dmg' -print -quit)
+          test -n "$exe" && test -f "$exe.sig" && test -n "$mac_arm64" && test -f "$mac_arm64.sig" && test -n "$mac_x64" && test -f "$mac_x64.sig" && test -n "$dmg_arm64" && test -n "$dmg_x64"
           tag="v${VERSION}-claude-route"
           # Release page and in-app update dialog both show this version's Changelog section
           node --input-type=module -e "import fs from 'node:fs'; import { resolveUpdateLog } from './scripts/updatelog.mjs'; fs.writeFileSync('notes.md', await resolveUpdateLog('v' + process.env.VERSION))"
           gh release create "$tag" --target "$SHA" --draft --prerelease --title "Claude Route $VERSION beta" --notes-file notes.md "${files[@]}"
           gh release edit "$tag" --draft=false
           gh release view "$tag" --json assets > release-assets.json
-          EXE="$exe" MAC="$mac" node <<'NODE'
+          EXE="$exe" MAC_ARM64="$mac_arm64" MAC_X64="$mac_x64" node <<'NODE'
           const fs = require('fs');
           const assets = JSON.parse(fs.readFileSync('release-assets.json', 'utf8')).assets;
           const platform = (path, extension) => {
@@ -101,7 +120,7 @@ jobs:
             if (matches.length !== 1 || !matches[0].url) throw new Error(`Expected one published ${extension} asset`);
             return { signature: fs.readFileSync(path + '.sig', 'utf8').trim(), url: matches[0].url };
           };
-          fs.writeFileSync('latest.json', JSON.stringify({version: process.env.VERSION, notes: fs.readFileSync('notes.md', 'utf8'), pub_date: new Date().toISOString(), platforms: {'windows-x86_64': platform(process.env.EXE, '.exe'), 'darwin-aarch64': platform(process.env.MAC, '.app.tar.gz')}}, null, 2));
+          fs.writeFileSync('latest.json', JSON.stringify({version: process.env.VERSION, notes: fs.readFileSync('notes.md', 'utf8'), pub_date: new Date().toISOString(), platforms: {'windows-x86_64': platform(process.env.EXE, '.exe'), 'darwin-aarch64': platform(process.env.MAC_ARM64, '_aarch64.app.tar.gz'), 'darwin-x86_64': platform(process.env.MAC_X64, '_x64.app.tar.gz')}}, null, 2));
           NODE
           if ! gh release view claude-route-updater >/dev/null 2>&1; then
             gh release create claude-route-updater --target "$SHA" --title 'Claude Route update channel' --notes 'Signed update metadata.' --prerelease

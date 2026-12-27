@@ -10,6 +10,14 @@ permissions:
 
 jobs:
   build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            artifact: Claude-Route-macOS-Apple-Silicon
+          - target: x86_64-apple-darwin
+            artifact: Claude-Route-macOS-Intel
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
@@ -18,14 +26,17 @@ jobs:
         with:
           node-version: '26.13.0'
           cache: pnpm
-      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: dtolnay/rust-toolchain@master
         with:
-          targets: aarch64-apple-darwin
+          toolchain: '1.100.1'
+          targets: ${{ matrix.target }}
+      - name: Ensure Rust target for active toolchain
+        run: rustup target add ${{ matrix.target }}
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run prebuild aarch64-apple-darwin
-      - run: pnpm exec tauri build --target aarch64-apple-darwin --bundles dmg
+      - run: pnpm run prebuild ${{ matrix.target }}
+      - run: pnpm exec tauri build --target ${{ matrix.target }} --bundles dmg
       - uses: actions/upload-artifact@v7
         with:
-          name: Claude-Route-macOS-Apple-Silicon
-          path: target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+          name: ${{ matrix.artifact }}
+          path: target/${{ matrix.target }}/release/bundle/dmg/*.dmg
           if-no-files-found: error
