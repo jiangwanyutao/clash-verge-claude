@@ -5,44 +5,6 @@ interface ICompressedDataPoint {
   samples: number
 }
 
-const pad2 = (value: number) => value.toString().padStart(2, '0')
-
-// Time labels are derived once per 1Hz timestamp and redrawn several times per
-// second; the bounded cache keeps axis drawing allocation-free in steady state.
-const TIME_LABEL_CACHE_LIMIT = 1024
-const hourMinuteLabels = new Map<number, string>()
-const minuteSecondLabels = new Map<number, string>()
-
-export const formatTrafficHourMinute = (timestamp: number) => {
-  const cached = hourMinuteLabels.get(timestamp)
-  if (cached !== undefined) return cached
-
-  const date = new Date(timestamp)
-  const label = `${pad2(date.getHours())}:${pad2(date.getMinutes())}`
-  if (hourMinuteLabels.size >= TIME_LABEL_CACHE_LIMIT) hourMinuteLabels.clear()
-  hourMinuteLabels.set(timestamp, label)
-  return label
-}
-
-export const formatTrafficMinuteSecond = (timestamp: number) => {
-  const cached = minuteSecondLabels.get(timestamp)
-  if (cached !== undefined) return cached
-
-  const date = new Date(timestamp)
-  const label = `${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`
-  if (minuteSecondLabels.size >= TIME_LABEL_CACHE_LIMIT)
-    minuteSecondLabels.clear()
-  minuteSecondLabels.set(timestamp, label)
-  return label
-}
-
-export const formatTrafficName = (timestamp: number) => {
-  const date = new Date(timestamp)
-  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(
-    date.getSeconds(),
-  )}`
-}
-
 export const isSameTrafficData = (
   current: ITrafficDataPoint[],
   next: ITrafficDataPoint[],

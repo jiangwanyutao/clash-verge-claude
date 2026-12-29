@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { RiClaudeFill, RiOpenaiFill } from 'react-icons/ri'
 
-export interface BrandGlyphProps {
+interface BrandGlyphProps {
   size?: number | string
   className?: string
 }
@@ -13,7 +13,7 @@ const ANTIGRAVITY_PATH =
  * Official Antigravity brand mark (blue arc A) from antigravity.google/favicon.svg.
  * Replaces the erroneous Google "G" icon across Sidebar, Home, and Dedicated Routing.
  */
-export function AntigravityGlyph({ size = 14, className }: BrandGlyphProps) {
+function AntigravityGlyph({ size = 14, className }: BrandGlyphProps) {
   return createElement(
     'svg',
     {

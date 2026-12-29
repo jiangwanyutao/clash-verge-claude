@@ -248,19 +248,3 @@ export const useTrafficMonitorEnhanced = (options?: {
     samplerStats: latestSnapshot.samplerStats,
   }
 }
-
-/**
- * 图表数据Hook
- */
-export const useTrafficGraphDataEnhanced = (options?: {
-  subscribe?: boolean
-  enabled?: boolean
-  onSnapshot?: (message: ITrafficWorkerSnapshotMessage) => void
-}) => {
-  const { graphData, samplerStats } = useTrafficMonitorEnhanced(options)
-
-  return {
-    ...graphData,
-    samplerStats,
-  }
-}
