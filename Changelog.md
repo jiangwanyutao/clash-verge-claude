@@ -21,6 +21,24 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v2.10.4
+
+<details>
+<summary><strong> 🚀 优化改进 </strong></summary>
+
+- 优化侧边栏展开与折叠态尺寸、图标与字号，并加宽左下角流量卡片，完整展示「Antigravity」与实时速率
+- 优化「首页」布局密度：收紧节点卡片上下留白并改为紧凑两行选点、消除订阅卡留白、放大「网站测试」图标并统一「IP 信息」行样式
+- 统一全站下拉选择框为白底（深色为卡片底）加细边框样式，视觉风格与首页保持一致
+
+</details>
+
+<details>
+<summary><strong> 🐞 修复问题 </strong></summary>
+
+- 修复「专用分流」页「出口节点」长名称与下拉箭头重叠、按钮折行及「实时流量」单位换行，并统一全站下拉框单行省略
+
+</details>
+
 ## v2.10.3
 
 <details>
