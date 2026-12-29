@@ -116,8 +116,9 @@ function RoutingRow({
         justifyContent: 'space-between',
         gap: '8px',
         bgcolor: 'var(--fc-block)',
-        borderRadius: '13px',
-        p: '7px 10px',
+        borderRadius: '12px',
+        p: '6px 10px',
+        minHeight: 35,
         minWidth: 0,
       }}
     >
@@ -126,7 +127,7 @@ function RoutingRow({
         sx={{
           display: 'flex',
           alignItems: 'center',
-          gap: '8px',
+          gap: '7px',
           minWidth: 0,
           flex: 1,
           cursor: 'pointer',
@@ -146,36 +147,32 @@ function RoutingRow({
           <Glyph size={15} />
         </Box>
         <Box
+          component="span"
           sx={{
-            minWidth: 0,
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '1px',
+            fontSize: 12.5,
+            fontWeight: 700,
+            color: 'var(--fc-fg)',
+            lineHeight: 1.2,
+            flexShrink: 0,
+            whiteSpace: 'nowrap',
           }}
         >
-          <Box
-            sx={{
-              fontSize: 12,
-              fontWeight: 700,
-              color: 'var(--fc-fg)',
-              lineHeight: 1.25,
-            }}
-          >
-            {name}
-          </Box>
-          <Box
-            title={chainSummary}
-            sx={{
-              fontSize: 10.5,
-              color: 'var(--fc-sub)',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {chainSummary}
-          </Box>
+          {name}
+        </Box>
+        <Box
+          component="span"
+          title={chainSummary}
+          sx={{
+            fontSize: 11,
+            color: 'var(--fc-sub)',
+            minWidth: 0,
+            flex: 1,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {chainSummary}
         </Box>
       </Box>
 
@@ -267,7 +264,7 @@ export function DedicatedRoutingCard() {
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        gap: '8px',
+        gap: '9px',
         '@container pane (max-width: 520px)': {
           borderRadius: '20px',
           p: '12px 13px',
@@ -353,10 +350,8 @@ export function DedicatedRoutingCard() {
 
       <Box
         sx={{
-          flex: 1,
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'space-between',
           gap: '6px',
         }}
       >

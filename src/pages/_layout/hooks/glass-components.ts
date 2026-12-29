@@ -343,8 +343,11 @@ export const createGlassComponents = (): Components<Theme> => ({
         backgroundColor: fcVar.block,
         fontSize: 12.5,
         lineHeight: '1.4375em',
+        transition:
+          'background-color 140ms ease-out, border-color 140ms ease-out',
         '& .MuiOutlinedInput-notchedOutline': {
           borderColor: fcVar.line,
+          transition: 'border-color 140ms ease-out',
           '& legend': {
             fontSize: '0.85em',
           },
@@ -352,13 +355,26 @@ export const createGlassComponents = (): Components<Theme> => ({
         '&:hover .MuiOutlinedInput-notchedOutline': {
           borderColor: fcVar.line,
         },
+        '&:has(> .MuiSelect-select)': {
+          backgroundColor: fcVar.card,
+          '& .MuiOutlinedInput-notchedOutline': {
+            borderColor: fcVar.line,
+            borderWidth: 1,
+          },
+          '&:hover:not(.Mui-disabled)': {
+            backgroundColor: fcVar.block,
+            '& .MuiOutlinedInput-notchedOutline': {
+              borderColor: fcVar.primary,
+            },
+          },
+        },
         '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
           borderColor: fcVar.primary,
           borderWidth: 1.5,
         },
       },
       input: {
-        '&.MuiOutlinedInput-inputSizeSmall': {
+        '&.MuiOutlinedInput-inputSizeSmall:not(.MuiSelect-select)': {
           padding: '8.5px 14px',
         },
       },
@@ -397,18 +413,30 @@ export const createGlassComponents = (): Components<Theme> => ({
     },
     styleOverrides: {
       select: {
-        display: 'flex',
-        alignItems: 'center',
+        display: 'block',
+        minWidth: 0,
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+        paddingRight: '36px !important',
         fontSize: 12.5,
         fontWeight: 600,
         lineHeight: '1.4375em',
         minHeight: '1.4375em',
+        '&.MuiOutlinedInput-inputSizeSmall': {
+          paddingTop: '8.5px',
+          paddingBottom: '8.5px',
+          paddingLeft: '14px',
+          paddingRight: '36px !important',
+        },
       },
       icon: {
-        right: 8,
+        right: 10,
         top: '50%',
         transform: 'translateY(-50%)',
         color: fcVar.sub,
+        flexShrink: 0,
+        pointerEvents: 'none',
       },
       iconOpen: {
         transform: 'translateY(-50%) rotate(180deg)',

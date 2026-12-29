@@ -1,4 +1,4 @@
-import { Box, Menu, MenuItem } from '@mui/material'
+import { Box, Menu, MenuItem, useTheme } from '@mui/material'
 import { useLockFn } from 'ahooks'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,11 +21,14 @@ const getDelayStyle = (delay: number): { color: string; bars: number } => {
   if (delay === -1) return { color: 'var(--fc-sub)', bars: 0 }
   if (delay === 0 || delay >= 10000) return { color: 'var(--fc-bad)', bars: 1 }
   if (delay >= 400) return { color: 'var(--fc-warn)', bars: 2 }
-  return { color: 'var(--fc-ok)', bars: 3 }
+  if (delay >= 200) return { color: 'var(--fc-ok)', bars: 3 }
+  return { color: 'var(--fc-ok)', bars: 4 }
 }
 
 export const TestItem = ({ itemData, onEdit, onDelete: removeTest }: Props) => {
   const { t, i18n } = useTranslation()
+  const theme = useTheme()
+  const isDark = theme.palette.mode === 'dark'
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
   const [position, setPosition] = useState({ left: 0, top: 0 })
   const [delay, setDelay] = useState(-1)
@@ -101,6 +104,12 @@ export const TestItem = ({ itemData, onEdit, onDelete: removeTest }: Props) => {
             : null
       : null
 
+  const isMonochromeSvg =
+    Boolean(icon && icon.trim().startsWith('<svg')) &&
+    !/fill\s*=\s*["'](?!none\b|currentColor\b|#000\b|#000000\b)/i.test(
+      icon ?? '',
+    )
+
   return (
     <>
       <Box
@@ -123,15 +132,16 @@ export const TestItem = ({ itemData, onEdit, onDelete: removeTest }: Props) => {
           width: '100%',
           minWidth: 0,
           height: '100%',
-          minHeight: 48,
+          minHeight: 80,
           overflow: 'hidden',
           bgcolor: 'var(--fc-block)',
           color: 'var(--fc-fg)',
           borderRadius: '14px',
-          p: '6px 7px',
+          p: '12px 12px 10px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
+          gap: '10px',
           textAlign: 'left',
           cursor: 'pointer',
           transition:
@@ -145,48 +155,60 @@ export const TestItem = ({ itemData, onEdit, onDelete: removeTest }: Props) => {
         <Box
           sx={{
             display: 'flex',
-            alignItems: 'center',
+            alignItems: 'flex-start',
             justifyContent: 'space-between',
             width: '100%',
           }}
         >
           <Box
             sx={{
-              width: 15,
-              height: 15,
+              width: 28,
+              height: 28,
               display: 'grid',
               placeItems: 'center',
               color: 'var(--fc-fg)',
+              flexShrink: 0,
             }}
           >
             {iconSrc ? (
               <img
                 alt={name ?? ''}
                 src={iconSrc}
-                style={{ width: 14, height: 14, objectFit: 'contain' }}
+                style={{
+                  width: 28,
+                  height: 28,
+                  objectFit: 'contain',
+                  filter:
+                    isDark && isMonochromeSvg
+                      ? 'brightness(0) invert(0.92)'
+                      : undefined,
+                }}
               />
             ) : (
-              <LanguageRounded sx={{ fontSize: 14 }} />
+              <LanguageRounded sx={{ fontSize: 28 }} />
             )}
           </Box>
           <Box
             aria-hidden="true"
             sx={{
+              width: 16,
+              height: 16,
               display: 'inline-flex',
               alignItems: 'flex-end',
-              gap: '1.5px',
-              height: 9,
+              justifyContent: 'center',
+              gap: '1.8px',
               color: delayColor,
+              flexShrink: 0,
             }}
           >
-            {[3.5, 6, 9].map((h, i) => (
+            {[5, 8.5, 12, 15.5].map((h, i) => (
               <Box
                 key={h}
                 component="span"
                 sx={{
-                  width: 2,
+                  width: 2.5,
                   height: h,
-                  borderRadius: '1px',
+                  borderRadius: '1.2px',
                   bgcolor: 'currentColor',
                   opacity: bars === 0 || i < bars ? 1 : 0.28,
                 }}
@@ -201,7 +223,7 @@ export const TestItem = ({ itemData, onEdit, onDelete: removeTest }: Props) => {
             alignItems: 'baseline',
             justifyContent: 'space-between',
             width: '100%',
-            gap: '3px',
+            gap: '6px',
             minWidth: 0,
           }}
         >
@@ -211,9 +233,9 @@ export const TestItem = ({ itemData, onEdit, onDelete: removeTest }: Props) => {
             sx={{
               flex: '1 1 auto',
               minWidth: 0,
-              fontSize: 10.5,
-              fontWeight: 500,
-              color: 'var(--fc-sub)',
+              fontSize: 13,
+              fontWeight: 600,
+              color: 'var(--fc-fg)',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -226,8 +248,9 @@ export const TestItem = ({ itemData, onEdit, onDelete: removeTest }: Props) => {
             title={fullDelayLabel}
             data-numeric
             sx={{
-              fontSize: 9.5,
+              fontSize: 12,
               fontWeight: 700,
+              fontVariantNumeric: 'tabular-nums',
               letterSpacing: '-0.02em',
               color: delayColor,
               whiteSpace: 'nowrap',

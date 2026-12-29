@@ -114,8 +114,7 @@ export const HomeProfileCard = ({
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'space-between',
-        gap: '9px',
+        gap: '12px',
         '@container pane (max-width: 520px)': {
           borderRadius: '20px',
           p: '12px 13px',
@@ -263,11 +262,11 @@ export const HomeProfileCard = ({
               sx={{
                 bgcolor: 'var(--fc-block)',
                 borderRadius: '12px',
-                p: '7px 9px',
+                p: '9px 10px',
                 minWidth: 0,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '2px',
+                gap: '3px',
                 cursor: current.home ? 'pointer' : 'default',
                 '&:hover': current.home
                   ? { bgcolor: 'var(--fc-block-hover)' }
@@ -307,11 +306,11 @@ export const HomeProfileCard = ({
               sx={{
                 bgcolor: 'var(--fc-block)',
                 borderRadius: '12px',
-                p: '7px 9px',
+                p: '9px 10px',
                 minWidth: 0,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '2px',
+                gap: '3px',
                 cursor: current.type === 'remote' ? 'pointer' : 'default',
                 transition: 'background-color 140ms ease-out',
                 '&:hover':
@@ -348,11 +347,11 @@ export const HomeProfileCard = ({
               sx={{
                 bgcolor: 'var(--fc-block)',
                 borderRadius: '12px',
-                p: '7px 9px',
+                p: '9px 10px',
                 minWidth: 0,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '2px',
+                gap: '3px',
                 '@container pane (max-width: 520px)': {
                   gridColumn: 'span 2',
                 },
@@ -382,7 +381,14 @@ export const HomeProfileCard = ({
           </Box>
 
           {/* Quota Numbers + Signature Wavy Progress Bar */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+          <Box
+            sx={{
+              mt: 'auto',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '7px',
+            }}
+          >
             <Box
               data-numeric
               sx={{

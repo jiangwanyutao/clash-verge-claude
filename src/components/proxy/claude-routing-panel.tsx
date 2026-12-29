@@ -9,7 +9,7 @@ import {
   Typography,
 } from '@mui/material'
 import { useLockFn } from 'ahooks'
-import { useRef, useState } from 'react'
+import { type ReactNode, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BaseDialog } from '@/components/base'
@@ -105,6 +105,7 @@ export function ClaudeRoutingPanel({
   const [relayOpen, setRelayOpen] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const snapshotRef = useRef<HTMLInputElement>(null)
+  const exitSelectId = useId()
 
   const save = useLockFn(async (next: Routing) => {
     setBusy(true)
@@ -291,30 +292,74 @@ export function ClaudeRoutingPanel({
   })
 
   const exitSelect = (
-    <TextField
-      select
-      size="small"
-      label={t('proxies.routing.panel.exitNode')}
-      value={selectedExit}
-      disabled={busy || testing || !routing.exit_names.length}
+    <Box
       sx={{
-        flex: 1,
-        minWidth: 140,
-        '& .MuiOutlinedInput-root': {
-          bgcolor: 'var(--fc-card)',
-        },
-      }}
-      onChange={(event) => {
-        setDelayResult(null)
-        void save({ ...routing, selected_exit: event.target.value })
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '6px',
+        width: '100%',
+        minWidth: 0,
       }}
     >
-      {routing.exit_names.map((name) => (
-        <MenuItem key={name} value={name}>
-          {name}
-        </MenuItem>
-      ))}
-    </TextField>
+      <Typography
+        component="label"
+        htmlFor={exitSelectId}
+        sx={{
+          fontSize: 11.5,
+          fontWeight: 600,
+          color: 'var(--fc-sub)',
+          lineHeight: 1.2,
+          px: '2px',
+        }}
+      >
+        {t('proxies.routing.panel.exitNode')}
+      </Typography>
+      <TextField
+        select
+        fullWidth
+        size="small"
+        value={selectedExit}
+        disabled={busy || testing || !routing.exit_names.length}
+        slotProps={{
+          select: {
+            id: exitSelectId,
+            displayEmpty: true,
+          },
+        }}
+        sx={{
+          width: '100%',
+          minWidth: 0,
+          '& .MuiOutlinedInput-root': {
+            borderRadius: '12px',
+          },
+          '& .MuiSelect-select': {
+            display: 'block',
+            minWidth: 0,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            py: '8.5px',
+            pl: '12px',
+            pr: '36px !important',
+          },
+          '& .MuiSelect-icon': {
+            right: 10,
+            flexShrink: 0,
+            pointerEvents: 'none',
+          },
+        }}
+        onChange={(event) => {
+          setDelayResult(null)
+          void save({ ...routing, selected_exit: event.target.value })
+        }}
+      >
+        {routing.exit_names.map((name) => (
+          <MenuItem key={name} value={name}>
+            {name}
+          </MenuItem>
+        ))}
+      </TextField>
+    </Box>
   )
 
   // 后端在 Claude 关闭或未配置时拒绝全部 Claude 请求；Codex 关闭时跟随订阅规则
@@ -328,31 +373,56 @@ export function ClaudeRoutingPanel({
       ? t('proxies.routing.panel.status.on')
       : t('proxies.routing.panel.status.off', { behavior: offBehavior })
 
-  const statBox = (label: string, value: string, accent?: string) => (
+  const statBox = (label: string, value: ReactNode, accent?: string) => (
     <Box
       sx={{
-        flex: '1 0 90px',
-        p: 1,
-        borderRadius: 'var(--glass-radius-control)',
-        bgcolor: 'var(--glass-muted)',
+        minWidth: 0,
+        p: '9px 10px',
+        borderRadius: '12px',
+        bgcolor: 'var(--fc-block)',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        gap: '4px',
       }}
     >
-      <Typography variant="caption" color="text.secondary">
+      <Typography
+        variant="caption"
+        sx={{ color: 'var(--fc-sub)', fontSize: 11, lineHeight: 1.2 }}
+      >
         {label}
       </Typography>
-      <Typography
-        variant="body2"
+      <Box
         sx={{
-          fontWeight: 600,
+          fontSize: 13,
+          fontWeight: 700,
           fontVariantNumeric: 'tabular-nums',
-          color: accent,
-          overflowWrap: 'anywhere',
+          color: accent ?? 'var(--fc-fg)',
+          lineHeight: 1.3,
+          minWidth: 0,
         }}
       >
         {value}
-      </Typography>
+      </Box>
     </Box>
   )
+
+  const secondaryActionSx = {
+    height: 34,
+    minWidth: 0,
+    px: '8px',
+    borderRadius: '11px',
+    fontSize: 12,
+    fontWeight: 600,
+    whiteSpace: 'nowrap',
+    bgcolor: 'var(--fc-block)',
+    color: 'var(--fc-fg)',
+    border: '0.5px solid var(--fc-line)',
+    '&:hover': {
+      bgcolor: 'var(--fc-block-hover)',
+      borderColor: 'var(--fc-line)',
+    },
+  }
 
   return (
     <Box
@@ -365,7 +435,7 @@ export function ClaudeRoutingPanel({
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        gap: '10px',
+        gap: '12px',
       }}
     >
       {isFull && routing.enabled && (
@@ -403,7 +473,9 @@ export function ClaudeRoutingPanel({
           <ServiceBrandIcon service={service} size={34} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Typography sx={{ fontSize: 14.5, fontWeight: 700, color: 'var(--fc-fg)' }}>
+              <Typography
+                sx={{ fontSize: 14.5, fontWeight: 700, color: 'var(--fc-fg)' }}
+              >
                 {service}
               </Typography>
               <Box
@@ -493,7 +565,7 @@ export function ClaudeRoutingPanel({
         </Stack>
       )}
 
-      <Box sx={{ mb: 1.5 }}>
+      <Box sx={{ position: 'relative', zIndex: 1 }}>
         <RoutingChainStatus
           service={service}
           status={chainStatus(
@@ -509,59 +581,89 @@ export function ClaudeRoutingPanel({
         />
       </Box>
 
-      <Stack
-        direction="row"
-        spacing={1}
-        useFlexGap
-        sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+      <Box
+        sx={{
+          position: 'relative',
+          zIndex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '10px',
+          minWidth: 0,
+        }}
       >
         {exitSelect}
-        <Button
-          size="small"
-          variant="contained"
-          disabled={busy || testing || !selectedExit || !routing.enabled}
-          onClick={runTest}
-          startIcon={<SpeedRounded />}
-          sx={{ flexShrink: 0 }}
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+            gap: '8px',
+            '@container pane (max-width: 440px)': {
+              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            },
+          }}
         >
-          {testing
-            ? t('proxies.routing.panel.testing')
-            : t('proxies.routing.panel.test')}
-        </Button>
-        <Button
-          size="small"
-          variant="outlined"
-          disabled={busy || testing || !selectedExit}
-          onClick={() => setRelayOpen(true)}
-          sx={{ flexShrink: 0 }}
-        >
-          {t('proxies.routing.relay.button')}
-        </Button>
-        <Button
-          size="small"
-          variant="outlined"
-          disabled={busy || testing || !verge}
-          onClick={configure}
-          sx={{ flexShrink: 0 }}
-        >
-          {t('proxies.routing.panel.configureExits')}
-        </Button>
-        <Button
-          size="small"
-          variant="outlined"
-          disabled={busy || testing || !verge}
-          onClick={() => void openRules()}
-        >
-          {t('proxies.routing.panel.editRules')}
-        </Button>
-      </Stack>
+          <Button
+            size="small"
+            variant="contained"
+            disabled={busy || testing || !selectedExit || !routing.enabled}
+            onClick={runTest}
+            startIcon={<SpeedRounded sx={{ fontSize: 14 }} />}
+            sx={{
+              height: 34,
+              minWidth: 0,
+              px: '8px',
+              borderRadius: '11px',
+              fontSize: 12,
+              fontWeight: 600,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {testing
+              ? t('proxies.routing.panel.testing')
+              : t('proxies.routing.panel.test')}
+          </Button>
+          <Button
+            size="small"
+            variant="outlined"
+            disabled={busy || testing || !selectedExit}
+            onClick={() => setRelayOpen(true)}
+            sx={secondaryActionSx}
+          >
+            {t('proxies.routing.relay.button')}
+          </Button>
+          <Button
+            size="small"
+            variant="outlined"
+            disabled={busy || testing || !verge}
+            onClick={configure}
+            sx={secondaryActionSx}
+          >
+            {t('proxies.routing.panel.configureExits')}
+          </Button>
+          <Button
+            size="small"
+            variant="outlined"
+            disabled={busy || testing || !verge}
+            onClick={() => void openRules()}
+            sx={secondaryActionSx}
+          >
+            {t('proxies.routing.panel.editRules')}
+          </Button>
+        </Box>
+      </Box>
 
       {isFull && (
-        <Stack
-          direction="row"
-          spacing={1}
-          useFlexGap
-          sx={{ mt: 1.5, flexWrap: 'wrap' }}
+        <Box
+          sx={{
+            position: 'relative',
+            zIndex: 1,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+            gap: '8px',
+            '@container pane (max-width: 440px)': {
+              gridTemplateColumns: '1fr',
+            },
+          }}
         >
           {statBox(
             t('proxies.routing.panel.stats.activeConnections'),
@@ -569,23 +671,39 @@ export function ClaudeRoutingPanel({
           )}
           {statBox(
             t('proxies.routing.panel.stats.realtime'),
-            `↑${formatBytes(traffic.upload)} ↓${formatBytes(traffic.download)}`,
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1px',
+                fontSize: 12,
+                fontWeight: 600,
+                lineHeight: 1.35,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              <Box component="span" sx={{ whiteSpace: 'nowrap' }}>
+                ↑ {formatBytes(traffic.upload)}
+              </Box>
+              <Box component="span" sx={{ whiteSpace: 'nowrap' }}>
+                ↓ {formatBytes(traffic.download)}
+              </Box>
+            </Box>,
           )}
           {statBox(
             t('proxies.routing.panel.stats.protection'),
             protectedRoute
               ? t('proxies.routing.panel.stats.protected')
               : t('proxies.routing.panel.stats.inactive'),
-            protectedRoute ? 'success.main' : 'text.secondary',
+            protectedRoute ? 'var(--fc-ok)' : 'var(--fc-sub)',
           )}
-        </Stack>
+        </Box>
       )}
 
       <Typography
         variant="caption"
-        color="text.secondary"
+        sx={{ color: 'var(--fc-sub)', lineHeight: 1.45, mt: 0 }}
         component="p"
-        sx={{ mt: 1 }}
       >
         {statusText}
       </Typography>

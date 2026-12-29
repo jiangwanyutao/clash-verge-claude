@@ -31,6 +31,10 @@ import type { ProxySortType } from '@/components/proxy/use-filter-sort'
 import {
   ArrowDropDown,
   ChevronRight,
+  NetworkCheckRounded,
+  SortByAlphaRounded,
+  SortRounded,
+  SpeedRounded,
 } from '@/components/shared/lucide-icons'
 import { useGroupDelays } from '@/hooks/use-group-delays'
 import { useProfiles } from '@/hooks/use-profiles'
@@ -211,6 +215,7 @@ interface PersistentSelectProps {
   displayValue: React.ReactNode
   open: boolean
   disabled: boolean
+  inline?: boolean
   keepOpenRef: React.RefObject<HTMLElement | null>
   onOpenChange: (open: boolean) => void
   renderOptions: () => React.ReactNode
@@ -221,6 +226,7 @@ const PersistentSelect = ({
   displayValue,
   open,
   disabled,
+  inline = false,
   keepOpenRef,
   onOpenChange,
   renderOptions,
@@ -302,12 +308,13 @@ const PersistentSelect = ({
           sx={{
             width: '100%',
             minWidth: 0,
-            borderRadius: '13px',
+            height: inline ? 34 : 'auto',
+            borderRadius: inline ? '11px' : '13px',
             border: '1px solid',
             borderColor: open ? 'var(--fc-primary)' : 'var(--fc-line)',
             bgcolor: open ? 'var(--fc-primary-soft)' : 'var(--fc-card)',
-            px: '10px',
-            py: '6.5px',
+            px: '11px',
+            py: inline ? 0 : '7px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -329,18 +336,21 @@ const PersistentSelect = ({
               minWidth: 0,
               flex: 1,
               display: 'flex',
-              flexDirection: 'column',
-              gap: '1px',
+              flexDirection: inline ? 'row' : 'column',
+              alignItems: inline ? 'center' : 'stretch',
+              gap: inline ? '7px' : '1.5px',
             }}
           >
             <Box
               component="span"
               id={labelId}
               sx={{
-                fontSize: 10,
+                fontSize: inline ? 11 : 10.5,
                 fontWeight: 600,
                 color: 'var(--fc-sub)',
                 lineHeight: 1.15,
+                flexShrink: 0,
+                whiteSpace: 'nowrap',
               }}
             >
               {label}
@@ -348,9 +358,10 @@ const PersistentSelect = ({
             <Box
               id={valueId}
               sx={{
-                fontSize: 12,
+                fontSize: 12.5,
                 fontWeight: 700,
                 color: 'var(--fc-fg)',
+                minWidth: 0,
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -843,7 +854,12 @@ export const CurrentProxyCard = () => {
   })
 
   useEffect(() => {
-    if (isDirectMode || !autoDelayEnabled || !leafGroupName || !selectedProxyName)
+    if (
+      isDirectMode ||
+      !autoDelayEnabled ||
+      !leafGroupName ||
+      !selectedProxyName
+    )
       return
 
     let disposed = false
@@ -900,7 +916,10 @@ export const CurrentProxyCard = () => {
       try {
         await delayManager.checkListDelay(interactable, groupName, timeout)
       } catch (error) {
-        console.error(`[CurrentProxyCard] 延迟测试出错，组: ${groupName}`, error)
+        console.error(
+          `[CurrentProxyCard] 延迟测试出错，组: ${groupName}`,
+          error,
+        )
       }
     }
     refreshProxy()
@@ -954,12 +973,19 @@ export const CurrentProxyCard = () => {
     return `● ${parts.join(' + ')}`
   }, [isRunning, systemProxyOn, tunEnabled, t])
 
-  const sortShortLabel =
+  const sortLabel =
     sortType === 1
-      ? t('proxies.page.tooltips.sortDelay').slice(0, 2)
+      ? t('proxies.page.tooltips.sortDelay')
       : sortType === 2
-        ? t('proxies.page.tooltips.sortName').slice(0, 2)
-        : t('proxies.page.tooltips.sortDefault').slice(0, 2)
+        ? t('proxies.page.tooltips.sortName')
+        : t('proxies.page.tooltips.sortDefault')
+
+  const SortIcon =
+    sortType === 1
+      ? SpeedRounded
+      : sortType === 2
+        ? SortByAlphaRounded
+        : SortRounded
 
   const delayColors = getDelayPillColors(currentDelay)
   const regionCode = extractRegionCode(currentProxy?.name || selectedGroupName)
@@ -973,16 +999,15 @@ export const CurrentProxyCard = () => {
         bgcolor: 'var(--fc-card)',
         borderRadius: '24px',
         boxShadow: 'var(--fc-card-shadow)',
-        p: '14px 16px 12px',
+        p: '15px 17px 14px',
         minWidth: 0,
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'space-between',
-        gap: '9px',
+        gap: '11px',
         '@container pane (max-width: 520px)': {
           borderRadius: '20px',
-          p: '13px 14px 11px',
+          p: '13px 14px 12px',
         },
       }}
     >
@@ -1290,93 +1315,185 @@ export const CurrentProxyCard = () => {
         </Tooltip>
       </Box>
 
-      {/* Mid Row: Direct Inline Group + Node Popover Switchers + Ping & Sort */}
+      {/* Mid Section: Compact Two-Row Rule Entry + Wide Group/Node Switchers */}
       <Box
         sx={{
           position: 'relative',
           zIndex: 2,
-          display: 'grid',
-          gridTemplateColumns: '1fr 1.25fr auto',
-          gap: '6px',
-          alignItems: 'stretch',
-          '@container pane (max-width: 520px)': {
-            gridTemplateColumns: '1fr',
-          },
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+          minWidth: 0,
         }}
       >
-        <PersistentSelect
-          label={t(
-            selectedEntry?.ruleCount
-              ? 'home.components.currentProxy.labels.ruleTarget'
-              : 'home.components.currentProxy.labels.group',
-          )}
-          displayValue={selectedGroupName || '—'}
-          open={openSelect === ENTRY_SELECT}
-          disabled={isGlobalMode || isDirectMode || !entries.length}
-          keepOpenRef={delayButtonRef}
-          onOpenChange={(open) => setOpenSelect(open ? ENTRY_SELECT : null)}
-          renderOptions={() =>
-            entries.map((entry) => {
-              const { group, ruleCount } = entry
-              const activeName = resolveChain(proxyView!, group).at(-1)?.current
-                ?.member.ref.name
-              return (
-                <MenuItem
-                  key={group.name}
-                  role="option"
-                  aria-selected={group.name === selectedGroupName}
-                  selected={group.name === selectedGroupName}
-                  onClick={() => handleGroupChange(group.name)}
-                  sx={{ gap: 1, borderRadius: '11px', px: '9px', py: '7px' }}
-                >
-                  <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography
-                      noWrap
-                      sx={{ fontSize: 12, fontWeight: 600 }}
-                      title={group.name}
-                    >
-                      {group.name}
-                    </Typography>
-                    {activeName && (
+        {/* Row 1: Horizontal Rule Entry Capsule + Horizontal Ping & Sort Actions */}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            minWidth: 0,
+            flexWrap: 'wrap',
+          }}
+        >
+          <PersistentSelect
+            inline
+            label={t(
+              selectedEntry?.ruleCount
+                ? 'home.components.currentProxy.labels.ruleTarget'
+                : 'home.components.currentProxy.labels.group',
+            )}
+            displayValue={selectedGroupName || '—'}
+            open={openSelect === ENTRY_SELECT}
+            disabled={isGlobalMode || isDirectMode || !entries.length}
+            keepOpenRef={delayButtonRef}
+            onOpenChange={(open) => setOpenSelect(open ? ENTRY_SELECT : null)}
+            renderOptions={() =>
+              entries.map((entry) => {
+                const { group, ruleCount } = entry
+                const activeName = resolveChain(proxyView!, group).at(-1)
+                  ?.current?.member.ref.name
+                return (
+                  <MenuItem
+                    key={group.name}
+                    role="option"
+                    aria-selected={group.name === selectedGroupName}
+                    selected={group.name === selectedGroupName}
+                    onClick={() => handleGroupChange(group.name)}
+                    sx={{ gap: 1, borderRadius: '11px', px: '9px', py: '7px' }}
+                  >
+                    <Box sx={{ minWidth: 0, flex: 1 }}>
                       <Typography
                         noWrap
-                        variant="caption"
+                        sx={{ fontSize: 12, fontWeight: 600 }}
+                        title={group.name}
+                      >
+                        {group.name}
+                      </Typography>
+                      {activeName && (
+                        <Typography
+                          noWrap
+                          variant="caption"
+                          sx={{
+                            display: 'block',
+                            fontSize: 10.5,
+                            color: 'var(--fc-sub)',
+                          }}
+                        >
+                          → {activeName}
+                        </Typography>
+                      )}
+                    </Box>
+                    {ruleCount > 0 && (
+                      <Chip
+                        size="small"
+                        label={ruleCount}
                         sx={{
-                          display: 'block',
-                          fontSize: 10.5,
+                          height: 20,
+                          fontSize: 10,
+                          bgcolor: 'var(--fc-block)',
                           color: 'var(--fc-sub)',
                         }}
-                      >
-                        → {activeName}
-                      </Typography>
+                      />
                     )}
-                  </Box>
-                  {ruleCount > 0 && (
-                    <Chip
-                      size="small"
-                      label={ruleCount}
-                      sx={{
-                        height: 20,
-                        fontSize: 10,
-                        bgcolor: 'var(--fc-block)',
-                        color: 'var(--fc-sub)',
-                      }}
-                    />
-                  )}
-                </MenuItem>
-              )
-            })
-          }
-        />
+                  </MenuItem>
+                )
+              })
+            }
+          />
 
+          <Box
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              flexShrink: 0,
+            }}
+          >
+            <Box
+              ref={delayButtonRef}
+              component="button"
+              type="button"
+              disabled={isDirectMode || !delayLevel?.group.members.length}
+              onClick={handleCheckDelay}
+              title={t('home.components.currentProxy.actions.refreshDelay')}
+              sx={{
+                appearance: 'none',
+                border: 0,
+                bgcolor: 'var(--fc-block)',
+                color: 'var(--fc-sub)',
+                height: 34,
+                px: '10px',
+                borderRadius: '11px',
+                fontSize: 12,
+                fontWeight: 600,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                transition:
+                  'background-color 140ms ease-out, color 140ms ease-out',
+                '&:hover:not(:disabled)': {
+                  bgcolor: 'var(--fc-block-hover)',
+                  color: 'var(--fc-fg)',
+                },
+                '&:disabled': { opacity: 0.45, cursor: 'not-allowed' },
+              }}
+            >
+              <NetworkCheckRounded sx={{ fontSize: 14, flexShrink: 0 }} />
+              {t('tests.components.item.actions.test')}
+            </Box>
+            <Box
+              component="button"
+              type="button"
+              onClick={handleSortTypeChange}
+              title={sortLabel}
+              sx={{
+                appearance: 'none',
+                border: 0,
+                bgcolor: 'var(--fc-block)',
+                color: 'var(--fc-sub)',
+                height: 34,
+                px: '10px',
+                borderRadius: '11px',
+                fontSize: 12,
+                fontWeight: 600,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                transition:
+                  'background-color 140ms ease-out, color 140ms ease-out',
+                '&:hover': {
+                  bgcolor: 'var(--fc-block-hover)',
+                  color: 'var(--fc-fg)',
+                },
+              }}
+            >
+              <SortIcon sx={{ fontSize: 14, flexShrink: 0 }} />
+              {sortLabel}
+            </Box>
+          </Box>
+        </Box>
+
+        {/* Row 2: Wide Strategy Group + Exit Node Grid */}
         {levels.length > 0 && proxyView ? (
           <Box
             sx={{
               display: 'grid',
-              gridAutoFlow: 'column',
-              gridAutoColumns: 'minmax(0, 1fr)',
-              gap: '6px',
+              gridTemplateColumns:
+                levels.length === 2
+                  ? 'minmax(0, 0.9fr) minmax(0, 1.35fr)'
+                  : levels.length > 2
+                    ? 'repeat(auto-fit, minmax(120px, 1fr))'
+                    : 'minmax(0, 1fr)',
+              gap: '8px',
               minWidth: 0,
+              '@container pane (max-width: 520px)': {
+                gridTemplateColumns: '1fr',
+              },
             }}
           >
             {levels.map((level, idx) => (
@@ -1412,81 +1529,6 @@ export const CurrentProxyCard = () => {
             renderOptions={() => null}
           />
         )}
-
-        <Box
-          sx={{
-            display: 'inline-flex',
-            flexDirection: 'column',
-            gap: '4px',
-            '@container pane (max-width: 520px)': {
-              flexDirection: 'row',
-            },
-          }}
-        >
-          <Box
-            ref={delayButtonRef}
-            component="button"
-            type="button"
-            disabled={isDirectMode || !delayLevel?.group.members.length}
-            onClick={handleCheckDelay}
-            title={t('home.components.currentProxy.actions.refreshDelay')}
-            sx={{
-              appearance: 'none',
-              border: 0,
-              bgcolor: 'var(--fc-block)',
-              color: 'var(--fc-sub)',
-              flex: 1,
-              minHeight: 22,
-              px: '8px',
-              borderRadius: '9px',
-              fontSize: 10.5,
-              fontWeight: 600,
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              transition: 'background-color 140ms ease-out, color 140ms ease-out',
-              '&:hover:not(:disabled)': {
-                bgcolor: 'var(--fc-block-hover)',
-                color: 'var(--fc-fg)',
-              },
-              '&:disabled': { opacity: 0.45, cursor: 'not-allowed' },
-            }}
-          >
-            {t('tests.components.item.actions.test')}
-          </Box>
-          <Box
-            component="button"
-            type="button"
-            onClick={handleSortTypeChange}
-            title={
-              sortType === 1
-                ? t('proxies.page.tooltips.sortDelay')
-                : sortType === 2
-                  ? t('proxies.page.tooltips.sortName')
-                  : t('proxies.page.tooltips.sortDefault')
-            }
-            sx={{
-              appearance: 'none',
-              border: 0,
-              bgcolor: 'var(--fc-block)',
-              color: 'var(--fc-sub)',
-              flex: 1,
-              minHeight: 22,
-              px: '8px',
-              borderRadius: '9px',
-              fontSize: 10.5,
-              fontWeight: 600,
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              transition: 'background-color 140ms ease-out, color 140ms ease-out',
-              '&:hover': {
-                bgcolor: 'var(--fc-block-hover)',
-                color: 'var(--fc-fg)',
-              },
-            }}
-          >
-            {sortShortLabel}
-          </Box>
-        </Box>
       </Box>
 
       {/* Bottom Takeover Bar: Unified System Proxy + TUN + Locked Rule Mode */}

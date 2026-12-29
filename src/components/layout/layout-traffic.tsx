@@ -169,7 +169,7 @@ export const LayoutTraffic = () => {
         sx={{
           bgcolor: 'var(--fc-sidebar-card)',
           borderRadius: '14px',
-          p: '7px 8px',
+          p: '9px 10px',
         }}
       >
         {/* Expanded Sidebar View */}
@@ -179,7 +179,7 @@ export const LayoutTraffic = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              fontSize: 10,
+              fontSize: 11,
               color: 'var(--fc-sub)',
             }}
           >
@@ -204,8 +204,14 @@ export const LayoutTraffic = () => {
                 }}
               />
               {connected
-                ? t('layout.components.traffic.connected').replace('流量连接', '')
-                : t('layout.components.traffic.disconnected').replace('流量', '')}
+                ? t('layout.components.traffic.connected').replace(
+                    '流量连接',
+                    '',
+                  )
+                : t('layout.components.traffic.disconnected').replace(
+                    '流量',
+                    '',
+                  )}
             </Box>
           </Box>
 
@@ -229,8 +235,8 @@ export const LayoutTraffic = () => {
             sx={{
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
-              gap: '2px 6px',
-              fontSize: 10.5,
+              gap: '3px 8px',
+              fontSize: 11.5,
               fontVariantNumeric: 'tabular-nums',
             }}
           >
@@ -239,8 +245,8 @@ export const LayoutTraffic = () => {
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '2px',
+                justifyContent: 'flex-start',
+                gap: '4px',
                 fontWeight: 600,
                 color: 'var(--fc-fg)',
                 whiteSpace: 'nowrap',
@@ -248,7 +254,7 @@ export const LayoutTraffic = () => {
             >
               <Box
                 component="span"
-                sx={{ fontSize: 10, fontWeight: 700, color: 'var(--fc-sub)' }}
+                sx={{ fontSize: 10.5, fontWeight: 700, color: 'var(--fc-sub)' }}
               >
                 ↑
               </Box>
@@ -260,8 +266,8 @@ export const LayoutTraffic = () => {
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '2px',
+                justifyContent: 'flex-end',
+                gap: '4px',
                 fontWeight: 600,
                 color: 'var(--fc-fg)',
                 whiteSpace: 'nowrap',
@@ -270,7 +276,7 @@ export const LayoutTraffic = () => {
               <Box
                 component="span"
                 sx={{
-                  fontSize: 10,
+                  fontSize: 10.5,
                   fontWeight: 700,
                   color: 'var(--fc-primary-deep)',
                 }}
@@ -288,9 +294,9 @@ export const LayoutTraffic = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  fontSize: 10,
+                  fontSize: 11,
                   color: 'var(--fc-sub)',
-                  pt: '1px',
+                  pt: '2px',
                 }}
               >
                 <span>{t('home.components.traffic.metrics.memoryUsage')}</span>
@@ -306,11 +312,13 @@ export const LayoutTraffic = () => {
 
           <Box sx={{ height: '0.5px', bgcolor: 'var(--fc-line)', my: '2px' }} />
 
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
             {ROUTING_SERVICES.map((service) => {
               const routing = verge?.[ROUTING_KEY[service]]
               const Glyph = SERVICE_BRAND_GLYPH[service]
-              const enabled = Boolean(routing?.enabled && routing?.selected_exit)
+              const enabled = Boolean(
+                routing?.enabled && routing?.selected_exit,
+              )
               const blocked = service === 'Claude' && !enabled
               const speed = enabled && pageVisible ? speeds?.[service] : null
               const totalDown = speed?.down ?? 0
@@ -331,18 +339,18 @@ export const LayoutTraffic = () => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
-                    fontSize: 11,
+                    fontSize: 11.5,
                     cursor: 'pointer',
-                    p: '1.5px 2px',
-                    borderRadius: '6px',
+                    p: '2px 3px',
+                    borderRadius: '7px',
                     transition: 'background-color 140ms ease-out',
                     '&:hover': { bgcolor: 'var(--fc-nav-active)' },
                   }}
                 >
                   <Box
                     sx={{
-                      width: 13,
-                      height: 13,
+                      width: 14,
+                      height: 14,
                       display: 'grid',
                       placeItems: 'center',
                       flexShrink: 0,
@@ -352,12 +360,12 @@ export const LayoutTraffic = () => {
                       opacity: enabled ? 1 : 0.42,
                     }}
                   >
-                    <Glyph size={13} />
+                    <Glyph size={13.5} />
                   </Box>
                   <Box
                     sx={{
-                      width: 5,
-                      height: 5,
+                      width: 5.5,
+                      height: 5.5,
                       borderRadius: '50%',
                       flexShrink: 0,
                       bgcolor: enabled
@@ -372,7 +380,8 @@ export const LayoutTraffic = () => {
                     component="span"
                     sx={{
                       color: 'var(--fc-sub)',
-                      fontSize: 11,
+                      fontSize: 11.5,
+                      fontWeight: 500,
                       minWidth: 0,
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -386,9 +395,10 @@ export const LayoutTraffic = () => {
                     data-numeric
                     sx={{
                       ml: 'auto',
+                      pl: '4px',
                       flexShrink: 0,
-                      fontSize: 10.5,
-                      fontWeight: enabled ? 500 : 600,
+                      fontSize: 11,
+                      fontWeight: enabled ? 600 : 600,
                       color: enabled
                         ? 'var(--fc-fg)'
                         : blocked
@@ -420,9 +430,9 @@ export const LayoutTraffic = () => {
               sx={{
                 appearance: 'none',
                 border: 0,
-                width: 38,
-                height: 21,
-                borderRadius: '7px',
+                width: 42,
+                height: 22,
+                borderRadius: '8px',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -453,12 +463,7 @@ export const LayoutTraffic = () => {
                 : `${service}：${t('layout.components.traffic.routingOff')}`
 
             return (
-              <Tooltip
-                key={service}
-                title={statusText}
-                placement="right"
-                arrow
-              >
+              <Tooltip key={service} title={statusText} placement="right" arrow>
                 <Box
                   component="button"
                   type="button"
@@ -467,9 +472,9 @@ export const LayoutTraffic = () => {
                   sx={{
                     appearance: 'none',
                     border: 0,
-                    width: 38,
-                    height: 21,
-                    borderRadius: '7px',
+                    width: 42,
+                    height: 22,
+                    borderRadius: '8px',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -481,7 +486,7 @@ export const LayoutTraffic = () => {
                     '&:hover': { transform: 'scale(1.05)' },
                   }}
                 >
-                  <Glyph size={13} />
+                  <Glyph size={14} />
                 </Box>
               </Tooltip>
             )

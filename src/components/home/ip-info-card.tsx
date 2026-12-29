@@ -1,4 +1,11 @@
-import { Box, Button, IconButton, Skeleton, Tooltip, Typography } from '@mui/material'
+import {
+  Box,
+  Button,
+  IconButton,
+  Skeleton,
+  Tooltip,
+  Typography,
+} from '@mui/material'
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow'
 import {
   useCallback,
@@ -135,6 +142,17 @@ export const IpInfoCard = () => {
   const ispText = ipInfo?.organization || ipInfo?.asn_organization || '-'
   const cityText = ipInfo?.city || ipInfo?.country || '-'
 
+  const kvRowSx = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '8px',
+    fontSize: 12,
+    py: '6px',
+    borderBottom: '0.5px solid var(--fc-line)',
+    '&:last-of-type': { borderBottom: 0 },
+  }
+
   return (
     <Box
       ref={containerRef}
@@ -142,13 +160,13 @@ export const IpInfoCard = () => {
         bgcolor: 'var(--fc-card)',
         borderRadius: '22px',
         boxShadow: 'var(--fc-card-shadow)',
-        p: '12px 14px',
+        p: '14px 16px',
         minWidth: 0,
         height: '100%',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        gap: '7px',
+        gap: '8px',
         '@container pane (max-width: 520px)': {
           borderRadius: '20px',
           p: '12px',
@@ -217,10 +235,24 @@ export const IpInfoCard = () => {
       </Box>
 
       {isLoading ? (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, flex: 1 }}>
-          <Skeleton variant="rounded" height={24} sx={{ borderRadius: '8px' }} />
-          <Skeleton variant="rounded" height={26} sx={{ borderRadius: '10px' }} />
-          <Skeleton variant="rounded" height={26} sx={{ borderRadius: '10px' }} />
+        <Box
+          sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, flex: 1 }}
+        >
+          <Skeleton
+            variant="rounded"
+            height={24}
+            sx={{ borderRadius: '8px' }}
+          />
+          <Skeleton
+            variant="rounded"
+            height={26}
+            sx={{ borderRadius: '10px' }}
+          />
+          <Skeleton
+            variant="rounded"
+            height={26}
+            sx={{ borderRadius: '10px' }}
+          />
         </Box>
       ) : error ? (
         <Box
@@ -293,34 +325,24 @@ export const IpInfoCard = () => {
 
           <Box
             sx={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '6px',
+              display: 'flex',
+              flexDirection: 'column',
             }}
           >
-            <Box
-              sx={{
-                bgcolor: 'var(--fc-block)',
-                borderRadius: '10px',
-                p: '5.5px 8px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '4px',
-                fontSize: 10.5,
-                color: 'var(--fc-sub)',
-                minWidth: 0,
-              }}
-            >
-              <span>ASN</span>
+            <Box sx={kvRowSx}>
               <Box
-                component="strong"
+                component="span"
+                sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}
+              >
+                ASN
+              </Box>
+              <Box
+                component="span"
                 data-numeric
                 sx={{
                   fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
-                  fontSize: 11,
+                  fontWeight: 600,
                   color: 'var(--fc-fg)',
-                  fontWeight: 700,
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
@@ -330,28 +352,19 @@ export const IpInfoCard = () => {
               </Box>
             </Box>
 
-            <Box
-              sx={{
-                bgcolor: 'var(--fc-block)',
-                borderRadius: '10px',
-                p: '5.5px 8px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '4px',
-                fontSize: 10.5,
-                color: 'var(--fc-sub)',
-                minWidth: 0,
-              }}
-            >
-              <span>{t('home.components.ipInfo.labels.location')}</span>
+            <Box sx={kvRowSx}>
               <Box
-                component="strong"
+                component="span"
+                sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}
+              >
+                {t('home.components.ipInfo.labels.location')}
+              </Box>
+              <Box
+                component="span"
                 title={cityText}
                 sx={{
-                  fontSize: 11,
+                  fontWeight: 600,
                   color: 'var(--fc-fg)',
-                  fontWeight: 700,
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
@@ -360,44 +373,35 @@ export const IpInfoCard = () => {
                 {cityText}
               </Box>
             </Box>
-          </Box>
 
-          <Box
-            sx={{
-              bgcolor: 'var(--fc-block)',
-              borderRadius: '10px',
-              p: '5.5px 8px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '6px',
-              fontSize: 10.5,
-              color: 'var(--fc-sub)',
-              minWidth: 0,
-            }}
-          >
-            <span style={{ flexShrink: 0 }}>
-              {t('home.components.ipInfo.labels.isp')}
-            </span>
-            <Box
-              component="strong"
-              title={ispText}
-              sx={{
-                fontSize: 11,
-                color: 'var(--fc-fg)',
-                fontWeight: 700,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {ispText}
+            <Box sx={kvRowSx}>
+              <Box
+                component="span"
+                sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}
+              >
+                {t('home.components.ipInfo.labels.isp')}
+              </Box>
+              <Box
+                component="span"
+                title={ispText}
+                sx={{
+                  fontWeight: 600,
+                  color: 'var(--fc-fg)',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {ispText}
+              </Box>
             </Box>
           </Box>
 
           <Box
             sx={{
               mt: 'auto',
+              pt: '6px',
+              borderTop: '0.5px solid var(--fc-line)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',

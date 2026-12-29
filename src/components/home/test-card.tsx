@@ -144,13 +144,13 @@ export const TestCard = () => {
         bgcolor: 'var(--fc-card)',
         borderRadius: '22px',
         boxShadow: 'var(--fc-card-shadow)',
-        p: '12px 12px',
+        p: '14px 14px',
         minWidth: 0,
         height: '100%',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        gap: '7px',
+        gap: '9px',
         '@container pane (max-width: 520px)': {
           borderRadius: '20px',
           p: '12px',
@@ -222,6 +222,8 @@ export const TestCard = () => {
           minWidth: 0,
           overflowY: 'auto',
           overflowX: 'hidden',
+          scrollbarWidth: 'none',
+          '&::-webkit-scrollbar': { display: 'none' },
         }}
       >
         <DragDropProvider sensors={TEST_LIST_SENSORS} onDragEnd={onDragEnd}>
@@ -232,8 +234,8 @@ export const TestCard = () => {
               height: '100%',
               display: 'grid',
               gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-              gridAutoRows: 'minmax(48px, 1fr)',
-              gap: '7px',
+              gridAutoRows: 'minmax(80px, 1fr)',
+              gap: '9px',
             }}
           >
             {testList.map((item, index) => (

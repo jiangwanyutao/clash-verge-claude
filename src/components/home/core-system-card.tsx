@@ -159,8 +159,8 @@ export const CoreSystemCard = ({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: '8px',
-    fontSize: 11.5,
-    py: '4px',
+    fontSize: 12,
+    py: '6px',
     borderBottom: '0.5px solid var(--fc-line)',
     '&:last-of-type': { borderBottom: 0 },
   }
@@ -171,13 +171,13 @@ export const CoreSystemCard = ({
         bgcolor: 'var(--fc-card)',
         borderRadius: '22px',
         boxShadow: 'var(--fc-card-shadow)',
-        p: '12px 14px',
+        p: '14px 16px',
         minWidth: 0,
         height: '100%',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        gap: '7px',
+        gap: '8px',
         '@container pane (max-width: 520px)': {
           borderRadius: '20px',
           p: '12px',
@@ -226,7 +226,8 @@ export const CoreSystemCard = ({
                   activeTab === 'core'
                     ? '0 1px 2px rgba(15, 23, 42, 0.08)'
                     : 'none',
-                transition: 'background-color 140ms ease-out, color 140ms ease-out',
+                transition:
+                  'background-color 140ms ease-out, color 140ms ease-out',
               }}
             >
               {t('home.components.clashInfo.title')}
@@ -254,7 +255,8 @@ export const CoreSystemCard = ({
                   activeTab === 'sys'
                     ? '0 1px 2px rgba(15, 23, 42, 0.08)'
                     : 'none',
-                transition: 'background-color 140ms ease-out, color 140ms ease-out',
+                transition:
+                  'background-color 140ms ease-out, color 140ms ease-out',
               }}
             >
               {t('home.components.systemInfo.title')}
@@ -297,7 +299,10 @@ export const CoreSystemCard = ({
           }}
         >
           <Box sx={kvRowSx}>
-            <Box component="span" sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}>
+            <Box
+              component="span"
+              sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}
+            >
               {t('home.components.clashInfo.fields.coreVersion')}
             </Box>
             <Box
@@ -316,7 +321,10 @@ export const CoreSystemCard = ({
           </Box>
 
           <Box sx={kvRowSx}>
-            <Box component="span" sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}>
+            <Box
+              component="span"
+              sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}
+            >
               {t('home.components.clashInfo.fields.systemProxyAddress')}
             </Box>
             <Box
@@ -336,7 +344,10 @@ export const CoreSystemCard = ({
           </Box>
 
           <Box sx={kvRowSx}>
-            <Box component="span" sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}>
+            <Box
+              component="span"
+              sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}
+            >
               {t('home.components.clashInfo.fields.mixedPort')}
             </Box>
             <Box
@@ -353,7 +364,10 @@ export const CoreSystemCard = ({
           </Box>
 
           <Box sx={kvRowSx}>
-            <Box component="span" sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}>
+            <Box
+              component="span"
+              sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}
+            >
               {t('home.components.clashInfo.fields.rulesCount')}
             </Box>
             <Box
@@ -375,7 +389,10 @@ export const CoreSystemCard = ({
           }}
         >
           <Box sx={kvRowSx}>
-            <Box component="span" sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}>
+            <Box
+              component="span"
+              sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}
+            >
               {t('home.components.systemInfo.fields.osInfo')}
             </Box>
             <Box
@@ -394,7 +411,10 @@ export const CoreSystemCard = ({
           </Box>
 
           <Box sx={kvRowSx}>
-            <Box component="span" sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}>
+            <Box
+              component="span"
+              sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}
+            >
               {t('home.components.systemInfo.fields.autoLaunch')}
             </Box>
             <Box
@@ -424,12 +444,17 @@ export const CoreSystemCard = ({
           </Box>
 
           <Box sx={kvRowSx}>
-            <Box component="span" sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}>
+            <Box
+              component="span"
+              sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}
+            >
               {t('home.components.systemInfo.fields.runningMode')}
             </Box>
             <Box
               component="span"
-              onClick={isSidecarMode ? () => void handleRunningModeClick() : undefined}
+              onClick={
+                isSidecarMode ? () => void handleRunningModeClick() : undefined
+              }
               sx={{
                 px: '8px',
                 py: '1.5px',
@@ -452,7 +477,10 @@ export const CoreSystemCard = ({
           </Box>
 
           <Box sx={kvRowSx}>
-            <Box component="span" sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}>
+            <Box
+              component="span"
+              sx={{ color: 'var(--fc-sub)', flexShrink: 0 }}
+            >
               {t('home.components.systemInfo.fields.vergeVersion')}
             </Box>
             <Box

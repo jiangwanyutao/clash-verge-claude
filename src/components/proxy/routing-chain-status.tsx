@@ -123,7 +123,7 @@ export function RoutingChainStatus({
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
-            maxWidth: 160,
+            maxWidth: 'min(100%, 300px)',
           }}
         >
           {name}

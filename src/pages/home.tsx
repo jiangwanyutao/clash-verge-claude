@@ -259,7 +259,11 @@ const HomePage = () => {
     <Box sx={{ height: '100%' }}>
       <BasePage
         title={t('home.page.title')}
-        contentStyle={{ minHeight: '100%', display: 'flex', flexDirection: 'column' }}
+        contentStyle={{
+          minHeight: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
         header={
           <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Tooltip title={t('home.page.tooltips.lightweightMode')} arrow>
@@ -293,18 +297,13 @@ const HomePage = () => {
           </Box>
         }
       >
-        {/* Fused 3-Row Proportional Bento (Zero-Scroll Exact Fit at 940×700, Responsive via Container Queries) */}
+        {/* Fused 3-Row Proportional Bento (Responsive via Container Queries) */}
         <Box
           className="glass-stagger"
           sx={{
-            flex: 1,
-            minHeight: '100%',
             display: 'flex',
             flexDirection: 'column',
             gap: '11px',
-            '@container pane (max-width: 640px)': {
-              minHeight: 0,
-            },
             '@container pane (max-width: 520px)': {
               gap: '9px',
             },
@@ -314,8 +313,7 @@ const HomePage = () => {
           {showRow1 && (
             <Box
               sx={{
-                flex: 1.12,
-                minHeight: 0,
+                flex: '0 0 auto',
                 display: 'grid',
                 gridTemplateColumns:
                   homeCards.proxy && homeCards.traffic
@@ -324,7 +322,6 @@ const HomePage = () => {
                 alignItems: 'stretch',
                 gap: '11px',
                 '@container pane (max-width: 640px)': {
-                  flex: 'none',
                   gridTemplateColumns: '1fr',
                 },
                 '@container pane (max-width: 520px)': {
@@ -341,8 +338,7 @@ const HomePage = () => {
           {showRow2 && (
             <Box
               sx={{
-                flex: 1,
-                minHeight: 0,
+                flex: '0 0 auto',
                 display: 'grid',
                 gridTemplateColumns:
                   (homeCards.dedicatedRouting ?? true) && homeCards.profile
@@ -351,7 +347,6 @@ const HomePage = () => {
                 alignItems: 'stretch',
                 gap: '11px',
                 '@container pane (max-width: 640px)': {
-                  flex: 'none',
                   gridTemplateColumns: '1fr',
                 },
                 '@container pane (max-width: 520px)': {
@@ -373,8 +368,7 @@ const HomePage = () => {
           {showRow3 && (
             <Box
               sx={{
-                flex: 0.94,
-                minHeight: 0,
+                flex: '0 0 auto',
                 display: 'grid',
                 gridTemplateColumns: `repeat(${
                   [homeCards.test, homeCards.ip, showCoreSystem].filter(Boolean)
@@ -382,7 +376,6 @@ const HomePage = () => {
                 }, minmax(0, 1fr))`,
                 gap: '11px',
                 '@container pane (max-width: 640px)': {
-                  flex: 'none',
                   gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
                 },
                 '@container pane (max-width: 520px)': {

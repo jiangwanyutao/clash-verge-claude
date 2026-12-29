@@ -50,17 +50,19 @@ export const LayoutItem = (props: Props) => {
           position: 'relative',
           width: '100%',
           borderRadius: '11px',
-          px: '10px',
-          py: '6.5px',
-          minHeight: 32,
-          gap: '9px',
+          px: '13px',
+          py: 0,
+          height: 42,
+          minHeight: 42,
+          gap: '11px',
+          fontWeight: 500,
           color: 'var(--fc-sub)',
           transition: 'background-color 140ms ease-out, color 140ms ease-out',
           '&:hover': {
             bgcolor: 'rgba(128, 138, 160, 0.10)',
             color: 'var(--fc-fg)',
             '& .nav-ico-mono': {
-              transform: 'scale(1.08)',
+              transform: 'scale(1.06)',
             },
           },
           '&.Mui-selected, &.Mui-selected:hover': {
@@ -74,8 +76,8 @@ export const LayoutItem = (props: Props) => {
             left: '2px',
             top: '50%',
             transform: 'translateY(-50%)',
-            width: '3px',
-            height: '14px',
+            width: '3.5px',
+            height: '18px',
             borderRadius: '999px',
             bgcolor: 'var(--fc-primary)',
           },
@@ -99,7 +101,7 @@ export const LayoutItem = (props: Props) => {
               placeItems: 'center',
               flexShrink: 0,
               transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
-              '& svg': { fontSize: 16, width: 16, height: 16 },
+              '& svg': { fontSize: 19, width: 19, height: 19 },
             }}
           >
             {icon[0]}

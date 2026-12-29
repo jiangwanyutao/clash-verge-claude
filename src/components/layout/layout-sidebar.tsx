@@ -147,7 +147,7 @@ export const LayoutSidebar = (props: LayoutSidebarProps) => {
           <div className="brand-cat" aria-hidden="true">
             <SvgIcon
               component={isDark ? iconDark : iconLight}
-              sx={{ width: 24, height: 24 }}
+              sx={{ width: 27, height: 27 }}
               inheritViewBox
             />
           </div>

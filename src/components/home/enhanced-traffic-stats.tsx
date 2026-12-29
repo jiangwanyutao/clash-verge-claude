@@ -106,7 +106,8 @@ export const EnhancedTrafficStats = () => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, w, h)
 
-    const primary = theme.palette.primary.main || (isDark ? '#f59436' : '#156cf6')
+    const primary =
+      theme.palette.primary.main || (isDark ? '#f59436' : '#156cf6')
     const ulColor = isDark ? '#fbbf24' : '#38bdf8'
     const dlH = dlHistoryRef.current
     const ulH = ulHistoryRef.current
@@ -264,17 +265,17 @@ export const EnhancedTrafficStats = () => {
           bgcolor: 'var(--fc-card)',
           borderRadius: '24px',
           boxShadow: 'var(--fc-card-shadow)',
-          p: trafficGraph ? '14px 16px 84px' : '14px 16px 14px',
+          p: trafficGraph ? '15px 17px 80px' : '15px 17px 14px',
           minWidth: 0,
           height: '100%',
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
-          gap: '10px',
+          gap: '11px',
           cursor: 'pointer',
           '@container pane (max-width: 520px)': {
             borderRadius: '20px',
-            p: trafficGraph ? '13px 14px 78px' : '13px 14px 13px',
+            p: trafficGraph ? '13px 14px 76px' : '13px 14px 12px',
           },
           '&:hover .tr-ambient-blob': {
             transform: 'scale(1.04) rotate(8deg)',
@@ -437,7 +438,11 @@ export const EnhancedTrafficStats = () => {
             </Box>
             <Box
               component="span"
-              sx={{ fontSize: 11, color: 'var(--fc-sub)', whiteSpace: 'nowrap' }}
+              sx={{
+                fontSize: 11,
+                color: 'var(--fc-sub)',
+                whiteSpace: 'nowrap',
+              }}
             >
               {parsed.downTotal} · 峰值 {parsed.peakDl}
             </Box>
@@ -498,7 +503,11 @@ export const EnhancedTrafficStats = () => {
             </Box>
             <Box
               component="span"
-              sx={{ fontSize: 11, color: 'var(--fc-sub)', whiteSpace: 'nowrap' }}
+              sx={{
+                fontSize: 11,
+                color: 'var(--fc-sub)',
+                whiteSpace: 'nowrap',
+              }}
             >
               {parsed.upTotal} · 峰值 {parsed.peakUl}
             </Box>
@@ -582,7 +591,7 @@ export const EnhancedTrafficStats = () => {
               right: 0,
               bottom: 0,
               width: '100%',
-              height: 84,
+              height: 80,
               display: 'block',
               pointerEvents: 'none',
             }}

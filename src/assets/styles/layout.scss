@@ -14,11 +14,11 @@
     overflow: hidden;
 
     &__left {
-      width: 174px;
-      flex: 0 0 174px;
+      width: 224px;
+      flex: 0 0 224px;
       display: flex;
       height: 100%;
-      padding: 10px 9px 10px;
+      padding: 14px 10px 12px;
       flex-direction: column;
       align-self: stretch;
       box-sizing: border-box;
@@ -44,19 +44,19 @@
         align-items: center;
         justify-content: space-between;
         gap: 6px;
-        padding: 2px 4px 10px;
+        padding: 2px 4px 12px;
         box-sizing: border-box;
 
         .brand-lockup {
           display: flex;
           align-items: center;
-          gap: 8px;
+          gap: 9px;
           min-width: 0;
         }
 
         .brand-cat {
-          width: 24px;
-          height: 24px;
+          width: 27px;
+          height: 27px;
           flex-shrink: 0;
           display: grid;
           place-items: center;
@@ -64,9 +64,9 @@
         }
 
         .brand-name {
-          font-size: 13.5px;
+          font-size: 17px;
           font-weight: 700;
-          letter-spacing: -0.02em;
+          letter-spacing: -0.025em;
           color: var(--fc-fg);
           white-space: nowrap;
         }
@@ -86,7 +86,7 @@
         padding: 0;
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 4px;
         scrollbar-width: none;
 
         &::-webkit-scrollbar {
@@ -131,7 +131,8 @@
 /* Nav item short/full label visibility */
 .nav-label-full {
   display: block;
-  font-size: 12.5px;
+  font-size: 15px;
+  font-weight: inherit;
   line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
@@ -139,9 +140,9 @@
 }
 .nav-label-short {
   display: none;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.15;
-  font-weight: 500;
+  font-weight: inherit;
   white-space: nowrap;
 }
 
@@ -152,7 +153,7 @@
 .side-tr-expanded-box {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .window-resize-handles {
@@ -280,16 +281,16 @@
 @mixin nav-collapsed-layout {
   .layout-content {
     &__left {
-      width: 72px;
-      flex: 0 0 72px;
-      padding: 10px 6px 8px;
+      width: 78px;
+      flex: 0 0 78px;
+      padding: 14px 7px 12px;
 
       .the-logo {
         flex-direction: column;
         justify-content: center;
         align-items: center;
         gap: 6px;
-        padding: 0 0 6px;
+        padding: 0 0 8px;
 
         .brand-name,
         .the-newbtn {
@@ -298,7 +299,7 @@
       }
 
       .the-menu {
-        gap: 1px;
+        gap: 3px;
 
         .MuiListItem-root {
           padding: 0 !important;
@@ -308,12 +309,12 @@
           flex-direction: column !important;
           justify-content: center !important;
           align-items: center !important;
-          gap: 1.5px !important;
-          padding: 3.5px 2px !important;
-          height: auto !important;
-          min-height: 0 !important;
+          gap: 2px !important;
+          padding: 4px 2px !important;
+          height: 44px !important;
+          min-height: 44px !important;
           margin: 0 !important;
-          border-radius: 10px !important;
+          border-radius: 11px !important;
 
           &::before {
             display: none !important;
@@ -343,7 +344,7 @@
         display: flex !important;
         flex-direction: column;
         align-items: center;
-        gap: 3.5px;
+        gap: 4px;
       }
     }
   }
@@ -359,9 +360,9 @@
     @include nav-collapsed-layout;
   }
   .layout:not(.layout--manual-expand) .layout-content__left {
-    width: 68px;
-    flex: 0 0 68px;
-    padding: 10px 5px 8px;
+    width: 78px;
+    flex: 0 0 78px;
+    padding: 14px 7px 12px;
   }
 }
 
